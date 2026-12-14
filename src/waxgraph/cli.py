@@ -72,6 +72,10 @@ def cmd_dedupe(a: argparse.Namespace) -> int:
             f.write(json.dumps(res, ensure_ascii=False, indent=2) if a.json
                     else dedupe.render_markdown(res))
         print(f"written: {os.path.abspath(a.out)}")
+    ok, msg = dedupe.gate(res, a.fail_on_high)
+    if not ok:
+        print(msg, file=sys.stderr)
+        return 2
     return 0
 
 
@@ -114,6 +118,9 @@ def main(argv: list[str] | None = None) -> int:
     p_dd.add_argument("--top", type=int, default=20)
     p_dd.add_argument("--json", action="store_true")
     p_dd.add_argument("--out", default=None)
+    p_dd.add_argument("--fail-on-high", type=int, default=-1, metavar="N",
+                      help="Exit 2 when more than N high-confidence duplicate pairs exist "
+                           "(default -1 = disabled; 0 = fail on any). Use as an ingest gate.")
     p_dd.set_defaults(func=cmd_dedupe)
 
     p_s = sub.add_parser("search", help="Partitioned PPR graph search")

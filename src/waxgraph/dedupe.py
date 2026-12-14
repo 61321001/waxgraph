@@ -233,6 +233,26 @@ def find_duplicates(
     }
 
 
+def gate(res: dict[str, Any], max_high: int) -> tuple[bool, str]:
+    """Pre-ingest gate: fail when the corpus already carries duplicates.
+
+    The real vault grew its 146 duplicates because several generation passes
+    wrote to different paths without a title-uniqueness check. Cleaning them up
+    once does not stop the next pass from adding more, so the check belongs in
+    the pipeline as a gate rather than in a one-off report.
+
+    Returns (ok, message). ``max_high < 0`` disables the gate; ``max_high = 0``
+    fails on any duplicate. Anything above the limit fails.
+    """
+    if max_high < 0:
+        return True, "gate disabled"
+    n = int((res.get("counts") or {}).get("high", 0))
+    if n <= max_high:
+        return True, f"ok: {n} high-confidence pair(s), allowed {max_high}"
+    return False, (f"FAIL: {n} high-confidence duplicate pair(s), limit {max_high}. "
+                   f"Merge or cross-link them before ingesting more.")
+
+
 def render_markdown(res: dict[str, Any]) -> str:
     t = res.get("threshold") or {}
     L = [

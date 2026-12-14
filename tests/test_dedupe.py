@@ -162,6 +162,21 @@ class TestDedupe(unittest.TestCase):
                                      "n_docs": 3, "pairs_examined": 3, "skipped": {}})
         self.assertIn("No pairs cleared the threshold", md)
 
+    def test_gate_passes_when_under_limit(self):
+        ok, msg = dedupe.gate({"counts": {"high": 5, "low": 9}}, 5)
+        self.assertTrue(ok)
+        self.assertIn("ok", msg)
+
+    def test_gate_fails_when_over_limit(self):
+        ok, msg = dedupe.gate({"counts": {"high": 146, "low": 0}}, 0)
+        self.assertFalse(ok)
+        self.assertIn("146", msg)
+
+    def test_gate_disabled_by_negative(self):
+        ok, msg = dedupe.gate({"counts": {"high": 999}}, -1)
+        self.assertTrue(ok)
+        self.assertIn("disabled", msg)
+
 
 if __name__ == "__main__":
     unittest.main()
