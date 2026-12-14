@@ -31,3 +31,25 @@ jobs:
           waxgraph timeline "索引策略" --db .ci-out/waxgraph.db
           waxgraph sleep --db .ci-out/waxgraph.db --vault examples/demo-vault --dry-run
           waxgraph status --db .ci-out/waxgraph.db | head -n 8
+
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build wheel and sdist (validates pyproject metadata)
+        run: |
+          pip install --upgrade pip build
+          python -m build
+      - name: Verify the wheel installs and exposes the CLI
+        run: |
+          pip install dist/*.whl
+          waxgraph --version
+          waxgraph scan examples/demo-vault --out .pkg-out
+          test -s .pkg-out/honeycomb_map.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/

@@ -9,7 +9,8 @@ description = "Self-organizing knowledge cartography & bi-temporal graph MCP for
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"
-authors = [{ name = "61321001", url = "https://github.com/61321001" }]
+authors = [{ name = "61321001" }]
+maintainers = [{ name = "61321001" }]
 keywords = [
   "knowledge-graph",
   "obsidian",
