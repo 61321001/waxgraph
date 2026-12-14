@@ -6,6 +6,7 @@
 *Math first. Zero source mutation. Sleep-consolidated.*
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-amber.svg)](LICENSE)
+[![CI](https://github.com/61321001/waxgraph/actions/workflows/ci.yml/badge.svg)](https://github.com/61321001/waxgraph/actions/workflows/ci.yml)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](pyproject.toml)
 [![Dependencies: NumPy only](https://img.shields.io/badge/Deps-NumPy%20only-green.svg)](pyproject.toml)
 [![MCP Ready](https://img.shields.io/badge/MCP-stdio%20built--in-purple.svg)](docs/mcp-integration.md)
