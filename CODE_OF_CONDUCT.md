@@ -46,7 +46,7 @@ This Code of Conduct applies within all community spaces, and also applies when 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to the community leaders responsible for enforcement through GitHub:
 
 - Use **Report content** on the offending issue, comment, or pull request, or
-- Open a confidential report through [GitHub's private reporting form](https://github.com/61321001/waxgraph/security/advisories/new) and mark it as a conduct report.
+- Open a confidential report through [GitHub's private reporting form](https://github.com/61321001/waxgraph/security/advisories/new) and mark it as a conduct report. If that form is unavailable, open a public issue saying only "Conduct report — please contact me privately" with no details.
 
 All complaints will be reviewed and investigated promptly and fairly. All community leaders are obligated to respect the privacy and security of the reporter of any incident.
 

@@ -19,6 +19,8 @@ Use GitHub's private reporting form:
 2. Describe the issue, its impact, and a minimal reproduction. Use `examples/demo-vault` or a synthetic vault — never a real personal vault.
 3. Include the output of `waxgraph --version` plus your Python and OS versions if you can.
 
+If the form is unavailable (for example on a fork, or before the setting is enabled), open a public issue containing **only** the sentence "Security issue — please contact me privately" and no technical detail, and a maintainer will reach out.
+
 ### What to expect
 
 - **Acknowledgement** within about 3 business days
