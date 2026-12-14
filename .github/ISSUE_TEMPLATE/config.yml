@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: "Report a security vulnerability (private)"
+    url: https://github.com/61321001/waxgraph/security/advisories/new
+    about: Please report security issues privately, never in a public issue.
+  - name: "Ask a usage question"
+    url: https://github.com/61321001/waxgraph/discussions
+    about: Setup help, embedding backend choices, MCP client configuration.
+  - name: "Read the architecture notes first"
+    url: https://github.com/61321001/waxgraph/blob/main/docs/architecture.md
+    about: How the map equation, curvature, SOM, and sleep consolidation actually work.

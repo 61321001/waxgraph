@@ -18,6 +18,12 @@ python -m unittest discover -s tests -v
 3. **Zero-dependency core**: `graph.py`, `sleep.py`, and `mcp_server.py` must remain pure Python stdlib; `topology.py` and `embeddings.py` may only use NumPy; anything heavier belongs in an optional extra.
 4. **Deterministic and offline**: default results must be reproducible without network access; neural embedding backends are opt-in.
 
+## Code of Conduct and Security
+
+By participating you agree to the [Code of Conduct](CODE_OF_CONDUCT.md). Please be especially careful with other people's data: bug reports and screenshots must use `examples/demo-vault` or a synthetic reproduction.
+
+Do **not** open a public issue for a vulnerability — follow [SECURITY.md](SECURITY.md) and use the private reporting form.
+
 ## How to Add an Embedding Backend
 
 1. Implement `embed_<backend>(docs, ...) -> (np.ndarray, dict)` in `src/waxgraph/embeddings.py` returning L2-normalized float32 vectors.

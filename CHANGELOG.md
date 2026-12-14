@@ -1,0 +1,28 @@
+# Changelog
+
+All notable changes to WaxGraph are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-14
+
+First public release. Everything below works with zero API keys and zero network access.
+
+### Added
+
+- **Read-only vault scanner** — YAML frontmatter (title, aliases, tags, category, ring, and a `facts:` list), Obsidian `[[wikilinks]]`, relative Markdown links, `## 关联知识` style related sections, and bilingual English/CJK tokenization. Source files are never written to.
+- **Pluggable embeddings** — pure-NumPy TF-IDF plus truncated SVD by default; optional local Ollama, any OpenAI-compatible endpoint, or precomputed `.npz` vectors.
+- **Topology engine** — dual-channel hybrid graph (explicit links plus cosine kNN), exact two-level Map Equation (Infomap) optimizer, 2D Structural Entropy, Ollivier-Ricci curvature via log-domain Sinkhorn optimal transport, Burt structural holes, effective-rank boilerplate diagnosis, exact hexagonal Kohonen SOM with U-Matrix, and Camazine three-ring assignment with 5D stigmergic pheromones.
+- **Cartography** — single-file offline interactive `honeycomb_map.html` (five layers, U-Matrix ridges, bridge overlay, search), a `diagnosis.md` report, and an Obsidian-compatible `_maps/` navigation layer.
+- **Bi-temporal SQLite graph** — FTS5 BM25 plus name/entity RRF seed fusion feeding partitioned Personalized PageRank (main zone plus at most three foundation bridges), `superseded_by` chains derived from frontmatter, tombstone retraction, and optimistic CAS versioning.
+- **Living metabolism** — NREM consolidation (rolling online backup, retrieval-log harvest, exponential energy decay, three-ring hysteresis migration, hypothesis promotion and expiry), validation-gated Hebbian feedback with persistent rejection memory, a geDIG incremental ingest hook, and trustee pre-review.
+- **MCP server** — pure-stdlib stdio JSON-RPC server exposing `wax_search`, `wax_timeline`, `wax_neighbors`, `wax_status`, `wax_feedback`, and `wax_sleep`.
+- **CLI** — `scan`, `build`, `search`, `timeline`, `neighbors`, `feedback`, `sleep`, `status`, `serve`.
+- **Public demo vault** — 72 notes across five disciplines, six project notes carrying correction chains, eight weekly logs with boilerplate lines, and three drafts with deliberate dangling links.
+- **CI and guardrails** — GitHub Actions across Python 3.10 to 3.13 including a privacy scanner that must report zero findings, plus end-to-end tests that exercise the full pipeline offline.
+- **Community files** — MIT license, contributing guide, Contributor Covenant code of conduct, security policy, and issue and pull request templates.
+
+[Unreleased]: https://github.com/61321001/waxgraph/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/61321001/waxgraph/releases/tag/v0.1.0

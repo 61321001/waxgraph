@@ -126,6 +126,21 @@ WaxGraph integrates ten research traditions into a minimal, readable Python code
 
 ---
 
+## Community
+
+| | |
+|---|---|
+| **Contributing** | [CONTRIBUTING.md](CONTRIBUTING.md) — ground rules, how to add an embedding backend, how to report issues |
+| **Code of Conduct** | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) — Contributor Covenant 2.1, with extra rules about never posting someone else's vault |
+| **Security** | [SECURITY.md](SECURITY.md) — private reporting, threat model, and what is explicitly out of scope |
+| **Changelog** | [CHANGELOG.md](CHANGELOG.md) — Keep a Changelog format |
+| **Questions** | [GitHub Discussions](https://github.com/61321001/waxgraph/discussions) |
+
+Security reports go through [private advisories](https://github.com/61321001/waxgraph/security/advisories/new), never a public issue.
+
+---
+
 ## License
 
 MIT © 2026 WaxGraph contributors. See [LICENSE](LICENSE).
+

@@ -112,6 +112,20 @@ WaxGraph 内置**纯标准库 MCP Server**（`stdio` JSON-RPC 2.0），开箱即
 
 ---
 
+## 社区与治理
+
+| | |
+|---|---|
+| **参与贡献** | [CONTRIBUTING.md](CONTRIBUTING.md) — 四条不可妥协的底线、如何新增向量后端、如何报问题 |
+| **行为准则** | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) — 基于 Contributor Covenant 2.1，并额外约定“绝不公开他人知识库内容” |
+| **安全策略** | [SECURITY.md](SECURITY.md) — 私密上报渠道、威胁模型与明确不在范围内的情形 |
+| **更新日志** | [CHANGELOG.md](CHANGELOG.md) — Keep a Changelog 格式 |
+| **使用提问** | [GitHub Discussions](https://github.com/61321001/waxgraph/discussions) |
+
+安全漏洞请走[私密上报](https://github.com/61321001/waxgraph/security/advisories/new)，不要开公开 issue。
+
+---
+
 ## 开源协议
 
 MIT License © 2026 WaxGraph contributors，详见 [LICENSE](LICENSE)。
