@@ -11,7 +11,9 @@
 [![Dependencies: NumPy only](https://img.shields.io/badge/Deps-NumPy%20only-green.svg)](pyproject.toml)
 [![MCP Ready](https://img.shields.io/badge/MCP-stdio%20built--in-purple.svg)](docs/mcp-integration.md)
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [Architecture](docs/architecture.md) · [MCP Setup](docs/mcp-integration.md) · [《背后的理论》long-form (Chinese)](docs/theory.zh-CN.md)
+**English** · [简体中文](README.zh-CN.md)
+
+[Architecture](docs/architecture.md) · [MCP Setup](docs/mcp-integration.md) · [Theory (long-form)](docs/theory.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
 </div>
 
@@ -123,13 +125,13 @@ WaxGraph includes a **pure-stdlib MCP server** (`stdio` JSON-RPC 2.0) exposing 6
 }
 ```
 
-See [docs/mcp-integration.md](docs/mcp-integration.md) for full client configs and bi-temporal YAML frontmatter syntax.
+See [the MCP integration guide](docs/mcp-integration.md) for full client configs and bi-temporal YAML frontmatter syntax.
 
 ---
 
 ## Scientific Foundations
 
-WaxGraph integrates ten research traditions into a minimal, readable Python codebase (see [docs/architecture.md](docs/architecture.md)):
+WaxGraph integrates ten research traditions into a minimal, readable Python codebase (see [the architecture notes](docs/architecture.md)):
 
 - **Map Equation (Infomap)** & **2D Structural Entropy ($H^2$)** — optimal hierarchical navigation compression
 - **Ollivier-Ricci Curvature ($\kappa$)** via log-domain Sinkhorn OT — separates redundant clusters from cross-domain bridges

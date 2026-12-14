@@ -1,5 +1,5 @@
-name: Bug report
-description: Something produced wrong output, crashed, or did not do what the docs claim.
+name: "Bug report / 缺陷报告"
+description: "Something produced wrong output, crashed, or did not do what the docs claim. / 输出错误、程序崩溃，或行为与文档描述不符。"
 title: "[bug] "
 labels: ["bug", "needs-triage"]
 body:
@@ -9,11 +9,13 @@ body:
         Thanks for the report. **Please do not paste your real vault contents** — reproduce on
         `examples/demo-vault` or a small synthetic vault instead.
 
+        感谢反馈。**请不要粘贴真实知识库内容**——请用 `examples/demo-vault` 或一个小的合成知识库复现。
+
   - type: textarea
     id: what-happened
     attributes:
-      label: What happened?
-      description: The actual behavior, including the full traceback if it crashed.
+      label: "What happened? / 发生了什么？"
+      description: "The actual behavior, including the full traceback if it crashed. / 实际行为；如果崩溃了请附完整报错堆栈。"
       placeholder: |
         `waxgraph scan ...` printed ...
         Expected ... but got ...
@@ -23,8 +25,8 @@ body:
   - type: textarea
     id: reproduce
     attributes:
-      label: Minimal reproduction
-      description: Exact commands. If it needs a specific note shape, show a redacted snippet.
+      label: "Minimal reproduction / 最小复现步骤"
+      description: "Exact commands. If it needs a specific note shape, show a redacted snippet. / 精确命令；若需要特定笔记结构，请给出脱敏片段。"
       placeholder: |
         1. git clone ... && pip install -e .
         2. waxgraph scan examples/demo-vault --out /tmp/out
@@ -36,7 +38,7 @@ body:
   - type: dropdown
     id: command
     attributes:
-      label: Which command?
+      label: "Which command? / 涉及哪个命令？"
       multiple: true
       options:
         - scan
@@ -47,29 +49,29 @@ body:
         - feedback
         - sleep
         - status
-        - serve (MCP)
-        - other / library import
+        - "serve (MCP)"
+        - "other / library import（其他／库调用）"
     validations:
       required: true
 
   - type: dropdown
     id: embedder
     attributes:
-      label: Embedding backend
+      label: "Embedding backend / 向量后端"
       options:
-        - tfidf (default)
+        - "tfidf (default / 默认)"
         - ollama
         - openai
         - npz
-        - not applicable
+        - "not applicable / 不适用"
     validations:
       required: true
 
   - type: input
     id: version
     attributes:
-      label: WaxGraph version
-      description: Output of `waxgraph --version`
+      label: "WaxGraph version / 版本"
+      description: "Output of `waxgraph --version` / `waxgraph --version` 的输出"
       placeholder: waxgraph 0.1.0
     validations:
       required: true
@@ -77,25 +79,25 @@ body:
   - type: input
     id: env
     attributes:
-      label: Python and OS
-      placeholder: Python 3.12.4 on Ubuntu 24.04, or Windows 11, or macOS 15
+      label: "Python and OS / Python 与操作系统"
+      placeholder: "Python 3.12.4 on Ubuntu 24.04 / Windows 11 / macOS 15"
     validations:
       required: true
 
   - type: textarea
     id: diagnosis-header
     attributes:
-      label: Diagnosis header (optional)
-      description: The first quoted line of your generated `diagnosis.md`, which carries note count, embedder, and timing.
+      label: "Diagnosis header (optional) / 诊断报告首行（可选）"
+      description: "The first quoted line of your generated `diagnosis.md`, which carries note count, embedder, and timing. / 生成的 `diagnosis.md` 首行，含笔记数、向量后端与耗时。"
       placeholder: "Notes: 72 (166 chunks) | Embedder: tfidf-svd (dim=71) | Elapsed: 0.48s | LLM calls: 0"
       render: text
 
   - type: checkboxes
     id: confirm
     attributes:
-      label: Confirmation
+      label: "Confirmation / 确认"
       options:
-        - label: I reproduced this on the demo vault or a synthetic vault, and included no private data.
+        - label: "I reproduced this on the demo vault or a synthetic vault, and included no private data. / 我使用示例库或合成知识库复现，且未包含任何隐私数据。"
           required: true
-        - label: I searched existing issues for the same problem.
+        - label: "I searched existing issues for the same problem. / 我已搜索过现有 issue，确认没有重复。"
           required: true

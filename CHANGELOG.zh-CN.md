@@ -1,0 +1,34 @@
+[English](CHANGELOG.md) · **简体中文**
+
+# 更新日志
+
+本文件记录 WaxGraph 所有值得注意的变更。格式遵循
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/)，版本号遵循
+[语义化版本](https://semver.org/spec/v2.0.0.html)。
+
+## [未发布]
+
+### 新增
+
+- **所有文档实现中英文完全对等。** README、架构说明、MCP 接入指南、《背后的理论》长文、贡献指南、安全策略、行为准则、更新日志现在都有中英两份，每份顶部带 `English · 简体中文` 切换，且所有交叉链接都指向同一语言的版本。issue 表单与 PR 模板采用中英双语内联标签。
+
+## [0.1.0] - 2026-12-14
+
+首个公开发布版本。以下全部能力在**零 API Key、零网络访问**的前提下即可使用。
+
+### 新增
+
+- **只读知识库扫描器** —— 解析 YAML frontmatter（title、aliases、tags、category、ring，以及 `facts:` 列表）、Obsidian `[[wikilinks]]`、相对 Markdown 链接、`## 关联知识` 类小节，并支持中英双语分词。源文件永不写入。
+- **可插拔向量后端** —— 默认纯 NumPy 的 TF-IDF + 截断 SVD；可选本地 Ollama、任意 OpenAI 兼容端点，或预计算的 `.npz` 向量。
+- **拓扑引擎** —— 双通道混合图（显式链接 + 余弦 kNN）、精确两级地图方程（Infomap）优化器、二维结构熵、对数域 Sinkhorn 最优传输的 Ollivier-Ricci 曲率、Burt 结构洞、有效秩样板行诊断、带 U-Matrix 的精确六边形 Kohonen SOM，以及 Camazine 三环分配与五维信息素。
+- **制图** —— 单文件离线交互式 `honeycomb_map.html`（五层图层、U-Matrix 脊线、桥梁叠加、搜索）、`diagnosis.md` 报告，以及兼容 Obsidian 的 `_maps/` 导航层。
+- **双时态 SQLite 图谱** —— FTS5 BM25 与名称/实体 RRF 种子融合，驱动分区个性化 PageRank（主区 + 最多 3 条理论辅区）；从 frontmatter 派生 `superseded_by` 替代链；墓碑撤回；乐观 CAS 版本控制。
+- **活体代谢** —— NREM 巩固（滚动在线备份、检索日志收割、指数能量衰减、三环滞回迁徙、猜想晋升与过期）、带持久拒绝记忆的验证门控赫布反馈、geDIG 增量入图钩子，以及托管预审。
+- **MCP 服务** —— 纯标准库 stdio JSON-RPC 服务，暴露 `wax_search`、`wax_timeline`、`wax_neighbors`、`wax_status`、`wax_feedback`、`wax_sleep` 六个工具。
+- **命令行** —— `scan`、`build`、`search`、`timeline`、`neighbors`、`feedback`、`sleep`、`status`、`serve`。
+- **公开示例库** —— 72 篇笔记，覆盖五个学科、六篇带更正链的项目笔记、八篇含样板行的周报，以及三篇故意埋入悬空链接的草稿。
+- **CI 与护栏** —— GitHub Actions 覆盖 Python 3.10 至 3.13，包含一个必须报告 0 命中的隐私扫描器，以及一套离线跑通全流程的端到端测试。
+- **社区文件** —— MIT 许可证、贡献指南、Contributor Covenant 行为准则、安全策略，以及 issue 与 PR 模板。
+
+[未发布]: https://github.com/61321001/waxgraph/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/61321001/waxgraph/releases/tag/v0.1.0

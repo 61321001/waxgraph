@@ -1,3 +1,5 @@
+**English** · [简体中文](mcp-integration.zh-CN.md)
+
 # MCP Integration Guide
 
 WaxGraph ships with a **pure-stdlib MCP server** (`waxgraph serve --db <path>`) speaking JSON-RPC 2.0 over `stdio` — zero extra packages required.
@@ -77,3 +79,10 @@ facts:
 ```
 
 When `waxgraph build` runs, the older `rate-limit-2026-01` fact is automatically marked `superseded` with `superseded_by` pointing to the new edge, filtered out of `wax_search`, and displayed chronologically in `wax_timeline`.
+
+## 5. Related Documents
+
+- [Architecture and theoretical foundations](architecture.md) — how each mathematical pillar maps to code
+- [The theory article](theory.md) — why partitioned retrieval, why bi-temporality is mandatory
+- [Contributing guide](../CONTRIBUTING.md) — how to add a new embedding backend
+

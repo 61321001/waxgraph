@@ -2,9 +2,9 @@ blank_issues_enabled: true
 contact_links:
   # Note: GitHub renders its own "Report a security vulnerability" entry automatically
   # once private vulnerability reporting is enabled, so it is deliberately not duplicated here.
-  - name: "Ask a usage question"
+  - name: "Ask a usage question / 使用提问"
     url: https://github.com/61321001/waxgraph/discussions
-    about: Setup help, embedding backend choices, MCP client configuration.
-  - name: "Read the architecture notes first"
+    about: "Setup help, embedding backend choices, MCP client configuration. / 安装配置、向量后端选择、MCP 客户端接入。"
+  - name: "Read the architecture notes first / 先读架构说明"
     url: https://github.com/61321001/waxgraph/blob/main/docs/architecture.md
-    about: How the map equation, curvature, SOM, and sleep consolidation actually work.
+    about: "How the map equation, curvature, SOM, and sleep consolidation actually work. / 地图方程、曲率、SOM 与睡眠巩固究竟是怎么工作的（中文版：docs/architecture.zh-CN.md）。"

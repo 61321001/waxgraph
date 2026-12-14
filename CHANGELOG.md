@@ -1,3 +1,5 @@
+**English** · [简体中文](CHANGELOG.zh-CN.md)
+
 # Changelog
 
 All notable changes to WaxGraph are documented here. The format follows
@@ -5,6 +7,10 @@ All notable changes to WaxGraph are documented here. The format follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+### Added
+
+- **Full English / Chinese parity for every document.** README, architecture notes, MCP guide, theory article, contributing guide, security policy, code of conduct, and changelog now exist in both languages, each with an `English · 简体中文` switcher at the top, and every cross-link points to the same-language version. Issue forms and the pull request template carry bilingual labels inline.
 
 ## [0.1.0] - 2026-12-14
 

@@ -1,3 +1,5 @@
+**English** · [简体中文](architecture.zh-CN.md)
+
 # WaxGraph Architecture & Theoretical Foundations
 
 WaxGraph turns any plain Markdown / Obsidian folder into a **self-organizing knowledge system** without ever mutating your original notes and without requiring expensive LLM-per-chunk extraction.
@@ -19,10 +21,12 @@ WaxGraph turns any plain Markdown / Obsidian folder into a **self-organizing kno
 | **Structural Holes** | Ronald Burt (1992) | `topology.compute_burt_holes` — Effective Size & Constraint identify cross-disciplinary hub notes |
 | **Effective Rank (Boilerplate Audit)** | Roy & Vetterli (2007) | `topology.diagnose_stream_redundancy` — anisotropy-aware centered cosine + boilerplate-stripped lexical effective rank |
 | **Hexagonal Self-Organizing Map** | Kohonen SOM + U-Matrix | `topology.train_hex_som` + `cartography.write_honeycomb_html` — 2D honeycomb lattice with semantic watershed ridges |
-| **Stigmergy & Concentric Zoning** | Grassé (1959); Camazine (1991); Gallo et al. (2023) | `sleep.py` — 5D local pheromones (`ring`, `energy`, `info_gain`, `tension`, `curvature`) driving Brood / Pollen / Honey migration |
+| **Stigmergy & Concentric Zoning** | Grassé (1959); Camazine (1991) | `sleep.py` — 5D local pheromones (`ring`, `energy`, `info_gain`, `tension`, `curvature`) driving Brood / Pollen / Honey migration |
 | **Hippocampal Associative Retrieval** | HippoRAG 2 (ICML 2025) | `graph.search_md` — FTS5 BM25 + Name/Entity RRF seeds → Partitioned Personalized PageRank (Main Zone vs. Bridge Zone) |
-| **Bi-Temporal Supersession & Tombstones** | Graphiti / Zep; How-Agentic Ch4–5 | `graph.py` — `valid_from/valid_until/superseded_by` + `retract_fact` tombstones + `graph_version` CAS optimistic lock |
-| **Computational Sleep & Validation Gate** | Letta Sleep-time Compute; NeurIPS 2025 NORA | `sleep.nrem` + `sleep.record_feedback` — rolling backups, decay, hypothesis promotion threshold, `rejected_edges` memory |
+| **Bi-Temporal Supersession & Tombstones** | Graphiti / Zep | `graph.py` — `valid_from/valid_until/superseded_by` + `retract_fact` tombstones + `graph_version` CAS optimistic lock |
+| **Computational Sleep & Validation Gate** | Letta sleep-time compute | `sleep.nrem` + `sleep.record_feedback` — rolling backups, decay, hypothesis promotion threshold, `rejected_edges` memory |
+
+> One honest note on curvature: textbook Ollivier-Ricci curvature uses hop distance on the graph, whereas WaxGraph uses semantic distance $d(u,v)=1-\cos(\mathbf{v}_u,\mathbf{v}_v)$. The resulting $\kappa$ should therefore be read as a **relative ranking signal for semantic detour cost**, not compared numerically against published values. See chapter 3 of [the theory article](theory.md) for the reasoning.
 
 ## 3. Data Flow
 
@@ -42,3 +46,10 @@ WaxGraph turns any plain Markdown / Obsidian folder into a **self-organizing kno
                                           ▼  sleep.py + mcp_server.py
                                        NREM Consolidation / Validation Gate / MCP stdio
 ```
+
+## 4. Related Documents
+
+- [The theory article](theory.md) — the reasoning behind every decision, derivations, and known limitations
+- [MCP integration guide](mcp-integration.md) — wiring WaxGraph into Claude Code / Cursor / DeepSeek Harness
+- [Contributing guide](../CONTRIBUTING.md) — the four non-negotiable ground rules
+

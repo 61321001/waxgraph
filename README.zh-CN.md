@@ -8,9 +8,11 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-amber.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](pyproject.toml)
 [![仅依赖 NumPy](https://img.shields.io/badge/Deps-NumPy%20only-green.svg)](pyproject.toml)
-[![内置标准 MCP](https://img.shields.io/badge/MCP-stdio%20built--in-purple.svg)](docs/mcp-integration.md)
+[![内置标准 MCP](https://img.shields.io/badge/MCP-stdio%20built--in-purple.svg)](docs/mcp-integration.zh-CN.md)
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [**背后的理论（长文）**](docs/theory.zh-CN.md) · [架构与理论白皮书](docs/architecture.md) · [MCP 接入指南](docs/mcp-integration.md)
+[English](README.md) · **简体中文**
+
+[架构与理论基础](docs/architecture.zh-CN.md) · [MCP 接入指南](docs/mcp-integration.zh-CN.md) · [《背后的理论》长文](docs/theory.zh-CN.md) · [贡献指南](CONTRIBUTING.zh-CN.md) · [更新日志](CHANGELOG.zh-CN.md)
 
 </div>
 
@@ -122,7 +124,7 @@ WaxGraph 内置**纯标准库 MCP Server**（`stdio` JSON-RPC 2.0），开箱即
 }
 ```
 
-完整配置与双时态 YAML frontmatter 写法见 [docs/mcp-integration.md](docs/mcp-integration.md)，底层数学与控制论原理见 [docs/architecture.md](docs/architecture.md)。
+完整配置与双时态 YAML frontmatter 写法见 [MCP 接入指南](docs/mcp-integration.zh-CN.md)，底层数学与控制论原理见[架构与理论基础](docs/architecture.zh-CN.md)。
 
 ---
 
@@ -130,10 +132,10 @@ WaxGraph 内置**纯标准库 MCP Server**（`stdio` JSON-RPC 2.0），开箱即
 
 | | |
 |---|---|
-| **参与贡献** | [CONTRIBUTING.md](CONTRIBUTING.md) — 四条不可妥协的底线、如何新增向量后端、如何报问题 |
-| **行为准则** | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) — 基于 Contributor Covenant 2.1，并额外约定“绝不公开他人知识库内容” |
-| **安全策略** | [SECURITY.md](SECURITY.md) — 私密上报渠道、威胁模型与明确不在范围内的情形 |
-| **更新日志** | [CHANGELOG.md](CHANGELOG.md) — Keep a Changelog 格式 |
+| **参与贡献** | [CONTRIBUTING.zh-CN.md](CONTRIBUTING.zh-CN.md) — 四条不可妥协的底线、如何新增向量后端、如何报问题 |
+| **行为准则** | [CODE_OF_CONDUCT.zh-CN.md](CODE_OF_CONDUCT.zh-CN.md) — 基于 Contributor Covenant 2.1，并额外约定“绝不公开他人知识库内容” |
+| **安全策略** | [SECURITY.zh-CN.md](SECURITY.zh-CN.md) — 私密上报渠道、威胁模型与明确不在范围内的情形 |
+| **更新日志** | [CHANGELOG.zh-CN.md](CHANGELOG.zh-CN.md) — Keep a Changelog 格式 |
 | **使用提问** | [GitHub Discussions](https://github.com/61321001/waxgraph/discussions) |
 
 安全漏洞请走[私密上报](https://github.com/61321001/waxgraph/security/advisories/new)，不要开公开 issue。

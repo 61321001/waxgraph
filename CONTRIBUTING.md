@@ -1,3 +1,5 @@
+**English** · [简体中文](CONTRIBUTING.zh-CN.md)
+
 # Contributing to WaxGraph
 
 Thanks for your interest in improving WaxGraph! Contributions of all kinds are welcome — bug reports, documentation, new embedding backends, mathematical topology improvements, and MCP client examples.
