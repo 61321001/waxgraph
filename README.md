@@ -39,13 +39,27 @@ Most AI knowledge tools fall into two traps:
 
 ---
 
+## Install
+
+Not on PyPI yet — three ways that work today, pick one:
+
+```bash
+# a) straight from the v0.1.0 release wheel (no clone needed)
+pip install https://github.com/61321001/waxgraph/releases/download/v0.1.0/waxgraph-0.1.0-py3-none-any.whl
+
+# b) from git (tracks main)
+pip install "git+https://github.com/61321001/waxgraph.git"
+
+# c) from a clone, editable, if you want to hack on it
+git clone https://github.com/61321001/waxgraph.git
+cd waxgraph && pip install -e .
+```
+
+Requires Python 3.10+ and NumPy; nothing else.
+
 ## 60-Second Quickstart
 
 ```bash
-git clone https://github.com/61321001/waxgraph.git
-cd waxgraph
-pip install -e .
-
 # 1. Zero-LLM mathematical CT scan on the included 72-note Demo Vault (<1 second)
 waxgraph scan examples/demo-vault --out .demo-out
 # -> Open .demo-out/honeycomb_map.html in your browser!

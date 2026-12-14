@@ -38,13 +38,27 @@
 
 ---
 
+## 安装
+
+尚未发布到 PyPI —— 下面三种方式现在就能用，任选其一：
+
+```bash
+# a) 直接装 v0.1.0 的 release wheel（不用 clone）
+pip install https://github.com/61321001/waxgraph/releases/download/v0.1.0/waxgraph-0.1.0-py3-none-any.whl
+
+# b) 从 git 装（跟随 main）
+pip install "git+https://github.com/61321001/waxgraph.git"
+
+# c) clone 后可编辑安装（想改代码时用）
+git clone https://github.com/61321001/waxgraph.git
+cd waxgraph && pip install -e .
+```
+
+只要求 Python 3.10+ 和 NumPy，没有别的依赖。
+
 ## 60 秒上手
 
 ```bash
-git clone https://github.com/61321001/waxgraph.git
-cd waxgraph
-pip install -e .
-
 # 1. 零 LLM 数学透视：对内置 72 篇公开示例库做 CT 扫描（<1 秒）
 waxgraph scan examples/demo-vault --out .demo-out
 # → 浏览器直接打开 .demo-out/honeycomb_map.html 查看交互式蜂巢地图
