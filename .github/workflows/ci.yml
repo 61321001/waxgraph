@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install package
+        run: pip install -e .
+      - name: Privacy scan (must find zero private data)
+        run: python tools/privacy_scan.py
+      - name: End-to-end tests (zero API keys)
+        run: python -m unittest discover -s tests -v
+      - name: CLI smoke on public demo vault
+        run: |
+          waxgraph --version
+          waxgraph scan examples/demo-vault --out .ci-out
+          waxgraph build examples/demo-vault --db .ci-out/waxgraph.db
+          waxgraph timeline "索引策略" --db .ci-out/waxgraph.db
+          waxgraph sleep --db .ci-out/waxgraph.db --vault examples/demo-vault --dry-run
+          waxgraph status --db .ci-out/waxgraph.db | head -n 8
