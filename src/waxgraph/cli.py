@@ -6,7 +6,7 @@ import json
 import os
 import sys
 
-from . import __version__, cartography, embeddings, graph, mcp_server, scanner, sleep, topology
+from . import __version__, cartography, dedupe, embeddings, graph, mcp_server, scanner, sleep, topology
 
 
 def _default_state(vault: str) -> str:
@@ -52,6 +52,29 @@ def cmd_build(a: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_dedupe(a: argparse.Namespace) -> int:
+    docs = scanner.scan_vault(a.vault)
+    V, emeta = embeddings.compute_embeddings(
+        docs, backend=a.embedder, model=a.model, base_url=a.base_url, npz_path=a.npz
+    )
+    res = dedupe.find_duplicates(
+        docs, V, backend=str(emeta.get("backend", "")),
+        percentile=a.percentile, min_sim=a.min_sim, top=a.top,
+    )
+    print("waxgraph dedupe — read-only. Nothing in your vault was modified.")
+    if a.json:
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+    else:
+        print(dedupe.render_markdown(res))
+    if a.out:
+        os.makedirs(os.path.dirname(os.path.abspath(a.out)) or ".", exist_ok=True)
+        with open(a.out, "w", encoding="utf-8") as f:
+            f.write(json.dumps(res, ensure_ascii=False, indent=2) if a.json
+                    else dedupe.render_markdown(res))
+        print(f"written: {os.path.abspath(a.out)}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="waxgraph", description="Self-organizing knowledge cartography & bi-temporal graph MCP")
     ap.add_argument("--version", action="version", version=f"waxgraph {__version__}")
@@ -77,6 +100,21 @@ def main(argv: list[str] | None = None) -> int:
     p_build.add_argument("--base-url", default=None)
     p_build.add_argument("--npz", default=None)
     p_build.set_defaults(func=cmd_build)
+
+    p_dd = sub.add_parser("dedupe", help="Find duplicate / merge candidates (read-only)")
+    p_dd.add_argument("vault")
+    p_dd.add_argument("--embedder", default="tfidf", choices=["tfidf", "ollama", "openai", "npz"])
+    p_dd.add_argument("--model", default=None)
+    p_dd.add_argument("--base-url", default=None)
+    p_dd.add_argument("--npz", default=None)
+    p_dd.add_argument("--percentile", type=float, default=99.0,
+                      help="Corpus percentile used as a floor (default 99)")
+    p_dd.add_argument("--min-sim", type=float, default=None,
+                      help="Override the absolute cosine floor")
+    p_dd.add_argument("--top", type=int, default=20)
+    p_dd.add_argument("--json", action="store_true")
+    p_dd.add_argument("--out", default=None)
+    p_dd.set_defaults(func=cmd_dedupe)
 
     p_s = sub.add_parser("search", help="Partitioned PPR graph search")
     p_s.add_argument("query")

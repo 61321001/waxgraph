@@ -6,6 +6,16 @@ All notable changes to WaxGraph are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-12-14
+
+### Added
+
+- **`waxgraph dedupe`** — read-only duplicate and merge-candidate detection. It never writes to the vault; the output is evidence plus the least destructive suggested action.
+- **Corpus-relative thresholds.** Cosine runs on wildly different scales — TF-IDF p99 is 0.29 on the demo vault, bge-small-zh p99 is 0.80 on a 1,612-note vault — so a fixed number either floods or starves. The threshold is `max(p<percentile>, backend floor)`.
+- **Two-signal confidence.** A pair is *high confidence* only when the titles agree (identical, or a prefix plus a type suffix such as `X` / `X理论` / `X术`) **and** the vectors clear the threshold. On the real corpus the cosine signal alone returned 5,823 candidates of which 97% were only *related* — one paired a concept with a car manufacturer. Requiring name agreement cuts it to 146, and every one of those is actionable.
+- **Hub and ingest exclusion.** Category index pages (a file named after its parent folder) and machine-ingested streams (cron / daily / weekly / 日报 / 周报) are skipped, because both correlate with everything by construction. On the real corpus that removed 1,831 + 763 pairs before scoring.
+- `--json`, `--out`, `--percentile`, `--min-sim`, `--top`.
+
 ## [0.1.1] - 2026-12-14
 
 ### Fixed
@@ -36,3 +46,4 @@ Everything below works with zero API keys and zero network access.
 
 [0.1.0]: https://github.com/61321001/waxgraph/releases/tag/v0.1.0
 [0.1.1]: https://github.com/61321001/waxgraph/releases/tag/v0.1.1
+[0.2.0]: https://github.com/61321001/waxgraph/releases/tag/v0.2.0

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "waxgraph"
-version = "0.1.1"
+version = "0.2.0"
 description = "Self-organizing knowledge cartography & bi-temporal graph MCP for Markdown/Obsidian — math first, zero mutation, sleep-consolidated."
 readme = "README.pypi.md"
 license = "MIT"
