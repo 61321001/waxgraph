@@ -10,7 +10,7 @@
 [![仅依赖 NumPy](https://img.shields.io/badge/Deps-NumPy%20only-green.svg)](pyproject.toml)
 [![内置标准 MCP](https://img.shields.io/badge/MCP-stdio%20built--in-purple.svg)](docs/mcp-integration.md)
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [架构与理论白皮书](docs/architecture.md) · [MCP 接入指南](docs/mcp-integration.md)
+[English](README.md) · [简体中文](README.zh-CN.md) · [**背后的理论（长文）**](docs/theory.zh-CN.md) · [架构与理论白皮书](docs/architecture.md) · [MCP 接入指南](docs/mcp-integration.md)
 
 </div>
 

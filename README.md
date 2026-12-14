@@ -11,7 +11,7 @@
 [![Dependencies: NumPy only](https://img.shields.io/badge/Deps-NumPy%20only-green.svg)](pyproject.toml)
 [![MCP Ready](https://img.shields.io/badge/MCP-stdio%20built--in-purple.svg)](docs/mcp-integration.md)
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [Architecture](docs/architecture.md) · [MCP Setup](docs/mcp-integration.md)
+[English](README.md) · [简体中文](README.zh-CN.md) · [Architecture](docs/architecture.md) · [MCP Setup](docs/mcp-integration.md) · [《背后的理论》long-form (Chinese)](docs/theory.zh-CN.md)
 
 </div>
 
