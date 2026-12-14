@@ -6,6 +6,8 @@
 *数学先行 · 原文件零改动 · 计算睡眠自代谢*
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-amber.svg)](LICENSE)
+[![CI](https://github.com/61321001/waxgraph/actions/workflows/ci.yml/badge.svg)](https://github.com/61321001/waxgraph/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/waxgraph.svg)](https://pypi.org/project/waxgraph/)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](pyproject.toml)
 [![仅依赖 NumPy](https://img.shields.io/badge/Deps-NumPy%20only-green.svg)](pyproject.toml)
 [![内置标准 MCP](https://img.shields.io/badge/MCP-stdio%20built--in-purple.svg)](docs/mcp-integration.zh-CN.md)
@@ -42,21 +44,18 @@
 
 ## 安装
 
-尚未发布到 PyPI —— 下面三种方式现在就能用，任选其一：
+```bash
+pip install waxgraph
+```
+
+只要求 Python 3.10+ 和 NumPy，没有别的依赖。已在 3.10–3.13 上验证。
+
+不想装进全局环境？`pipx install waxgraph` 也可以。要改代码的话：
 
 ```bash
-# a) 直接装 v0.1.0 的 release wheel（不用 clone）
-pip install https://github.com/61321001/waxgraph/releases/download/v0.1.0/waxgraph-0.1.0-py3-none-any.whl
-
-# b) 从 git 装（跟随 main）
-pip install "git+https://github.com/61321001/waxgraph.git"
-
-# c) clone 后可编辑安装（想改代码时用）
 git clone https://github.com/61321001/waxgraph.git
 cd waxgraph && pip install -e .
 ```
-
-只要求 Python 3.10+ 和 NumPy，没有别的依赖。
 
 ## 60 秒上手
 

@@ -39,6 +39,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Verify README.pypi.md is in sync with README.md
+        run: python tools/make_pypi_readme.py --check
       - name: Build wheel and sdist (validates pyproject metadata)
         run: |
           pip install --upgrade pip build

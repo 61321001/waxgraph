@@ -7,6 +7,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-amber.svg)](LICENSE)
 [![CI](https://github.com/61321001/waxgraph/actions/workflows/ci.yml/badge.svg)](https://github.com/61321001/waxgraph/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/waxgraph.svg)](https://pypi.org/project/waxgraph/)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](pyproject.toml)
 [![Dependencies: NumPy only](https://img.shields.io/badge/Deps-NumPy%20only-green.svg)](pyproject.toml)
 [![MCP Ready](https://img.shields.io/badge/MCP-stdio%20built--in-purple.svg)](docs/mcp-integration.md)
@@ -43,21 +44,18 @@ Most AI knowledge tools fall into two traps:
 
 ## Install
 
-Not on PyPI yet — three ways that work today, pick one:
+```bash
+pip install waxgraph
+```
+
+Requires Python 3.10+ and NumPy; nothing else. Tested on 3.10 through 3.13.
+
+Want it off your shell path? `pipx install waxgraph` works too. Working on the code itself:
 
 ```bash
-# a) straight from the v0.1.0 release wheel (no clone needed)
-pip install https://github.com/61321001/waxgraph/releases/download/v0.1.0/waxgraph-0.1.0-py3-none-any.whl
-
-# b) from git (tracks main)
-pip install "git+https://github.com/61321001/waxgraph.git"
-
-# c) from a clone, editable, if you want to hack on it
 git clone https://github.com/61321001/waxgraph.git
 cd waxgraph && pip install -e .
 ```
-
-Requires Python 3.10+ and NumPy; nothing else.
 
 ## 60-Second Quickstart
 
@@ -160,4 +158,3 @@ Security reports go through [private advisories](https://github.com/61321001/wax
 ## License
 
 MIT © 2026 WaxGraph contributors. See [LICENSE](LICENSE).
-

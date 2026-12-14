@@ -6,18 +6,21 @@ All notable changes to WaxGraph are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.1.1] - 2026-12-14
 
-### Added
+### Fixed
 
-- **Full English / Chinese parity for every document.** README, architecture notes, MCP guide, theory article, contributing guide, security policy, code of conduct, and changelog now exist in both languages, each with an `English · 简体中文` switcher at the top, and every cross-link points to the same-language version. Issue forms and the pull request template carry bilingual labels inline.
+- **The PyPI project page carried a stale install note.** The 0.1.0 metadata was built before the README was updated, so the published description still said "Not on PyPI yet". Metadata is immutable per uploaded file, so this ships as a new version.
+- **Relative links and the hero screenshot would have been broken on PyPI**, which cannot resolve relative paths. `README.pypi.md` is now generated from `README.md` by `tools/make_pypi_readme.py`, which rewrites every relative destination to an absolute GitHub URL (images to `raw`, documents to `blob`). The `package` CI job runs it with `--check` so the two cannot drift.
 
 ## [0.1.0] - 2026-12-14
 
-First public release. Everything below works with zero API keys and zero network access.
+First public release, published to PyPI as [`waxgraph`](https://pypi.org/project/waxgraph/0.1.0/).
+Everything below works with zero API keys and zero network access.
 
 ### Added
 
+- **`pip install waxgraph`** — the package is on PyPI, so the manual install dance is gone. `tools/make_pypi_readme.py` generates `README.pypi.md` with absolute links, because PyPI cannot resolve relative paths and the hero screenshot would otherwise be broken on the project page.
 - **Read-only vault scanner** — YAML frontmatter (title, aliases, tags, category, ring, and a `facts:` list), Obsidian `[[wikilinks]]`, relative Markdown links, `## 关联知识` style related sections, and bilingual English/CJK tokenization. Source files are never written to.
 - **Pluggable embeddings** — pure-NumPy TF-IDF plus truncated SVD by default; optional local Ollama, any OpenAI-compatible endpoint, or precomputed `.npz` vectors.
 - **Topology engine** — dual-channel hybrid graph (explicit links plus cosine kNN), exact two-level Map Equation (Infomap) optimizer, 2D Structural Entropy, Ollivier-Ricci curvature via log-domain Sinkhorn optimal transport, Burt structural holes, effective-rank boilerplate diagnosis, exact hexagonal Kohonen SOM with U-Matrix, and Camazine three-ring assignment with 5D stigmergic pheromones.
@@ -29,6 +32,7 @@ First public release. Everything below works with zero API keys and zero network
 - **Public demo vault** — 72 notes across five disciplines, six project notes carrying correction chains, eight weekly logs with boilerplate lines, and three drafts with deliberate dangling links.
 - **CI and guardrails** — GitHub Actions across Python 3.10 to 3.13 including a privacy scanner that must report zero findings, plus end-to-end tests that exercise the full pipeline offline.
 - **Community files** — MIT license, contributing guide, Contributor Covenant code of conduct, security policy, and issue and pull request templates.
+- **Full English / Chinese parity for every document.** README, architecture notes, MCP guide, theory article, contributing guide, security policy, code of conduct, and changelog now exist in both languages, each with an `English · 简体中文` switcher at the top, and every cross-link points to the same-language version. Issue forms and the pull request template carry bilingual labels inline.
 
-[Unreleased]: https://github.com/61321001/waxgraph/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/61321001/waxgraph/releases/tag/v0.1.0
+[0.1.1]: https://github.com/61321001/waxgraph/releases/tag/v0.1.1
