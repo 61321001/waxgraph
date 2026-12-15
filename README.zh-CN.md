@@ -38,6 +38,7 @@
 | **首次全景体检与制图** | 需 API Key | 需 API Key + 图数据库 | **零 LLM 调用、秒级出图**（内置纯 NumPy TF-IDF-SVD） |
 | **人类宏观导航** | 文件夹 / 毛线球力导向图 | 缺宏观地图 | **离线交互式六边形蜂巢地图 HTML + `_maps/` 导航页** |
 | **检索防污染** | 扁平混排 | 社区混排 | **分区个性化 PageRank**（可选）：默认单一排序列表；`--foundation-categories` 可切出最多 3 条基础理论辅区 |
+| **下一步做什么** | 泛泛建议 | 没有指引 | **`waxgraph analyse`**：三句话体检 + 最多 5 条带证据的处方（支持 `--lang en/zh`） |
 | **长期防腐烂** | 失管维基漂移 | 边膨胀 | **NREM 睡眠巩固 + 验证门控赫布学习 + 持久拒绝记忆** |
 | **安装依赖** | 重框架 + LLM | Neo4j / Docker | **仅依赖 `numpy`**（图谱、睡眠与 MCP 服务全部纯标准库） |
 
@@ -69,10 +70,13 @@ waxgraph scan examples/demo-vault --out .demo-out
 # 2. 构建单文件 SQLite 图谱（依然零 API Key）
 waxgraph build examples/demo-vault --db .demo-out/waxgraph.db --foundation-categories reference
 
-# 3. 体验分区个性化 PageRank 检索
+# 3. 三句话体检 + 最多 5 条带证据的处方（零 LLM）
+waxgraph analyse examples/demo-vault
+
+# 4. 体验分区个性化 PageRank 检索
 waxgraph search "索引策略 剥离模板" --db .demo-out/waxgraph.db
 
-# 4. 干跑一次 NREM 睡眠巩固 & 查看蜂巢脉搏
+# 5. 干跑一次 NREM 睡眠巩固 & 查看蜂巢脉搏
 waxgraph sleep --db .demo-out/waxgraph.db --vault examples/demo-vault --dry-run
 waxgraph status --db .demo-out/waxgraph.db
 ```

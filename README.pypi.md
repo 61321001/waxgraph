@@ -38,6 +38,7 @@ Most AI knowledge tools fall into two traps:
 | **First map & health scan** | Needs API keys | Needs API keys + DB | **0 LLM calls, <1s** (pure NumPy TF-IDF-SVD default) |
 | **Human panorama** | Folder tree / hairball | None | **Offline Hexagonal Honeycomb Map HTML + `_maps/` MOC** |
 | **Retrieval separation** | Flat ranking | Mixed communities | **Partitioned PPR** (opt-in): one ranked list by default; `--foundation-categories` splits off max 3 Foundation Bridges |
+| **What to do next** | Generic tips | No guidance | **`waxgraph analyse`**: three-sentence checkup + up to 5 evidence-backed prescriptions (`--lang en/zh`) |
 | **Long-term entropy control** | Ungardened drift | Edge bloat | **NREM Sleep + Validation-Gated Hebbian decay + rejection memory** |
 | **Dependencies** | Frameworks + LLM | Neo4j / Docker / LLM | **Only `numpy`** (graph, sleep & MCP server are pure Python stdlib) |
 
@@ -69,10 +70,13 @@ waxgraph scan examples/demo-vault --out .demo-out
 # 2. Build the single-file SQLite graph (still zero API keys)
 waxgraph build examples/demo-vault --db .demo-out/waxgraph.db --foundation-categories reference
 
-# 3. Query with partitioned Personalized PageRank
+# 3. Three-sentence checkup + up to 5 evidence-backed prescriptions (0 LLM)
+waxgraph analyse examples/demo-vault
+
+# 4. Query with partitioned Personalized PageRank
 waxgraph search "索引策略 剥离模板" --db .demo-out/waxgraph.db
 
-# 4. Run a dry-run NREM sleep consolidation & view the hive pulse
+# 5. Run a dry-run NREM sleep consolidation & view the hive pulse
 waxgraph sleep --db .demo-out/waxgraph.db --vault examples/demo-vault --dry-run
 waxgraph status --db .demo-out/waxgraph.db
 ```
