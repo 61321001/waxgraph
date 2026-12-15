@@ -12,6 +12,7 @@
 
 - **百科式的 `>` 头部元信息。** 扫描器现在会读紧接在 H1 标题后的 `>` 元信息行（`> 类型：概念 ｜ 学科：社会学/社会分层与流动 ｜ 领域：社会分层与流动`）：`类型` → `doc_type`，`学科` / `领域` 写入新的 `DocRecord.discipline` / `DocRecord.domain`；没有 frontmatter `category` 时 `学科` 也作为 `category` 的兜底。只认 H1 之后紧邻的块，正文里的引用不算；两处都有时 YAML frontmatter 优先。
 - **`waxgraph analyse`** —— 「三句话」体检（新增批次 vs 旧库、最空的洞、跨界选题）+ 最多 5 条带证据的处方（补写／写下去／合并／别写了）。零 LLM；支持 `--lang en|zh`、`--json`、`--out`。取代 `tools/p0_probe.py` 开发脚本；它的退化对照指标验证已并入测试套件。
+- **`waxgraph check`** —— 验收闭环。`analyse --save` 在 `.waxgraph/analyse-baseline.json` 记录基线（指标、悬空洞、p90–p95 选题、隐桥、处方与逐文档哈希）；写完笔记后 `check` 与基线对比，只有新增/修改的笔记让 L 下降、关闭悬空洞、有效秩比例上升或成桥时才通过。未通过时退出码 2；支持 `--json`、`--lang en|zh`、`--out`。零 LLM；基线记录 embedding 设置，`check` 默认复用。
 
 ### 变更
 

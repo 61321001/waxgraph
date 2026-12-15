@@ -12,6 +12,7 @@ All notable changes to WaxGraph are documented here. The format follows
 
 - **Encyclopedia-style `>` header metadata.** The scanner now reads the leading blockquote header (`> 类型：概念 ｜ 学科：社会学/社会分层与流动 ｜ 领域：社会分层与流动`) into `doc_type` (类型), and exposes `学科` / `领域` as the new `DocRecord.discipline` / `DocRecord.domain` fields; `学科` also fills `category` when no frontmatter category is set. Only the block directly after the H1 title counts — blockquotes in the body are ignored — and YAML frontmatter still wins when both exist.
 - **`waxgraph analyse`** — the three-sentence checkup (recent batch vs old corpus, emptiest holes, cross-domain topics) plus up to five evidence-backed prescriptions (fill a hole / write the missing bridge / merge / pause writing). Zero LLM; `--lang en|zh`, `--json`, `--out`. Replaces the `tools/p0_probe.py` dev script; its degenerate-vault metric validation now lives in the test suite.
+- **`waxgraph check`** — the acceptance loop. `analyse --save` records a baseline (metrics, dangling holes, p90–p95 topics, hidden bridges, prescriptions and per-document hashes) in `.waxgraph/analyse-baseline.json`; after writing, `check` compares the vault against it and accepts only when a new/changed note lowers L, closes a dangling hole, raises the recent batch's effective-rank ratio, or forms a bridge. Exit code 2 when rejected; `--json`, `--lang en|zh`, `--out`. Zero LLM; the baseline records its embedder settings so `check` reuses them by default.
 
 ### Changed
 

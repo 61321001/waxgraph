@@ -6,7 +6,8 @@ import json
 import os
 import sys
 
-from . import __version__, cartography, dedupe, embeddings, graph, mcp_server, prescribe, probe, scanner, sleep, topology
+from . import (__version__, acceptance, cartography, dedupe, embeddings, graph, mcp_server, prescribe, probe,
+               scanner, sleep, topology)
 
 
 def _default_state(vault: str) -> str:
@@ -58,9 +59,19 @@ def cmd_analyse(a: argparse.Namespace) -> int:
     analysis = topology.analyze_vault(docs, V, emeta)
     rep = probe.report_from(docs, V, emeta, analysis, days=a.days, vault=a.vault)
     pres = prescribe.build_prescriptions(docs, V, emeta, analysis, rep, top=a.top)
+    baseline_path = None
+    if a.save:
+        baseline_path = a.baseline or acceptance.default_baseline_path(a.vault)
+        baseline = acceptance.build_baseline(
+            docs, V, emeta, analysis, rep, pres, days=a.days, vault=a.vault,
+            embedder_args={"backend": a.embedder, "model": a.model, "base_url": a.base_url, "npz_path": a.npz},
+        )
+        acceptance.save_baseline(baseline_path, baseline)
     if a.json:
         payload = dict(rep)
         payload["prescriptions"] = pres
+        if baseline_path:
+            payload["baseline_saved"] = os.path.abspath(baseline_path)
         text = json.dumps(payload, ensure_ascii=False, indent=2)
     else:
         text = probe.render(rep, a.lang) + "\n" + prescribe.render_markdown(pres, a.lang) + "\n"
@@ -74,7 +85,41 @@ def cmd_analyse(a: argparse.Namespace) -> int:
         print(f"written: {os.path.abspath(out_path)}")
     else:
         print(text)
+    if baseline_path and not a.json:
+        print(f"baseline saved: {os.path.abspath(baseline_path)}")
     return 0
+
+
+def cmd_check(a: argparse.Namespace) -> int:
+    path = a.baseline or acceptance.default_baseline_path(a.vault)
+    if not os.path.exists(path):
+        print(f"baseline not found: {path}\nRun `waxgraph analyse {a.vault} --save` first.", file=sys.stderr)
+        return 2
+    baseline = acceptance.load_baseline(path)
+    emb = baseline.get("embedder_args") or {}
+    backend = a.embedder or emb.get("backend") or "tfidf"
+    model = a.model if a.model is not None else emb.get("model")
+    base_url = a.base_url if a.base_url is not None else emb.get("base_url")
+    npz = a.npz if a.npz is not None else emb.get("npz_path")
+    docs, V, emeta = probe.load(a.vault, backend=backend, model=model, base_url=base_url, npz_path=npz)
+    analysis = topology.analyze_vault(docs, V, emeta)
+    rep = probe.report_from(docs, V, emeta, analysis, days=int(baseline.get("days", 30)), vault=a.vault)
+    res = acceptance.compare(baseline, docs, analysis, rep, vault=a.vault)
+    if a.json:
+        text = json.dumps(res, ensure_ascii=False, indent=2)
+    else:
+        text = acceptance.render(res, a.lang) + "\n"
+    if a.out:
+        out_path = a.out
+        if os.path.isdir(out_path) or out_path.endswith(("/", "\\")):
+            out_path = os.path.join(out_path, "check.json" if a.json else "check.md")
+        os.makedirs(os.path.dirname(os.path.abspath(out_path)) or ".", exist_ok=True)
+        with open(out_path, "w", encoding="utf-8") as f:
+            f.write(text)
+        print(f"written: {os.path.abspath(out_path)}")
+    else:
+        print(text)
+    return 0 if res["accepted"] else 2
 
 
 def cmd_dedupe(a: argparse.Namespace) -> int:
@@ -144,7 +189,24 @@ def main(argv: list[str] | None = None) -> int:
     p_an.add_argument("--model", default=None)
     p_an.add_argument("--base-url", default=None)
     p_an.add_argument("--npz", default=None)
+    p_an.add_argument("--save", action="store_true",
+                      help="Save a baseline (default .waxgraph/analyse-baseline.json) for later `waxgraph check`")
+    p_an.add_argument("--baseline", default=None, help="Baseline file path for --save")
     p_an.set_defaults(func=cmd_analyse)
+
+    p_ck = sub.add_parser("check", help="Compare a vault with a saved baseline; exit 2 when rejected")
+    p_ck.add_argument("vault", help="Path to Markdown / Obsidian vault directory")
+    p_ck.add_argument("--baseline", default=None,
+                      help="Baseline file (default <vault>/.waxgraph/analyse-baseline.json)")
+    p_ck.add_argument("--lang", choices=["en", "zh"], default="en", help="Output language")
+    p_ck.add_argument("--json", action="store_true", help="Machine-readable JSON output")
+    p_ck.add_argument("--out", default=None, help="Write to FILE (or DIRECTORY); stdout otherwise")
+    p_ck.add_argument("--embedder", default=None, choices=["tfidf", "ollama", "openai", "npz"],
+                      help="Default: reuse the baseline's embedder")
+    p_ck.add_argument("--model", default=None)
+    p_ck.add_argument("--base-url", default=None)
+    p_ck.add_argument("--npz", default=None)
+    p_ck.set_defaults(func=cmd_check)
 
     p_dd = sub.add_parser("dedupe", help="Find duplicate / merge candidates (read-only)")
     p_dd.add_argument("vault")

@@ -39,6 +39,7 @@ Most AI knowledge tools fall into two traps:
 | **Human panorama** | Folder tree / hairball | None | **Offline Hexagonal Honeycomb Map HTML + `_maps/` MOC** |
 | **Retrieval separation** | Flat ranking | Mixed communities | **Partitioned PPR** (opt-in): one ranked list by default; `--foundation-categories` splits off max 3 Foundation Bridges |
 | **What to do next** | Generic tips | No guidance | **`waxgraph analyse`**: three-sentence checkup + up to 5 evidence-backed prescriptions (`--lang en/zh`) |
+| **Did it help?** | No idea | No idea | **`waxgraph check`**: accepts what you wrote only when L drops, a hole closes, effective rank rises, or a bridge forms |
 | **Long-term entropy control** | Ungardened drift | Edge bloat | **NREM Sleep + Validation-Gated Hebbian decay + rejection memory** |
 | **Dependencies** | Frameworks + LLM | Neo4j / Docker / LLM | **Only `numpy`** (graph, sleep & MCP server are pure Python stdlib) |
 
@@ -71,12 +72,15 @@ waxgraph scan examples/demo-vault --out .demo-out
 waxgraph build examples/demo-vault --db .demo-out/waxgraph.db --foundation-categories reference
 
 # 3. Three-sentence checkup + up to 5 evidence-backed prescriptions (0 LLM)
-waxgraph analyse examples/demo-vault
+waxgraph analyse examples/demo-vault --save   # --save records a baseline
 
-# 4. Query with partitioned Personalized PageRank
+# 4. After writing a note: did it actually help? (exit 0 = accepted, 2 = rejected)
+waxgraph check examples/demo-vault
+
+# 5. Query with partitioned Personalized PageRank
 waxgraph search "索引策略 剥离模板" --db .demo-out/waxgraph.db
 
-# 5. Run a dry-run NREM sleep consolidation & view the hive pulse
+# 6. Run a dry-run NREM sleep consolidation & view the hive pulse
 waxgraph sleep --db .demo-out/waxgraph.db --vault examples/demo-vault --dry-run
 waxgraph status --db .demo-out/waxgraph.db
 ```
