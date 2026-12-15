@@ -2,6 +2,7 @@
 
 Supports:
   - YAML frontmatter (title, aliases, tags, category, ring, date/created, plus optional bi-temporal `facts:`)
+  - Encyclopedia-style leading blockquote metadata (`> 类型：… ｜ 学科：… ｜ 领域：…`)
   - Obsidian [[wikilinks]] and [[target|alias]]
   - Relative Markdown links [label](path.md)
   - Bullet lists under `## Related` / `## See Also` / `## 关联知识` / `## 相关概念`
@@ -118,6 +119,51 @@ def parse_yaml_lite(raw: str) -> dict[str, Any]:
     return fm
 
 
+_HDR_META_RE = re.compile(r"^([^：:|｜]+?)\s*[：:]\s*(.+)$")
+_HDR_SEP_RE = re.compile(r"\s*[｜|]\s*")
+_HEADER_KEYS = ("类型", "学科", "领域")
+
+
+def parse_header_meta(body: str) -> dict[str, str]:
+    """Parse the leading ``>`` metadata block (类型 / 学科 / 领域).
+
+    Supports the encyclopedia-style header used by Chinese Markdown vaults::
+
+        # 社会流动（Social Mobility）
+
+        > 类型：概念 ｜ 学科：社会学/社会分层与流动 ｜ 领域：社会分层与流动
+
+        ## 定义
+
+    A header block is the run of ``>`` lines that immediately follows the
+    leading H1 title (and blank lines). A blockquote that starts after ordinary
+    body text is never treated as metadata. Unknown fields are dropped.
+    """
+    lines = body.splitlines()
+    i = 0
+    while i < len(lines) and not lines[i].strip():
+        i += 1
+    if i < len(lines) and lines[i].lstrip().startswith("# "):
+        i += 1
+        while i < len(lines) and not lines[i].strip():
+            i += 1
+    if i >= len(lines) or not lines[i].lstrip().startswith(">"):
+        return {}
+    meta: dict[str, str] = {}
+    for ln in lines[i:]:
+        if not ln.lstrip().startswith(">"):
+            break
+        inner = ln.lstrip()[1:].strip()
+        for part in _HDR_SEP_RE.split(inner):
+            m = _HDR_META_RE.match(part.strip())
+            if not m:
+                continue
+            key, val = m.group(1).strip(), m.group(2).strip()
+            if key in _HEADER_KEYS and val:
+                meta.setdefault(key, val)
+    return meta
+
+
 @dataclass
 class DocRecord:
     path: str
@@ -136,6 +182,8 @@ class DocRecord:
     bytes_len: int
     mtime: float
     sha256: str
+    discipline: str = ""
+    domain: str = ""
     links: list[dict[str, str]] = field(default_factory=list)
     facts: list[dict[str, str]] = field(default_factory=list)
     chunks: list[dict[str, Any]] = field(default_factory=list)
@@ -210,11 +258,14 @@ def scan_vault(
                 title = pm.group(1).strip()
                 aliases.extend(a.strip() for a in re.split(r"[，,、/]", pm.group(2)) if a.strip())
 
+            meta = parse_header_meta(body)
             parts = rel_p.split("/")
-            category = str(fm.get("category") or (parts[0] if len(parts) > 1 else "root"))
+            category = str(fm.get("category") or meta.get("学科") or (parts[0] if len(parts) > 1 else "root"))
             folder = "/".join(parts[:-1]) if len(parts) > 1 else "root"
             ring_hint = str(fm.get("ring") or "").strip().lower()
-            doc_type = str(fm.get("type") or "")
+            doc_type = str(fm.get("type") or meta.get("类型") or "")
+            discipline = meta.get("学科", "")
+            domain = meta.get("领域", "")
             tags = fm.get("tags") if isinstance(fm.get("tags"), list) else ([fm["tags"]] if fm.get("tags") else [])
             created = str(fm.get("created") or fm.get("date") or "")
             if not created:
@@ -292,6 +343,8 @@ def scan_vault(
                     bytes_len=len(raw_bytes),
                     mtime=st.st_mtime,
                     sha256=sha,
+                    discipline=discipline,
+                    domain=domain,
                     links=links,
                     facts=facts,
                     chunks=chunk_text(body, chunk_size=chunk_size, overlap=chunk_overlap),

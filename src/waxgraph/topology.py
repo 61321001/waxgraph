@@ -654,6 +654,7 @@ def analyze_vault(
         nodes.append({
             "id": i, "path": d.path, "title": d.title, "aliases": d.aliases,
             "category": d.category, "folder": d.folder, "doc_type": d.doc_type,
+            "discipline": getattr(d, "discipline", ""), "domain": getattr(d, "domain", ""),
             "created": d.created, "chars": d.chars, "chunks": len(d.chunks),
             "summary": d.summary, "fine_comm": int(fine_labels[i]), "macro_comm": int(macro_labels[i]),
             "hex_cell": int(bmu[i]), "hex_r": int(hex_rc[bmu[i], 0]), "hex_c": int(hex_rc[bmu[i], 1]),
