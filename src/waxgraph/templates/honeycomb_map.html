@@ -19,7 +19,14 @@ label.chk{display:inline-flex;gap:4px;align-items:center;cursor:pointer}
 #q{padding:4px 8px;border:1px solid var(--line);border-radius:6px;width:200px}
 #reset{padding:4px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer;font-size:12px}
 main{display:grid;grid-template-columns:minmax(0,1fr) 430px;min-height:calc(100vh - 48px)}
-#mapWrap{position:relative;padding:8px 10px 12px;overflow:auto;background:radial-gradient(circle at 50% 40%,#fff8e1 0,#fbfaf7 72%);display:flex;flex-direction:column;align-items:center}
+#mapWrap{position:relative;padding:8px 10px 12px;background:radial-gradient(circle at 50% 40%,#fff8e1 0,#fbfaf7 72%);display:flex;flex-direction:column;min-height:0}
+#mapStage{position:relative;height:max(360px,calc(100vh - 210px));overflow:hidden;cursor:grab;touch-action:none}
+#mapStage.dragging{cursor:grabbing}
+#mapCanvas{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+#zoomCtl{position:absolute;right:10px;top:10px;display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:8px;padding:4px;z-index:4;font-size:11px;color:var(--mute)}
+#zoomCtl button{border:0;background:#fff;border-radius:5px;padding:2px 7px;cursor:pointer;font-size:12px;color:var(--ink);line-height:1.4}
+#zoomCtl button:hover{background:#f3f4f6}
+#zoomCtl span{min-width:38px;text-align:right;font-variant-numeric:tabular-nums}
 svg{display:block;flex:none}
 .hex{cursor:pointer}
 .hex.hit{filter:drop-shadow(0 0 5px #111)}
@@ -30,7 +37,7 @@ text.realm{font-size:var(--rf);font-weight:700;pointer-events:none;paint-order:s
 .bridge.core{stroke:#d97706;stroke-width:2.4}
 .bridge.norm{stroke:#7c3aed;stroke-width:1.2;stroke-dasharray:5 4}
 #tip{position:absolute;pointer-events:none;background:rgba(31,35,40,.95);color:#fff;padding:7px 10px;border-radius:6px;font-size:12px;max-width:340px;display:none;z-index:9;line-height:1.45}
-#legend{flex:none;margin:6px 0 0;background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:8px;padding:8px 14px;font-size:11.5px;column-count:4;column-gap:22px;width:min(1100px,100%)}
+#legend{flex:none;align-self:center;margin:6px 0 0;background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:8px;padding:8px 14px;font-size:11.5px;column-count:4;column-gap:22px;width:min(1100px,100%)}
 #legend h4{margin:0 0 5px;font-size:12px;column-span:all}
 #legend .foot{column-span:all;color:var(--mute);font-size:11px;margin-top:4px}
 .lg{display:flex;align-items:center;gap:6px;margin:2px 0;break-inside:avoid}
@@ -65,7 +72,7 @@ h3:first-child{margin-top:0}
 .note{font-size:12px;color:#374151;background:#f8fafc;border-left:3px solid #94a3b8;padding:6px 10px;margin:8px 0;border-radius:0 6px 6px 0}
 .warn{background:#fff7ed;border-left-color:#f97316}
 .kv{font-size:12px;color:#374151}
-@media (max-width:1100px){main{grid-template-columns:1fr}aside{border-left:0;border-top:1px solid var(--line)}#legend{column-count:2}}
+@media (max-width:1100px){main{grid-template-columns:1fr}aside{border-left:0;border-top:1px solid var(--line)}#legend{column-count:2}#mapStage{height:min(68vh,720px);min-height:320px}}
 </style>
 </head>
 <body>
@@ -85,7 +92,14 @@ h3:first-child{margin-top:0}
   </div>
 </header>
 <main>
-  <section id="mapWrap"><svg id="map" xmlns="http://www.w3.org/2000/svg"></svg><div id="legend"></div><div id="tip"></div></section>
+  <section id="mapWrap">
+    <div id="mapStage">
+      <div id="mapCanvas"><svg id="map" xmlns="http://www.w3.org/2000/svg"></svg></div>
+      <div id="zoomCtl"><button id="zOut" title="Zoom out">−</button><span id="zPct">100%</span><button id="zIn" title="Zoom in">+</button><button id="zFit" title="Fit the whole map">Fit</button></div>
+    </div>
+    <div id="legend"></div>
+    <div id="tip"></div>
+  </section>
   <aside>
     <div class="tabs" id="tabs">
       <button data-t="cell" class="on">Cell</button><button data-t="health">Metrics</button><button data-t="bridge">Bridges</button><button data-t="gap">Gaps</button><button data-t="mis">Misplaced</button><button data-t="help">Method</button>
@@ -100,6 +114,7 @@ const cells = A.hex_cells, nodes = A.nodes;
 const byCell = {}; nodes.forEach(n => { (byCell[n.hex_cell] = byCell[n.hex_cell] || []).push(n); });
 let S = 38, M = 28, W = 0, H = 0;
 const svg = document.getElementById('map');
+const stage = document.getElementById('mapStage'), canvas = document.getElementById('mapCanvas');
 const cx = (r, c) => M + SQ3 * S * (c + 0.5 + 0.5 * (r % 2) + 0.5);
 const cy = r => M + S + 1.5 * S * r;
 const hexPts = (r, c) => Array.from({ length: 6 }, (_, i) => { const a = Math.PI / 180 * (60 * i - 30); return `${(cx(r, c) + S * Math.cos(a)).toFixed(1)},${(cy(r) + S * Math.sin(a)).toFixed(1)}`; }).join(' ');
@@ -118,21 +133,37 @@ const stat = k => { const v = active.map(c => c[k]); return v.length ? [Math.min
 const [igLo, igHi] = stat('mean_info_gain'), [teLo, teHi] = stat('mean_tension'), [cuLo, cuHi] = stat('mean_curvature'), [uLo, uHi] = stat('u_val');
 let layer = 'realm', selected = null, query = '', hits = new Set(), tab = 'cell';
 
+const view = { k: 1, x: 0, y: 0 };
 function fit() {
-  const wrap = document.getElementById('mapWrap');
-  const availW = Math.max(360, wrap.clientWidth - 20);
-  let sH = Infinity;
-  if (window.innerWidth > 1100) {
-    const availH = Math.max(340, window.innerHeight - 210);
-    sH = availH / (1.5 * (ROWS + 1) + 2);
-  }
+  const availW = Math.max(320, (stage.clientWidth || 640) - 24);
+  const availH = Math.max(320, (stage.clientHeight || 420) - 24);
   const sW = availW / (SQ3 * (COLS + 1.5) + 2);
+  const sH = availH / (1.5 * (ROWS + 1) + 2);
   S = Math.max(18, Math.min(sW, sH, 54)); M = S * 0.85;
   W = SQ3 * S * (COLS + 1.5) + 2 * M; H = 1.5 * S * (ROWS + 1) + 2 * M;
   svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   svg.style.setProperty('--lf', Math.max(8.5, Math.min(12, S * 0.31)).toFixed(1) + 'px');
   svg.style.setProperty('--rf', Math.max(11.5, Math.min(15, S * 0.42)).toFixed(1) + 'px');
+  resetView();
 }
+function applyView() {
+  canvas.style.transform = `translate(${view.x.toFixed(1)}px, ${view.y.toFixed(1)}px) scale(${view.k.toFixed(4)})`;
+  document.getElementById('zPct').textContent = Math.round(view.k * 100) + '%';
+}
+function resetView() {
+  const sw = stage.clientWidth || 640, sh = stage.clientHeight || 420;
+  view.k = Math.min(1, Math.max(0.02, Math.min(sw / Math.max(W, 1), sh / Math.max(H, 1))));
+  view.x = (sw - W * view.k) / 2;
+  view.y = (sh - H * view.k) / 2;
+  applyView();
+}
+function zoomAt(px, py, factor) {
+  const k = Math.max(0.02, Math.min(8, view.k * factor));
+  const wx = (px - view.x) / view.k, wy = (py - view.y) / view.k;
+  view.k = k; view.x = px - wx * k; view.y = py - wy * k;
+  applyView();
+}
+function zoomCenter(factor) { zoomAt((stage.clientWidth || 640) / 2, (stage.clientHeight || 420) / 2, factor); }
 function fillFor(c) {
   if (c.count === 0) return '#f1efe9';
   switch (layer) {
@@ -190,7 +221,7 @@ function renderLegend() {
   if (layer === 'realm') { h += `<h4>Infomap Self-Organized Realms (${realms.length} total)</h4>`; realms.slice(0, 16).forEach(m => { h += `<div class="lg"><span class="sw" style="background:${realmColor[m.macro_id]}"></span>${esc(m.label)} <small>${m.size}</small></div>`; }); }
   else if (layer === 'ring') { h += '<h4>Camazine Concentric Three-Ring Model</h4>'; Object.keys(RING).forEach(k => { h += `<div class="lg"><span class="sw" style="background:${RING[k][0]}"></span>${RING[k][1]} <small>${A.meta.rings[k] || 0}</small></div>`; }); }
   else { const t = { ig: 'Information Gain (1 − top-5 neighbor sim)', tension: 'Stigmergic Tension (dangling links + unlinked core notes)', curv: 'Mean Ollivier-Ricci Curvature (blue = bridge, red = redundant cluster)' }[layer]; h += `<h4>${t}</h4><div class="bar" style="background:linear-gradient(90deg,${(layer === 'curv' ? DIV : HEAT).join(',')})"></div>`; }
-  h += '<div class="foot">Thicker border = steeper U-Matrix ridge (semantic watershed) · Orange = Core→Theory bridge · Dashed violet = cross-domain hidden bridge · Click any hex cell</div>';
+  h += '<div class="foot">Thicker border = steeper U-Matrix ridge (semantic watershed) · Orange = Core→Theory bridge · Dashed violet = cross-domain hidden bridge · Click any hex cell · Drag to pan · Scroll or +/− to zoom</div>';
   document.getElementById('legend').innerHTML = h;
 }
 const tipEl = document.getElementById('tip');
@@ -273,8 +304,41 @@ document.querySelectorAll('#segLayer button').forEach(b => b.addEventListener('c
 document.getElementById('q').addEventListener('input', e => search(e.target.value));
 document.getElementById('reset').addEventListener('click', () => { selected = null; search(''); });
 document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => { tab = b.dataset.t; setTab(); renderContent(); }));
-svg.addEventListener('click', ev => { const t = ev.target.closest('.hex'); if (t) select(+t.dataset.cell); });
-svg.addEventListener('mousemove', ev => { const t = ev.target.closest('.hex'); if (t) tip(ev, cells[+t.dataset.cell]); else hideTip(); });
+let dragging = null, suppressClick = false;
+stage.addEventListener('pointerdown', ev => {
+  if (ev.target.closest('#zoomCtl')) return;
+  if (ev.button !== undefined && ev.button !== 0) return;
+  suppressClick = false;
+  hideTip();
+  dragging = { sx: ev.clientX, sy: ev.clientY, vx: view.x, vy: view.y, moved: false };
+  stage.classList.add('dragging');
+  try { stage.setPointerCapture(ev.pointerId); } catch (e) {}
+});
+stage.addEventListener('pointermove', ev => {
+  if (!dragging) return;
+  const dx = ev.clientX - dragging.sx, dy = ev.clientY - dragging.sy;
+  if (Math.abs(dx) + Math.abs(dy) > 4) dragging.moved = true;
+  if (dragging.moved) { view.x = dragging.vx + dx; view.y = dragging.vy + dy; applyView(); hideTip(); }
+});
+function endDrag(ev) {
+  if (!dragging) return;
+  suppressClick = dragging.moved;
+  dragging = null; stage.classList.remove('dragging');
+  try { stage.releasePointerCapture(ev.pointerId); } catch (e) {}
+}
+stage.addEventListener('pointerup', endDrag);
+stage.addEventListener('pointercancel', endDrag);
+stage.addEventListener('wheel', ev => {
+  ev.preventDefault();
+  const r = stage.getBoundingClientRect();
+  zoomAt(ev.clientX - r.left, ev.clientY - r.top, ev.deltaY < 0 ? 1.12 : 1 / 1.12);
+  hideTip();
+}, { passive: false });
+document.getElementById('zIn').addEventListener('click', () => zoomCenter(1.25));
+document.getElementById('zOut').addEventListener('click', () => zoomCenter(1 / 1.25));
+document.getElementById('zFit').addEventListener('click', resetView);
+svg.addEventListener('click', ev => { if (suppressClick) { suppressClick = false; return; } const t = ev.target.closest('.hex'); if (t) select(+t.dataset.cell); });
+svg.addEventListener('mousemove', ev => { if (dragging) { hideTip(); return; } const t = ev.target.closest('.hex'); if (t) tip(ev, cells[+t.dataset.cell]); else hideTip(); });
 svg.addEventListener('mouseleave', hideTip);
 window.addEventListener('resize', () => { fit(); render(); });
 document.getElementById('sub').textContent = `${A.meta.generated_at.slice(0, 16)} · ${nodes.length} notes · ${A.meta.embedder.backend} · zero LLM cost`;

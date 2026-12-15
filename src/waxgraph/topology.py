@@ -302,7 +302,13 @@ def compute_burt_holes(W_adj: list[dict[int, float]]) -> tuple[np.ndarray, np.nd
 
 
 def choose_som_grid(n_docs: int) -> tuple[int, int]:
-    """Pick a clean hexagonal grid size proportional to corpus size (~2.5–6 docs per cell)."""
+    """Pick a clean hexagonal grid size proportional to corpus size.
+
+    The small-vault thresholds are unchanged.  Above 900 notes the grid keeps
+    growing with the corpus (target ~6 notes per cell) instead of being capped
+    at 14x16; there is no fixed maximum.  Use zoom/pan in the HTML map to
+    inspect large grids.
+    """
     if n_docs <= 35:
         return 4, 5
     if n_docs <= 120:
@@ -311,7 +317,10 @@ def choose_som_grid(n_docs: int) -> tuple[int, int]:
         return 8, 10
     if n_docs <= 900:
         return 11, 13
-    return 14, 16
+    target_cells = math.ceil(n_docs / 6.0)
+    cols = math.ceil(math.sqrt(target_cells * 1.25))
+    rows = math.ceil(target_cells / cols)
+    return rows, cols
 
 
 def train_hex_som(V: np.ndarray, rows: int, cols: int, epochs: int = 55):

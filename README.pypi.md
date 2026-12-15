@@ -36,7 +36,7 @@ Most AI knowledge tools fall into two traps:
 |---|---|---|---|
 | **Original Markdown files** | Rewritten by LLM | Static | **Strictly read-only** (all state in rebuildable `.waxgraph/`) |
 | **First map & health scan** | Needs API keys | Needs API keys + DB | **0 LLM calls, <1s** (pure NumPy TF-IDF-SVD default) |
-| **Human panorama** | Folder tree / hairball | None | **Offline Hexagonal Honeycomb Map HTML + `_maps/` MOC** |
+| **Human panorama** | Folder tree / hairball | None | **Offline Hexagonal Honeycomb Map HTML (zoom & pan) + `_maps/` MOC** |
 | **Retrieval separation** | Flat ranking | Mixed communities | **Partitioned PPR** (opt-in): one ranked list by default; `--foundation-categories` splits off max 3 Foundation Bridges |
 | **What to do next** | Generic tips | No guidance | **`waxgraph analyse`**: three-sentence checkup + up to 5 evidence-backed prescriptions (`--lang en/zh`) |
 | **Did it help?** | No idea | No idea | **`waxgraph check`**: accepts what you wrote only when L drops, a hole closes, effective rank rises, or a bridge forms |
