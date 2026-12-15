@@ -40,6 +40,7 @@ Most AI knowledge tools fall into two traps:
 | **Retrieval separation** | Flat ranking | Mixed communities | **Partitioned PPR** (opt-in): one ranked list by default; `--foundation-categories` splits off max 3 Foundation Bridges |
 | **What to do next** | Generic tips | No guidance | **`waxgraph analyse`**: three-sentence checkup + up to 5 evidence-backed prescriptions (`--lang en/zh`) |
 | **Did it help?** | No idea | No idea | **`waxgraph check`**: accepts what you wrote only when L drops, a hole closes, effective rank rises, or a bridge forms |
+| **What to write** | Generic prompts | None | **`waxgraph questions`**: dangling holes and cross-domain topics expanded into one/two/three question skeletons (0 LLM) |
 | **Long-term entropy control** | Ungardened drift | Edge bloat | **NREM Sleep + Validation-Gated Hebbian decay + rejection memory** |
 | **Dependencies** | Frameworks + LLM | Neo4j / Docker / LLM | **Only `numpy`** (graph, sleep & MCP server are pure Python stdlib) |
 
@@ -77,10 +78,13 @@ waxgraph analyse examples/demo-vault --save   # --save records a baseline
 # 4. After writing a note: did it actually help? (exit 0 = accepted, 2 = rejected)
 waxgraph check examples/demo-vault
 
-# 5. Query with partitioned Personalized PageRank
+# 5. Turn a hole or a cross-domain topic into a one/two/three question skeleton
+waxgraph questions examples/demo-vault --out .demo-out/questions.md
+
+# 6. Query with partitioned Personalized PageRank
 waxgraph search "索引策略 剥离模板" --db .demo-out/waxgraph.db
 
-# 6. Run a dry-run NREM sleep consolidation & view the hive pulse
+# 7. Run a dry-run NREM sleep consolidation & view the hive pulse
 waxgraph sleep --db .demo-out/waxgraph.db --vault examples/demo-vault --dry-run
 waxgraph status --db .demo-out/waxgraph.db
 ```

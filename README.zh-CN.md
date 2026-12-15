@@ -40,6 +40,7 @@
 | **检索防污染** | 扁平混排 | 社区混排 | **分区个性化 PageRank**（可选）：默认单一排序列表；`--foundation-categories` 可切出最多 3 条基础理论辅区 |
 | **下一步做什么** | 泛泛建议 | 没有指引 | **`waxgraph analyse`**：三句话体检 + 最多 5 条带证据的处方（支持 `--lang en/zh`） |
 | **写了有没有用？** | 不知道 | 不知道 | **`waxgraph check`**：拿保存的基线比对，只有 L 下降 / 洞关闭 / 有效秩上升 / 成桥 其一时才通过 |
+| **写什么？** | 泛泛提示 | 没有 | **`waxgraph questions`**：把悬空洞和跨界选题展开成「一 / 二 / 三」问题骨架（零 LLM） |
 | **长期防腐烂** | 失管维基漂移 | 边膨胀 | **NREM 睡眠巩固 + 验证门控赫布学习 + 持久拒绝记忆** |
 | **安装依赖** | 重框架 + LLM | Neo4j / Docker | **仅依赖 `numpy`**（图谱、睡眠与 MCP 服务全部纯标准库） |
 
@@ -77,10 +78,13 @@ waxgraph analyse examples/demo-vault --save   # --save 记录一个基线
 # 4. 写完一篇笔记后：验收它到底有没有用（退出码 0 = 通过，2 = 未通过）
 waxgraph check examples/demo-vault
 
-# 5. 体验分区个性化 PageRank 检索
+# 5. 把一个洞或跨界选题展开成「一 / 二 / 三」问题骨架
+waxgraph questions examples/demo-vault --out .demo-out/questions.md
+
+# 6. 体验分区个性化 PageRank 检索
 waxgraph search "索引策略 剥离模板" --db .demo-out/waxgraph.db
 
-# 6. 干跑一次 NREM 睡眠巩固 & 查看蜂巢脉搏
+# 7. 干跑一次 NREM 睡眠巩固 & 查看蜂巢脉搏
 waxgraph sleep --db .demo-out/waxgraph.db --vault examples/demo-vault --dry-run
 waxgraph status --db .demo-out/waxgraph.db
 ```

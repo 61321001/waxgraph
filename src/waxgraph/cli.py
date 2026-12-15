@@ -7,7 +7,7 @@ import os
 import sys
 
 from . import (__version__, acceptance, cartography, dedupe, embeddings, graph, mcp_server, prescribe, probe,
-               scanner, sleep, topology)
+               questions, scanner, sleep, topology)
 
 
 def _default_state(vault: str) -> str:
@@ -122,6 +122,35 @@ def cmd_check(a: argparse.Namespace) -> int:
     return 0 if res["accepted"] else 2
 
 
+def cmd_questions(a: argparse.Namespace) -> int:
+    docs, V, emeta = probe.load(a.vault, backend=a.embedder, model=a.model, base_url=a.base_url, npz_path=a.npz)
+    analysis = topology.analyze_vault(docs, V, emeta)
+    rep = probe.report_from(docs, V, emeta, analysis, days=a.days, vault=a.vault)
+    pres = prescribe.build_prescriptions(docs, V, emeta, analysis, rep, top=5)
+    qs = questions.build_questions(docs, analysis, rep, pres, top=a.top)
+    if a.json:
+        payload = {
+            "vault": rep["vault"], "vault_name": rep["vault_name"], "n_docs": rep["n_docs"],
+            "elapsed": rep["elapsed"], "embedder": rep["embedder"], "questions": qs,
+        }
+        text = json.dumps(payload, ensure_ascii=False, indent=2)
+    else:
+        text = questions.render_markdown(
+            qs, a.lang, vault_name=rep["vault_name"], n_docs=rep["n_docs"], elapsed=rep["elapsed"]
+        ) + "\n"
+    if a.out:
+        out_path = a.out
+        if os.path.isdir(out_path) or out_path.endswith(("/", "\\")):
+            out_path = os.path.join(out_path, "questions.json" if a.json else "questions.md")
+        os.makedirs(os.path.dirname(os.path.abspath(out_path)) or ".", exist_ok=True)
+        with open(out_path, "w", encoding="utf-8") as f:
+            f.write(text)
+        print(f"written: {os.path.abspath(out_path)}")
+    else:
+        print(text)
+    return 0
+
+
 def cmd_dedupe(a: argparse.Namespace) -> int:
     docs = scanner.scan_vault(a.vault)
     V, emeta = embeddings.compute_embeddings(
@@ -207,6 +236,19 @@ def main(argv: list[str] | None = None) -> int:
     p_ck.add_argument("--base-url", default=None)
     p_ck.add_argument("--npz", default=None)
     p_ck.set_defaults(func=cmd_check)
+
+    p_q = sub.add_parser("questions", help="Expand holes and cross-domain topics into one/two/three question skeletons (0 LLM)")
+    p_q.add_argument("vault", help="Path to Markdown / Obsidian vault directory")
+    p_q.add_argument("--days", type=int, default=30, help="Recent-learning window in days (for sentence 1)")
+    p_q.add_argument("--top", type=int, default=20, help="Max question skeletons (default 20)")
+    p_q.add_argument("--lang", choices=["en", "zh"], default="en", help="Output language")
+    p_q.add_argument("--json", action="store_true", help="Machine-readable JSON output")
+    p_q.add_argument("--out", default=None, help="Write to FILE (or DIRECTORY); stdout otherwise")
+    p_q.add_argument("--embedder", default="tfidf", choices=["tfidf", "ollama", "openai", "npz"])
+    p_q.add_argument("--model", default=None)
+    p_q.add_argument("--base-url", default=None)
+    p_q.add_argument("--npz", default=None)
+    p_q.set_defaults(func=cmd_questions)
 
     p_dd = sub.add_parser("dedupe", help="Find duplicate / merge candidates (read-only)")
     p_dd.add_argument("vault")

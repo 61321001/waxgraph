@@ -43,7 +43,8 @@ def _msg(en: str, zh: str) -> dict[str, str]:
     return {"en": en, "zh": zh}
 
 
-def _referrers(docs, concept: str) -> list[str]:
+def referrers(docs, concept: str) -> list[str]:
+    """Paths of notes that link to a (dangling) concept name."""
     key = norm_name(concept)
     out: list[str] = []
     for d in docs:
@@ -63,7 +64,7 @@ def _fill_holes(docs, analysis: dict[str, Any]) -> list[dict[str, Any]]:
     for h in holes[: PER_TYPE_CAP["fill_hole"]]:
         concept = str(h["concept"])
         refs = int(h.get("refs", 0))
-        paths = _referrers(docs, concept)
+        paths = referrers(docs, concept)
         out.append({
             "id": f"fill_hole:{concept}",
             "action": "fill_hole",
