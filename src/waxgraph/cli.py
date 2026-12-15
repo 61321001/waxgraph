@@ -45,7 +45,8 @@ def cmd_build(a: argparse.Namespace) -> int:
     db_path = a.db or os.path.join(state_dir, "waxgraph.db")
     os.makedirs(state_dir, exist_ok=True)
     cfg_path = sleep.ensure_config(os.path.join(state_dir, "waxgraph.json"))
-    st = graph.build_graph_db(docs, analysis, db_path)
+    found_cats = {x.strip() for x in (a.foundation_categories or "").split(",") if x.strip()}
+    st = graph.build_graph_db(docs, analysis, db_path, foundation_categories=found_cats or None)
     cartography.write_honeycomb_html(analysis, os.path.join(state_dir, "honeycomb_map.html"))
     cartography.write_diagnosis_md(analysis, os.path.join(state_dir, "diagnosis.md"))
     print(json.dumps({"db": db_path, "config": cfg_path, "stats": st}, ensure_ascii=False, indent=2))
@@ -103,6 +104,9 @@ def main(argv: list[str] | None = None) -> int:
     p_build.add_argument("--model", default=None)
     p_build.add_argument("--base-url", default=None)
     p_build.add_argument("--npz", default=None)
+    p_build.add_argument("--foundation-categories", default="",
+                         help="Comma-separated category values to show in the Bridge Zone "
+                              "(default: none, single ranked result list)")
     p_build.set_defaults(func=cmd_build)
 
     p_dd = sub.add_parser("dedupe", help="Find duplicate / merge candidates (read-only)")

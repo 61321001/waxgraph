@@ -259,7 +259,7 @@ The fix is to **split results into two zones**:
 - **Main Zone**: project notes, decision records, currently valid facts. Returns the top $k$.
 - **Bridge Zone**: encyclopedia and theoretical skeletons. **At most 3 entries, not counted against the main quota.**
 
-The split is by node `category` or `ring`, not by score. The consequence: **theory can never crowd out practice, but practice can always summon theory.** Demo vault measurement: for "索引策略 剥离模板", the main zone returns eight project/log notes and the bridge zone exactly three (map equation, effective rank, Shannon entropy), in 17 milliseconds.
+The split is by node `category`: whatever categories you mark as foundation when building the graph (`waxgraph build … --foundation-categories reference`), not by score. With no foundation categories configured the results are a single ranked list — a plain vault with no metadata works out of the box. When enabled, **theory can never crowd out practice, but practice can always summon theory.** Demo vault measurement: with `reference` marked as foundation, for "索引策略 剥离模板" the main zone returns eight project/log notes and the bridge zone exactly three (map equation, effective rank, Shannon entropy), in 17 milliseconds.
 
 ### How seeds are chosen
 

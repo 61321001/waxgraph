@@ -13,6 +13,15 @@
 - **百科式的 `>` 头部元信息。** 扫描器现在会读紧接在 H1 标题后的 `>` 元信息行（`> 类型：概念 ｜ 学科：社会学/社会分层与流动 ｜ 领域：社会分层与流动`）：`类型` → `doc_type`，`学科` / `领域` 写入新的 `DocRecord.discipline` / `DocRecord.domain`；没有 frontmatter `category` 时 `学科` 也作为 `category` 的兜底。只认 H1 之后紧邻的块，正文里的引用不算；两处都有时 YAML frontmatter 优先。
 - **`tools/p0_probe.py`** —— 「三句话」探针（零 LLM，开发工具）：最近学的东西是在长新维度还是重复自己、知识里最空的三个洞、结构在提示的三个跨界选题。`--control` 会造退化的对照库（逐篇复制／只读同一批笔记），验证这些指标能否把健康与病态分开。
 
+### 变更
+
+- **任意 Markdown 库开箱可用；角色约定改为可选。** 内置的目录名/分类名词表已移除：目录名不再暗含环归属（`projects`/`journal`…），分类名也不再暗含辅区（`reference`/`wiki`…）。环来自可选的 frontmatter `ring` 或拓扑信号（pollen/honey）；辅区通过 `waxgraph build --foundation-categories <分类,...>` 显式开启（默认输出单一排序列表）。增量入库钩子默认把新笔记放入 `honey`。扫描器支持 `.markdown` 文件，且 UTF-8 BOM 不再遮挡 frontmatter。
+- 示例库在周报 frontmatter 里显式声明 `ring: honey_distill`，并用 `--foundation-categories reference` 开启辅区。
+
+### 修复
+
+- **含嵌套括号的标题与别名解析** —— 类似 `机制设计（Mechanism Design，逆博弈论，机制设计（概念））` 的 H1 现在能正确拆成标题 + 别名（此前整串会被当成标题、别名丢失）。
+
 ### 移除
 
 - **双时态 facts 层。** 原有的 YAML frontmatter `facts:` 块、`supersedes` 替代链、墓碑撤回（`retract_fact`）、`waxgraph timeline`、MCP 的 `wax_timeline` 工具，以及 `wax_search` 上的 `--as-of` / `--include-superseded` 已全部移除。扫描器不再解析 `facts:`——旧笔记里的 YAML 还在，但键会被忽略。MCP 服务现在只暴露 5 个工具。

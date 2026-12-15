@@ -11,6 +11,8 @@ waxgraph build /path/to/your/vault
 # Creates /path/to/your/vault/.waxgraph/waxgraph.db + honeycomb_map.html + diagnosis.md
 ```
 
+`--foundation-categories <cat,...>` is optional: it marks notes of those categories as foundation notes for the Bridge Zone. Without it, `wax_search` returns a single ranked list — any Markdown vault works with no metadata at all.
+
 ## 2. Connect Any MCP-Compatible Agent
 
 ### Claude Code / Cursor / Windsurf (`mcp.json`)
@@ -51,7 +53,7 @@ waxgraph build /path/to/your/vault
 
 | Tool | Read / Write | Purpose |
 |---|---|---|
-| `wax_search` | Read (+ log) | Hybrid FTS5 BM25 + Name RRF → Partitioned Personalized PageRank (Main Zone + max 3 Foundation Bridges) |
+| `wax_search` | Read (+ log) | Hybrid FTS5 BM25 + Name RRF → Personalized PageRank (single ranked list, or opt-in Main Zone + max 3 Foundation Bridges) |
 | `wax_neighbors` | Read | Inspect any note/entity's 5D pheromones (`ring/energy/info_gain/tension/curvature`) and neighbors |
 | `wax_status` | Read | Live hive pulse: node/edge counts, three-ring distribution, top-energy nodes, pending hypotheses |
 | `wax_feedback` | Write | Validation-gated Hebbian feedback (`accepted` promotes at threshold; `rejected` expires & remembers forever) |

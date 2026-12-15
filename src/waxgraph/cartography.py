@@ -66,10 +66,10 @@ def write_diagnosis_md(analysis: dict[str, Any], out_path: str) -> str:
         "",
         "| Ring | Count | Role |",
         "|---|---:|---|",
-        f"| Brood (Inner) | {m['rings'].get('brood', 0)} | Active projects, decisions, and high-churn notes |",
+        f"| Brood (Inner) | {m['rings'].get('brood', 0)} | Active notes (frontmatter `ring: brood`) |",
         f"| Pollen (Middle) | {m['rings'].get('pollen', 0)} | Cross-domain hubs and structural-hole brokers |",
-        f"| Honey (Outer) | {m['rings'].get('honey', 0)} | Stable foundation / reference corpus |",
-        f"| Distill Queue | {m['rings'].get('honey_distill', 0)} | Chronological logs suited for periodic distillation |",
+        f"| Honey (Outer) | {m['rings'].get('honey', 0)} | Stable reference corpus |",
+        f"| Distill Queue | {m['rings'].get('honey_distill', 0)} | Periodic logs (frontmatter `ring: honey_distill`) |",
         "",
     ]
 

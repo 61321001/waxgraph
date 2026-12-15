@@ -433,17 +433,12 @@ def analyze_vault(
     embed_meta: dict[str, Any],
     knn_k: int = 8,
     sim_threshold: float = 0.55,
-    core_folders: set[str] | None = None,
-    log_folders: set[str] | None = None,
 ) -> dict[str, Any]:
     """Run the full Stage-1 mathematical pipeline and return structured analysis + honeycomb map payload."""
     t0 = time.time()
     N = len(docs)
     if N == 0:
         raise ValueError("Cannot analyze an empty vault (0 Markdown files found)")
-
-    core_f = {x.lower() for x in (core_folders or {"projects", "notes", "work", "active", "decisions", "笔记", "项目", "劳务", "赛道"})}
-    log_f = {x.lower() for x in (log_folders or {"logs", "daily", "journal", "cron", "weekly", "周报", "日报"})}
 
     S = (V @ V.T).astype(np.float32)
     np.fill_diagonal(S, -1.0)
@@ -556,13 +551,8 @@ def analyze_vault(
     es_p90 = float(np.percentile(eff_size, 90)) if N > 5 else 0.0
     rings: list[str] = []
     for i, d in enumerate(docs):
-        top_seg = d.path.split("/")[0].lower() if "/" in d.path else ""
         if d.ring_hint in ("brood", "pollen", "honey", "honey_distill"):
             rings.append(d.ring_hint)
-        elif top_seg in core_f:
-            rings.append("brood")
-        elif top_seg in log_f:
-            rings.append("honey_distill")
         elif pr[i] >= pr_p90 or (eff_size[i] >= es_p90 and constraint[i] < 0.30):
             rings.append("pollen")
         else:

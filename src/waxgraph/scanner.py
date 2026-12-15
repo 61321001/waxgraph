@@ -1,6 +1,6 @@
 """Local-first Markdown / Obsidian vault scanner (strictly read-only).
 
-Supports:
+Supports any plain Markdown vault; all metadata is optional:
   - YAML frontmatter (title, aliases, tags, category, ring, date/created)
   - Encyclopedia-style leading blockquote metadata (`> 类型：… ｜ 学科：… ｜ 领域：…`)
   - Obsidian [[wikilinks]] and [[target|alias]]
@@ -26,7 +26,7 @@ FM_RE = re.compile(r"\A---\r?\n(.*?)\r?\n---\r?\n?", re.S)
 H1_RE = re.compile(r"^#\s+(.+?)\s*$", re.M)
 H2_RE = re.compile(r"^##\s+(.+?)\s*$", re.M)
 WIKI_RE = re.compile(r"\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|([^\]]*))?\]\]")
-MD_LINK_RE = re.compile(r"(?<!!)\[([^\]]+)\]\(<?([^)>#\s]+\.md)>?(?:#[^)]*)?\)")
+MD_LINK_RE = re.compile(r"(?<!!)\[([^\]]+)\]\(<?([^)>#\s]+\.(?:md|markdown))>?(?:#[^)]*)?\)")
 RELATED_SEC_RE = re.compile(
     r"^##\s*(?:Related(?:\s+Notes|\s+Concepts)?|See\s+Also|Links|关联知识|相关概念|相关知识|延伸阅读)\s*\n(.*?)(?=\n##\s|\Z)",
     re.M | re.S | re.I,
@@ -43,6 +43,61 @@ def norm_name(s: str) -> str:
 
 def strip_parens(s: str) -> str:
     return re.sub(r"[（(].*?[）)]", "", s or "").strip()
+
+
+_OPEN_PARENS = "(（"
+_CLOSE_PARENS = ")）"
+_ALIAS_SEP_RE = re.compile(r"[，,、/]")
+
+
+def _split_top_level(text: str) -> list[str]:
+    """Split on commas / 、 / slashes that are not nested inside parentheses."""
+    parts: list[str] = []
+    buf: list[str] = []
+    depth = 0
+    for ch in text:
+        if ch in _OPEN_PARENS:
+            depth += 1
+        elif ch in _CLOSE_PARENS:
+            depth = max(0, depth - 1)
+        if depth == 0 and _ALIAS_SEP_RE.fullmatch(ch):
+            parts.append("".join(buf))
+            buf = []
+        else:
+            buf.append(ch)
+    parts.append("".join(buf))
+    return [p.strip() for p in parts if p.strip()]
+
+
+def split_title_aliases(raw_title: str) -> tuple[str, list[str]]:
+    """Split a trailing parenthesised alias list off a heading / frontmatter title.
+
+    Parentheses nested inside aliases are supported, e.g.
+    ``机制设计（Mechanism Design，逆博弈论，机制设计（概念））`` →
+    title ``机制设计`` + aliases ``["Mechanism Design", "逆博弈论", "机制设计（概念）"]``.
+    A title without a trailing parenthetical group is returned unchanged.
+    """
+    t = (raw_title or "").strip()
+    if not t or t[-1] not in _CLOSE_PARENS:
+        return t, []
+    depth = 0
+    open_idx = -1
+    for i in range(len(t) - 1, -1, -1):
+        ch = t[i]
+        if ch in _CLOSE_PARENS:
+            depth += 1
+        elif ch in _OPEN_PARENS:
+            depth -= 1
+            if depth == 0:
+                open_idx = i
+                break
+    if open_idx <= 0:
+        return t, []
+    title = t[:open_idx].strip()
+    inner = t[open_idx + 1 : -1].strip()
+    if not title or not inner:
+        return t, []
+    return title, _split_top_level(inner)
 
 
 def tokenize(text: str) -> list[str]:
@@ -224,7 +279,7 @@ def scan_vault(
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = sorted(d for d in dirnames if d not in ignored and not d.startswith("."))
         for fname in sorted(filenames):
-            if not fname.lower().endswith((".md", ".txt")):
+            if not fname.lower().endswith((".md", ".markdown", ".txt")):
                 continue
             abs_p = os.path.join(dirpath, fname)
             rel_p = os.path.relpath(abs_p, root).replace("\\", "/")
@@ -232,6 +287,8 @@ def scan_vault(
                 with open(abs_p, "rb") as fh:
                     raw_bytes = fh.read()
                 text = raw_bytes.decode("utf-8", errors="replace").replace("\r\n", "\n")
+                if text.startswith("\ufeff"):
+                    text = text[1:]
                 st = os.stat(abs_p)
             except OSError:
                 continue
@@ -252,10 +309,8 @@ def scan_vault(
                 aliases.extend(str(a) for a in fm["aliases"] if a)
             elif isinstance(fm.get("aliases"), str) and fm["aliases"]:
                 aliases.append(fm["aliases"])
-            pm = re.match(r"^(.+?)[（(]([^）)]+)[）)]$", raw_title)
-            if pm:
-                title = pm.group(1).strip()
-                aliases.extend(a.strip() for a in re.split(r"[，,、/]", pm.group(2)) if a.strip())
+            title, heading_aliases = split_title_aliases(raw_title)
+            aliases.extend(heading_aliases)
 
             meta = parse_header_meta(body)
             parts = rel_p.split("/")

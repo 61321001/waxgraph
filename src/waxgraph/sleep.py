@@ -210,9 +210,7 @@ def ingest_hook(db_path: str, vault_dir: str, cfg_path: str | None = None, dry_r
             toks = set(tokenize(d.text[:5000]))
             cv = cat_vocab.get(d.category, set())
             ig = round(len(toks - cv) / float(max(len(toks), 1)), 4) if cv else 0.75
-            ring = d.ring_hint if d.ring_hint in ("brood", "pollen", "honey", "honey_distill") else (
-                "brood" if d.category.lower() in {"projects", "notes", "work", "decisions", "笔记", "项目"} else "honey"
-            )
+            ring = d.ring_hint if d.ring_hint in ("brood", "pollen", "honey", "honey_distill") else "honey"
             energy = 0.90 if ring == "brood" else 0.22
             # Only check correction/contradiction tension on temporal/project notes (avoids technical-term false positives)
             ten = 0.0

@@ -14,7 +14,7 @@ from . import __version__, graph, sleep
 TOOLS = [
     {
         "name": "wax_search",
-        "description": "Knowledge graph search (FTS5 BM25 + Name RRF seeds -> Partitioned Personalized PageRank). Main zone returns active/project notes; Bridge zone returns up to 3 foundation theory skeletons without crowding out main results.",
+        "description": "Knowledge graph search (FTS5 BM25 + Name RRF seeds -> Personalized PageRank). Returns a single ranked list, or — when the graph was built with foundation categories — a Main Zone plus up to 3 Foundation notes in the Bridge Zone.",
         "inputSchema": {
             "type": "object",
             "properties": {

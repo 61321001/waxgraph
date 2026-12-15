@@ -30,12 +30,14 @@
 
 **WaxGraph 借鉴蜜蜂造巢的科学机制**：蜂群没有全局图纸，而是把局部信号刻在共享的**蜂蜡（Wax）**基质上实现踪迹协调（Stigmergy），以最少蜂蜡围出最大容积（最小描述长度 MDL），自发涌现出**内环育儿区 / 中环花粉带 / 外环储蜜区**三环结构（Camazine 1991），并靠正负反馈持续代谢。
 
+**适用于任意 Markdown 笔记文件夹。** 不要求任何 frontmatter、标签、分类或目录约定——frontmatter（`title`、`aliases`、`ring` 等）与 Obsidian 双链都是可选的。结构完全来自文本、链接与嵌入本身。
+
 | 维度 | 常见 LLM Wiki | 重型 GraphRAG | **WaxGraph** |
 |---|---|---|---|
 | **原始 Markdown 文件** | 被 LLM 直接改写 | 静态只读 | **严格只读零改动**（全部状态落在可重建 `.waxgraph/`） |
 | **首次全景体检与制图** | 需 API Key | 需 API Key + 图数据库 | **零 LLM 调用、秒级出图**（内置纯 NumPy TF-IDF-SVD） |
 | **人类宏观导航** | 文件夹 / 毛线球力导向图 | 缺宏观地图 | **离线交互式六边形蜂巢地图 HTML + `_maps/` 导航页** |
-| **检索防污染** | 扁平混排 | 社区混排 | **分区个性化 PageRank**：实战主区 + 最多 3 条理论辅区 |
+| **检索防污染** | 扁平混排 | 社区混排 | **分区个性化 PageRank**（可选）：默认单一排序列表；`--foundation-categories` 可切出最多 3 条基础理论辅区 |
 | **长期防腐烂** | 失管维基漂移 | 边膨胀 | **NREM 睡眠巩固 + 验证门控赫布学习 + 持久拒绝记忆** |
 | **安装依赖** | 重框架 + LLM | Neo4j / Docker | **仅依赖 `numpy`**（图谱、睡眠与 MCP 服务全部纯标准库） |
 
@@ -65,7 +67,7 @@ waxgraph scan examples/demo-vault --out .demo-out
 # → 查看 .demo-out/diagnosis.md（熵诊报告）与 .demo-out/_maps/_Index.md（可读导航层）
 
 # 2. 构建单文件 SQLite 图谱（依然零 API Key）
-waxgraph build examples/demo-vault --db .demo-out/waxgraph.db
+waxgraph build examples/demo-vault --db .demo-out/waxgraph.db --foundation-categories reference
 
 # 3. 体验分区个性化 PageRank 检索
 waxgraph search "索引策略 剥离模板" --db .demo-out/waxgraph.db
@@ -87,7 +89,7 @@ waxgraph scan ./my-vault --embedder npz --npz ./vectors.npz
 
 ## 内置示例库实测结果（72 篇笔记，零 LLM 调用）
 
-在仓库自带的 `examples/demo-vault`（6 篇项目笔记 + 55 篇五学科基础条目 + 8 篇周报 + 3 篇含悬空引用的草稿）上实测：
+在仓库自带的 `examples/demo-vault`（6 篇项目笔记 + 55 篇五学科基础条目 + 8 篇周报 + 3 篇含悬空引用的草稿）上实测（`scan` + `build --foundation-categories reference`）：
 
 - **扫描速度**：`0.42 秒`（默认 `tfidf-svd`，72 篇 / 166 块，**0 次 LLM 调用**）
 - **信息论压缩（地图方程 Infomap）**：无结构 `6.0984` → 现有 8 个目录 `5.6068（-8.1%）` → **Infomap 自组织 7 个领域 `5.2975（-13.1%）`**；二维结构熵 $H^2$：`4.4588 → 4.2690` 比特
@@ -96,7 +98,7 @@ waxgraph scan ./my-vault --embedder npz --npz ./vectors.npz
 - **自动发现跨学科隐性桥梁**（自动进入 `hypothesis` 待验证池，绝不盲目信任）：
   - `睡眠与记忆巩固`（生物学）⇄ `间隔重复与记忆巩固`（认知科学），$\kappa = -0.108$
   - `亲缘选择与利他行为`（生物学）⇄ `演化博弈论`（经济学），$\kappa = -0.039$
-- **分区检索**：
+- **分区检索**（构建时加 `--foundation-categories reference`）：
   - `waxgraph search "索引策略 剥离模板"` 在主区返回活跃项目笔记，辅区最多召回 3 条理论骨架
 
 ---

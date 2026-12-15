@@ -30,12 +30,14 @@ Most AI knowledge tools fall into two traps:
 
 **WaxGraph takes inspiration from how honeybees build combs** — no global blueprint, no central architect: bees read local geometric cues in shared **wax** (*stigmergy*), minimize wax per unit storage (*Minimum Description Length*), self-segregate into concentric **brood / pollen / honey** zones (*Camazine 1991*), and prune weak traces over time.
 
+**Works on any folder of Markdown notes.** No frontmatter, tags, categories, or folder conventions are required — frontmatter (`title`, `aliases`, `ring`, …) and Obsidian wikilinks are optional extras. Structure comes from the text, links, and embeddings themselves.
+
 | Dimension | Typical LLM Wiki | Heavy GraphRAG | **WaxGraph** |
 |---|---|---|---|
 | **Original Markdown files** | Rewritten by LLM | Static | **Strictly read-only** (all state in rebuildable `.waxgraph/`) |
 | **First map & health scan** | Needs API keys | Needs API keys + DB | **0 LLM calls, <1s** (pure NumPy TF-IDF-SVD default) |
 | **Human panorama** | Folder tree / hairball | None | **Offline Hexagonal Honeycomb Map HTML + `_maps/` MOC** |
-| **Retrieval separation** | Flat ranking | Mixed communities | **Partitioned PPR**: Main Zone (active) + max 3 Theory Bridges |
+| **Retrieval separation** | Flat ranking | Mixed communities | **Partitioned PPR** (opt-in): one ranked list by default; `--foundation-categories` splits off max 3 Foundation Bridges |
 | **Long-term entropy control** | Ungardened drift | Edge bloat | **NREM Sleep + Validation-Gated Hebbian decay + rejection memory** |
 | **Dependencies** | Frameworks + LLM | Neo4j / Docker / LLM | **Only `numpy`** (graph, sleep & MCP server are pure Python stdlib) |
 
@@ -65,7 +67,7 @@ waxgraph scan examples/demo-vault --out .demo-out
 # -> Inspect .demo-out/diagnosis.md and .demo-out/_maps/_Index.md
 
 # 2. Build the single-file SQLite graph (still zero API keys)
-waxgraph build examples/demo-vault --db .demo-out/waxgraph.db
+waxgraph build examples/demo-vault --db .demo-out/waxgraph.db --foundation-categories reference
 
 # 3. Query with partitioned Personalized PageRank
 waxgraph search "索引策略 剥离模板" --db .demo-out/waxgraph.db
@@ -87,7 +89,7 @@ waxgraph scan ./my-vault --embedder npz --npz ./vectors.npz
 
 ## Live Benchmark on `examples/demo-vault` (72 Notes, 0 LLM Calls)
 
-Every number below is reproduced directly from `waxgraph scan` + `waxgraph build` on the included public demo vault:
+Every number below is reproduced directly from `waxgraph scan` + `waxgraph build --foundation-categories reference` on the included public demo vault:
 
 - **Scan time**: `0.42s` (`tfidf-svd`, 72 notes / 166 chunks, **0 API calls**)
 - **Map Equation (Infomap)**: Flat `6.0984` → Folder tree (8 folders) `5.6068 (-8.1%)` → **Self-organized Infomap (7 realms) `5.2975 (-13.1%)`**; 2D Structural Entropy $H^2$: `4.4588 → 4.2690` bits
@@ -96,7 +98,7 @@ Every number below is reproduced directly from `waxgraph scan` + `waxgraph build
 - **Auto-discovered Hidden Cross-Domain Bridges** (stored as `hypothesis`, never silently trusted):
   - `睡眠与记忆巩固` (`biology`) ⇄ `间隔重复与记忆巩固` (`cognition`), $\kappa = -0.108$
   - `亲缘选择与利他行为` (`biology`) ⇄ `演化博弈论` (`economics`), $\kappa = -0.039$
-- **Partitioned retrieval**:
+- **Partitioned retrieval** (with `--foundation-categories reference` at build time):
   - `waxgraph search "索引策略 剥离模板"` returns active project notes in `Main Zone` and recalls at most 3 theory skeletons in `Bridge Zone`
 
 ---
@@ -133,7 +135,7 @@ WaxGraph integrates ten research traditions into a minimal, readable Python code
 - **Burt's Structural Holes** & **Roy–Vetterli Effective Rank** — detects cross-disciplinary hubs and stream boilerplate
 - **Hexagonal Kohonen SOM + U-Matrix** — topology-preserving 2D honeycomb knowledge map
 - **Stigmergy & Camazine Three-Ring Self-Organization** — local 5D pheromone metabolism (`ring`, `energy`, `info_gain`, `tension`, `curvature`)
-- **HippoRAG 2 Partitioned PPR** — associative retrieval that keeps active notes in the main zone
+- **HippoRAG 2 Partitioned PPR** — associative retrieval that can keep foundation hubs out of the main ranking
 - **Computational Sleep (NREM)**, **Validation-Gated Hebbian Learning**, and **Optimistic CAS Locking**
 
 ---

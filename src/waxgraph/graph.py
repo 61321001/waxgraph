@@ -3,8 +3,8 @@
 Design highlights:
   - Single-file SQLite WAL database (zero Neo4j, zero Docker, zero external DB drivers)
   - FTS5 BM25 + Name/Entity RRF seed retrieval (works cleanly for both English & CJK)
-  - Partitioned Personalized PageRank (Main Zone: active/project notes;
-    Bridge Zone: foundation/reference theory skeletons, max 3, never crowding out active notes)
+  - Optional partitioned Personalized PageRank (Main Zone: ranked notes;
+    Bridge Zone: configured foundation categories, max 3)
   - Optimistic concurrency versioning (`meta.graph_version` CAS counter)
 """
 from __future__ import annotations
@@ -189,7 +189,7 @@ def build_graph_db(
              "semantic_bridge", "hypothesis", today, b["u_path"]),
         )
 
-    found_cats = sorted(foundation_categories or {"foundation", "reference", "wiki", "encyclopedia", "学科百科"})
+    found_cats = sorted(foundation_categories or set())
     conn.execute("INSERT OR REPLACE INTO meta VALUES ('built_at', ?)", (_now_iso(),))
     conn.execute("INSERT OR REPLACE INTO meta VALUES ('graph_version', '1')")
     conn.execute("INSERT OR REPLACE INTO meta VALUES ('foundation_categories', ?)", (json.dumps(found_cats, ensure_ascii=False),))
@@ -333,7 +333,7 @@ def search_md(
         nodes = _load_nodes(conn)
         edges = _active_edges(conn, include_hypothesis=False)
         fc_row = conn.execute("SELECT value FROM meta WHERE key='foundation_categories'").fetchone()
-        foundation_cats = set(json.loads(fc_row[0])) if fc_row else {"foundation", "reference", "wiki", "学科百科"}
+        foundation_cats = set(json.loads(fc_row[0])) if fc_row else set()
         fts_hits = _fts_seeds(conn, query, limit=10)
     finally:
         conn.close()
@@ -366,35 +366,39 @@ def search_md(
 
     main_docs, bridge_docs = [], []
     seed_set = set(top_seeds)
+    found_lc = {c.lower() for c in foundation_cats}
     for s, nid in ranked:
         n = nodes[nid]
         if n["kind"] != "doc" or s < 1e-4:
             continue
-        is_found = n["category"].lower() in {c.lower() for c in foundation_cats}
+        is_found = n["category"].lower() in found_lc
         if is_found:
             if len(bridge_docs) < 3:
                 bridge_docs.append((s, n, nid in seed_set))
         elif len(main_docs) < k:
             main_docs.append((s, n, nid in seed_set))
 
+    partitioned = bool(found_lc)
     L = [
         f"Query: {query} | seeds={len(top_seeds)} ({'; '.join(seed_note[:4])}) | "
         f"{len(nodes)} nodes / {len(edges)} active edges | {(time.time() - t0) * 1000:.0f} ms",
-        "Partition: Main Zone = active/project notes | Bridge Zone = foundation theory skeletons (max 3).",
+        ("Partition: Main Zone = ranked notes | Bridge Zone = foundation notes (max 3)." if partitioned
+         else "Partition: off (no foundation categories configured) — single ranked list."),
         "",
     ]
-    L.append("===== Main Zone (Active & Project Notes) =====")
+    L.append("===== Main Zone (Ranked Notes) =====" if partitioned else "===== Ranked Notes =====")
     for i, (s, n, is_s) in enumerate(main_docs, 1):
         L.append(f"[{i}] score={s:.4f} | {n['label']} | [{n['category']}] | ring={n['ring']}{' | seed' if is_s else ''}")
         L.append(f"    {n['doc_path']}")
     if not main_docs:
         L.append("(none)")
-    L += ["", "===== Bridge Zone (Theory Skeletons / Foundation) ====="]
-    for i, (s, n, is_s) in enumerate(bridge_docs, 1):
-        L.append(f"[{i}] score={s:.4f} | {n['label']} | [{n['category']}] | ring={n['ring']}")
-        L.append(f"    {n['doc_path']}")
-    if not bridge_docs:
-        L.append("(none)")
+    if partitioned:
+        L += ["", "===== Bridge Zone (Foundation Notes) ====="]
+        for i, (s, n, is_s) in enumerate(bridge_docs, 1):
+            L.append(f"[{i}] score={s:.4f} | {n['label']} | [{n['category']}] | ring={n['ring']}")
+            L.append(f"    {n['doc_path']}")
+        if not bridge_docs:
+            L.append("(none)")
 
     if log:
         _log_retrieval(db_path, "wax_search", query, list(top_seeds), [n["id"] for _, n, _ in main_docs + bridge_docs])

@@ -11,6 +11,8 @@ waxgraph build /path/to/your/vault
 # 生成 /path/to/your/vault/.waxgraph/waxgraph.db + honeycomb_map.html + diagnosis.md
 ```
 
+`--foundation-categories <分类,...>` 是可选项：把这些分类的笔记标为基础理论条目，用于辅区。不传时 `wax_search` 就是单一排序列表——任何 Markdown 库无需任何元数据都能直接用。
+
 ## 2. 接入任意兼容 MCP 的智能体
 
 ### Claude Code / Cursor / Windsurf（`mcp.json`）
@@ -51,7 +53,7 @@ waxgraph build /path/to/your/vault
 
 | 工具 | 读/写 | 作用 |
 |---|---|---|
-| `wax_search` | 读（并记日志） | FTS5 BM25 + 名称 RRF 混合种子 → 分区个性化 PageRank（主区 + 最多 3 条理论辅区） |
+| `wax_search` | 读（并记日志） | FTS5 BM25 + 名称 RRF 混合种子 → 个性化 PageRank（默认单列，可开启主区 + 最多 3 条基础理论辅区） |
 | `wax_neighbors` | 读 | 检视任意笔记/实体的五维信息素（`ring/energy/info_gain/tension/curvature`）及其邻居 |
 | `wax_status` | 读 | 实时蜂巢脉搏：节点/边数量、三环分布、能量最高的节点、待验证猜想边 |
 | `wax_feedback` | 写 | 验证门控赫布反馈（`accepted` 达阈值即晋升；`rejected` 立即过期并永久记住） |

@@ -230,7 +230,7 @@ class TestWaxGraphEndToEnd(unittest.TestCase):
 
         # 4. SQLite Graph Build + Search
         db_p = os.path.join(self.out, "waxgraph.db")
-        st = graph.build_graph_db(docs, ana, db_p)
+        st = graph.build_graph_db(docs, ana, db_p, foundation_categories={"reference"})
         self.assertGreater(st["edges"], 0)
 
         sr = graph.search_md(db_p, "API Rate Limit Policy", log=True)

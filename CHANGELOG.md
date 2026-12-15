@@ -13,6 +13,15 @@ All notable changes to WaxGraph are documented here. The format follows
 - **Encyclopedia-style `>` header metadata.** The scanner now reads the leading blockquote header (`> 类型：概念 ｜ 学科：社会学/社会分层与流动 ｜ 领域：社会分层与流动`) into `doc_type` (类型), and exposes `学科` / `领域` as the new `DocRecord.discipline` / `DocRecord.domain` fields; `学科` also fills `category` when no frontmatter category is set. Only the block directly after the H1 title counts — blockquotes in the body are ignored — and YAML frontmatter still wins when both exist.
 - **`tools/p0_probe.py`** — the "three sentences" probe (zero LLM, dev tool): does recent learning add a new dimension, what are the three emptiest knowledge holes, and which three cross-domain topics does the structure point to? `--control` builds degenerate vaults (copying / reading the same notes) to prove the metrics can tell healthy from sick.
 
+### Changed
+
+- **Any Markdown vault works out of the box; role conventions are opt-in.** Built-in folder/category vocabularies are gone: folder names no longer imply rings (`projects`/`journal`…), and category names no longer imply a Bridge Zone (`reference`/`wiki`…). Rings come from optional frontmatter `ring` or from topology (pollen/honey); the Bridge Zone is enabled explicitly with `waxgraph build --foundation-categories <cat,...>` (default: a single ranked list). The ingest hook defaults new notes to `honey`. `.markdown` files are scanned, and a UTF-8 BOM no longer hides frontmatter.
+- The demo vault now declares `ring: honey_distill` in journal frontmatter and opts into the Bridge Zone with `--foundation-categories reference`.
+
+### Fixed
+
+- **Heading alias parsing with nested parentheses** — H1 titles such as `机制设计（Mechanism Design，逆博弈论，机制设计（概念））` now split into title + aliases correctly (previously the whole string stayed as the title and the aliases were lost).
+
 ### Removed
 
 - **The bi-temporal facts layer.** The pre-existing YAML frontmatter `facts:` blocks, `supersedes` chains, tombstone retraction (`retract_fact`), `waxgraph timeline`, the `wax_timeline` MCP tool, and `--as-of` / `--include-superseded` on `wax_search` are gone. The scanner no longer parses `facts:` — existing notes keep their YAML but the keys are ignored. The MCP server now exposes 5 tools.
