@@ -89,12 +89,12 @@ waxgraph scan ./my-vault --embedder npz --npz ./vectors.npz
 
 Every number below is reproduced directly from `waxgraph scan` + `waxgraph build` on the included public demo vault:
 
-- **Scan time**: `0.41s` (`tfidf-svd`, 72 notes / 166 chunks, **0 API calls**)
-- **Map Equation (Infomap)**: Flat `6.0966` → Folder tree (8 folders) `5.6083 (-8.0%)` → **Self-organized Infomap (7 realms) `5.2994 (-13.1%)`**; 2D Structural Entropy $H^2$: `4.4588 → 4.2697` bits
+- **Scan time**: `0.42s` (`tfidf-svd`, 72 notes / 166 chunks, **0 API calls**)
+- **Map Equation (Infomap)**: Flat `6.0984` → Folder tree (8 folders) `5.6068 (-8.1%)` → **Self-organized Infomap (7 realms) `5.2975 (-13.1%)`**; 2D Structural Entropy $H^2$: `4.4588 → 4.2690` bits
 - **Hexagonal SOM**: `5×7` lattice, **topographic error = `0.000`**
 - **Boilerplate vs. Content Audit**: Detects `29%` recurring template lines in `journal/` while proving content Effective Rank is `7.9 / 8` (distinct weekly content, not duplicate)
 - **Auto-discovered Hidden Cross-Domain Bridges** (stored as `hypothesis`, never silently trusted):
-  - `睡眠与记忆巩固` (`biology`) ⇄ `间隔重复与记忆巩固` (`cognition`), $\kappa = -0.110$
+  - `睡眠与记忆巩固` (`biology`) ⇄ `间隔重复与记忆巩固` (`cognition`), $\kappa = -0.108$
   - `亲缘选择与利他行为` (`biology`) ⇄ `演化博弈论` (`economics`), $\kappa = -0.039$
 - **Partitioned retrieval**:
   - `waxgraph search "索引策略 剥离模板"` returns active project notes in `Main Zone` and recalls at most 3 theory skeletons in `Bridge Zone`
