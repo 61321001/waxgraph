@@ -106,7 +106,7 @@ waxgraph scan ./my-vault --embedder npz --npz ./vectors.npz
 
 ## 一键接入 Claude Code / Cursor / Windsurf / DeepSeek Harness（MCP）
 
-WaxGraph 内置**纯标准库 MCP Server**（`stdio` JSON-RPC 2.0），开箱即提供 7 个工具：`wax_search`、`wax_timeline`、`wax_facts`、`wax_neighbors`、`wax_status`、`wax_feedback`、`wax_sleep`：
+WaxGraph 内置**纯标准库 MCP Server**（`stdio` JSON-RPC 2.0），开箱即提供 6 个工具：`wax_search`、`wax_timeline`、`wax_neighbors`、`wax_status`、`wax_feedback`、`wax_sleep`：
 
 ```json
 {

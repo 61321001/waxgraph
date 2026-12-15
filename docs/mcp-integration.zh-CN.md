@@ -47,13 +47,12 @@ waxgraph build /path/to/your/vault
           - /path/to/your/vault
 ```
 
-## 3. 对外暴露的 7 个 MCP 工具
+## 3. 对外暴露的 6 个 MCP 工具
 
 | 工具 | 读/写 | 作用 |
 |---|---|---|
 | `wax_search` | 读（并记日志） | FTS5 BM25 + 名称 RRF 混合种子 → 分区个性化 PageRank（主区 + 最多 3 条理论辅区） |
 | `wax_timeline` | 读（并记日志） | 双时态事实回放，明确标出 `VERIFIED`、`SUPERSEDED（superseded_by #id）`、`RETRACTED` |
-| `wax_facts` | 读 | 事实层查询：带出处的活跃事实、`as_of` 历史回放、取代状态、完整性问题与同主题冲突（需启动时带 `--vault`） |
 | `wax_neighbors` | 读 | 检视任意笔记/实体的五维信息素（`ring/energy/info_gain/tension/curvature`）及其邻居 |
 | `wax_status` | 读 | 实时蜂巢脉搏：节点/边数量、三环分布、能量最高的节点、待验证猜想边 |
 | `wax_feedback` | 写 | 验证门控赫布反馈（`accepted` 达阈值即晋升；`rejected` 立即过期并永久记住） |
