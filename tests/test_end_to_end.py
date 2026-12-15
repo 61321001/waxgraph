@@ -308,7 +308,7 @@ Explores [[Stigmergy]] and [[Map Equation]] for distributed indexing.
         r_init = mcp_server.handle_request({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}}, db_p)
         self.assertEqual(r_init["result"]["serverInfo"]["name"], "waxgraph")
         r_list = mcp_server.handle_request({"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}}, db_p)
-        self.assertEqual(len(r_list["result"]["tools"]), 6)
+        self.assertEqual(len(r_list["result"]["tools"]), 7)
         r_st = mcp_server.handle_request(
             {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "wax_status", "arguments": {}}},
             db_p,

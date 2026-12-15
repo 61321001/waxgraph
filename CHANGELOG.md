@@ -6,6 +6,15 @@ All notable changes to WaxGraph are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`waxgraph facts`** — a read-only fact layer. It normalizes every frontmatter `facts:` entry into a `Fact` (stable key, topic, text, bi-temporal window, supersession pointer, source note) and exposes it via `--topic`, `--as-of` historical replay, `--all` history, `--issues` integrity audit, and `--json`.
+- **Time-consistent replay.** A `superseded` record stays active for `--as-of` dates before its replacement's `valid_from`; a `retracted` fact is a tombstone (kept in history, never active); `hypothesis` facts are excluded by default (opt in with `--hypothesis`).
+- **Lint and conflicts.** Dangling/self/cyclic `supersedes`, duplicate keys, malformed dates, inverted ranges, unknown statuses, and two live facts on one topic with no supersession link are reported as issues or conflicts instead of being silently merged.
+- **MCP `wax_facts`** — the same query surface for agents (the server must be started with `--vault`).
+
 ## [0.2.0] - 2026-12-14
 
 ### Added

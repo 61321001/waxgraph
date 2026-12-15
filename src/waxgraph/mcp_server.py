@@ -9,7 +9,7 @@ import json
 import sys
 from typing import Any
 
-from . import __version__, graph, sleep
+from . import __version__, facts, graph, scanner, sleep
 
 TOOLS = [
     {
@@ -52,6 +52,20 @@ TOOLS = [
                 "include_hypothesis": {"type": "boolean", "default": True},
             },
             "required": ["target"],
+        },
+    },
+    {
+        "name": "wax_facts",
+        "description": "Query the vault's fact layer (frontmatter `facts:`): active facts with provenance, historical as-of replay, supersession state, and integrity issues. Requires the server to be started with --vault.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "topic": {"type": "string", "description": "Only facts about this topic"},
+                "as_of": {"type": "string", "description": "Optional YYYY-MM-DD historical replay date"},
+                "include_history": {"type": "boolean", "default": False, "description": "Include superseded / retracted facts"},
+                "include_hypothesis": {"type": "boolean", "default": False},
+                "issues_only": {"type": "boolean", "default": False, "description": "Only show integrity issues and conflicts"},
+            },
         },
     },
     {
@@ -121,6 +135,16 @@ def handle_request(req: dict[str, Any], db_path: str, vault_dir: str | None = No
                 text = graph.neighbors_md(db_path, args["target"], depth=int(args.get("depth", 1)),
                                           min_weight=float(args.get("min_weight", 0.1)),
                                           include_hypothesis=bool(args.get("include_hypothesis", True)))
+            elif name == "wax_facts":
+                if not vault_dir:
+                    raise ValueError("wax_facts requires the server to be started with --vault")
+                layer = facts.collect(scanner.scan_vault(vault_dir))
+                text = facts.render_markdown(
+                    layer, vault=vault_dir, as_of=args.get("as_of"), topic=args.get("topic"),
+                    include_all=bool(args.get("include_history", False)),
+                    include_hypothesis=bool(args.get("include_hypothesis", False)),
+                    issues_only=bool(args.get("issues_only", False)),
+                )
             elif name == "wax_status":
                 text = sleep.status_md(db_path, cfg_path=cfg_path)
             elif name == "wax_feedback":

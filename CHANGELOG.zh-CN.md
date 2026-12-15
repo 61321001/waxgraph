@@ -6,6 +6,15 @@
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)，版本号遵循
 [语义化版本](https://semver.org/spec/v2.0.0.html)。
 
+## [未发布]
+
+### 新增
+
+- **`waxgraph facts`** —— 只读的事实层。把每一条 frontmatter `facts:` 规范成 `Fact`（稳定 key、主题、正文、双时态区间、取代关系、来源笔记），支持 `--topic`、`--as-of` 历史回放、`--all` 历史、`--issues` 完整性审计与 `--json`。
+- **时间自洽的回放。** `superseded` 的记录在取代者 `valid_from` 之前的 `--as-of` 日期仍然算活跃；`retracted` 是墓碑（保留在历史中、永不活跃）；`hypothesis` 默认排除（用 `--hypothesis` 显式纳入）。
+- **校验与冲突。** 悬空/自指/成环的 `supersedes`、重复 key、日期格式错误、区间倒挂、未知状态，以及同一主题上两条活跃且无取代关系的事实，都会报为 issue/conflict，而不是被悄悄混在一起。
+- **MCP `wax_facts`** —— 给智能体的同一套查询面（服务启动时需带 `--vault`）。
+
 ## [0.2.0] - 2026-12-14
 
 ### 新增

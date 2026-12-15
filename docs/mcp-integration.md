@@ -47,12 +47,13 @@ waxgraph build /path/to/your/vault
           - /path/to/your/vault
 ```
 
-## 3. Exposed MCP Tools (6)
+## 3. Exposed MCP Tools (7)
 
 | Tool | Read / Write | Purpose |
 |---|---|---|
 | `wax_search` | Read (+ log) | Hybrid FTS5 BM25 + Name RRF → Partitioned Personalized PageRank (Main Zone + max 3 Foundation Bridges) |
 | `wax_timeline` | Read (+ log) | Bi-temporal fact replay showing `VERIFIED`, `SUPERSEDED (superseded_by #id)`, and `RETRACTED` |
+| `wax_facts` | Read | Fact layer query: active facts with provenance, historical `as_of` replay, supersession state, integrity issues and same-topic conflicts (requires `--vault`) |
 | `wax_neighbors` | Read | Inspect any note/entity's 5D pheromones (`ring/energy/info_gain/tension/curvature`) and neighbors |
 | `wax_status` | Read | Live hive pulse: node/edge counts, three-ring distribution, top-energy nodes, pending hypotheses |
 | `wax_feedback` | Write | Validation-gated Hebbian feedback (`accepted` promotes at threshold; `rejected` expires & remembers forever) |
@@ -85,4 +86,3 @@ When `waxgraph build` runs, the older `rate-limit-2026-01` fact is automatically
 - [Architecture and theoretical foundations](architecture.md) — how each mathematical pillar maps to code
 - [The theory article](theory.md) — why partitioned retrieval, why bi-temporality is mandatory
 - [Contributing guide](../CONTRIBUTING.md) — how to add a new embedding backend
-

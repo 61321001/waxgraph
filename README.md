@@ -106,7 +106,7 @@ Every number below is reproduced directly from `waxgraph scan` + `waxgraph build
 
 ## Connect to Claude Code, Cursor, Windsurf, or DeepSeek Harness (MCP)
 
-WaxGraph includes a **pure-stdlib MCP server** (`stdio` JSON-RPC 2.0) exposing 6 tools: `wax_search`, `wax_timeline`, `wax_neighbors`, `wax_status`, `wax_feedback`, and `wax_sleep`.
+WaxGraph includes a **pure-stdlib MCP server** (`stdio` JSON-RPC 2.0) exposing 7 tools: `wax_search`, `wax_timeline`, `wax_facts`, `wax_neighbors`, `wax_status`, `wax_feedback`, and `wax_sleep`.
 
 ```json
 {

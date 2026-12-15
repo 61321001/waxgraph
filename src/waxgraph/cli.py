@@ -6,7 +6,7 @@ import json
 import os
 import sys
 
-from . import __version__, cartography, dedupe, embeddings, graph, mcp_server, scanner, sleep, topology
+from . import __version__, cartography, dedupe, embeddings, facts, graph, mcp_server, scanner, sleep, topology
 
 
 def _default_state(vault: str) -> str:
@@ -79,6 +79,19 @@ def cmd_dedupe(a: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_facts(a: argparse.Namespace) -> int:
+    docs = scanner.scan_vault(a.vault)
+    layer = facts.collect(docs)
+    if a.json:
+        print(json.dumps(layer.to_dict(as_of=a.as_of), ensure_ascii=False, indent=2))
+        return 0
+    print(facts.render_markdown(
+        layer, vault=a.vault, as_of=a.as_of, topic=a.topic,
+        include_all=a.all, include_hypothesis=a.hypothesis, issues_only=a.issues,
+    ), end="")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="waxgraph", description="Self-organizing knowledge cartography & bi-temporal graph MCP")
     ap.add_argument("--version", action="version", version=f"waxgraph {__version__}")
@@ -122,6 +135,17 @@ def main(argv: list[str] | None = None) -> int:
                       help="Exit 2 when more than N high-confidence duplicate pairs exist "
                            "(default -1 = disabled; 0 = fail on any). Use as an ingest gate.")
     p_dd.set_defaults(func=cmd_dedupe)
+
+    p_f = sub.add_parser("facts", help="List bi-temporal facts with provenance (read-only)")
+    p_f.add_argument("vault")
+    p_f.add_argument("--topic", default=None, help="Only facts about this topic")
+    p_f.add_argument("--as-of", default=None, metavar="YYYY-MM-DD",
+                     help="Facts active on this date (default: today)")
+    p_f.add_argument("--all", action="store_true", help="Include superseded / retracted history")
+    p_f.add_argument("--hypothesis", action="store_true", help="Include hypothesis facts")
+    p_f.add_argument("--issues", action="store_true", help="Show integrity issues only")
+    p_f.add_argument("--json", action="store_true")
+    p_f.set_defaults(func=cmd_facts)
 
     p_s = sub.add_parser("search", help="Partitioned PPR graph search")
     p_s.add_argument("query")
