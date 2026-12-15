@@ -8,8 +8,8 @@ WaxGraph turns any plain Markdown / Obsidian folder into a **self-organizing kno
 
 1. **Math First, LLM Last**: Before spending a single LLM token, extract the exact topological skeleton of a vault using explicit links + embeddings + Information Theory + Graph Geometry.
 2. **Immutable Source, Rebuildable Wax Layer**: Your Markdown files remain the untouched source of truth. All derived structures — `waxgraph.db` (SQLite), `honeycomb_map.html`, `_maps/`, and 5D pheromone states — live inside `.waxgraph/` and can be deleted and rebuilt at any time.
-3. **Graph for Machines, Map for Humans**: Machines traverse a bi-temporal SQLite graph via Personalized PageRank; humans navigate a topology-preserving 2D Hexagonal Honeycomb Map (`Hex-SOM`) and navigable Markdown Maps of Content (`_maps/`).
-4. **Metabolism Beats Accumulation**: Without decay and validation gating, continuously growing knowledge graphs suffer from *Edge Bloat* and *Hallucination Echo Chambers*. WaxGraph pairs positive reinforcement with exponential decay, tombstone retraction, and validation-gated Hebbian promotion.
+3. **Graph for Machines, Map for Humans**: Machines traverse a SQLite graph via Personalized PageRank; humans navigate a topology-preserving 2D Hexagonal Honeycomb Map (`Hex-SOM`) and navigable Markdown Maps of Content (`_maps/`).
+4. **Metabolism Beats Accumulation**: Without decay and validation gating, continuously growing knowledge graphs suffer from *Edge Bloat* and *Hallucination Echo Chambers*. WaxGraph pairs positive reinforcement with exponential decay and validation-gated Hebbian promotion.
 
 ## 2. Scientific Pillars Mapped to Code
 
@@ -23,7 +23,6 @@ WaxGraph turns any plain Markdown / Obsidian folder into a **self-organizing kno
 | **Hexagonal Self-Organizing Map** | Kohonen SOM + U-Matrix | `topology.train_hex_som` + `cartography.write_honeycomb_html` — 2D honeycomb lattice with semantic watershed ridges |
 | **Stigmergy & Concentric Zoning** | Grassé (1959); Camazine (1991) | `sleep.py` — 5D local pheromones (`ring`, `energy`, `info_gain`, `tension`, `curvature`) driving Brood / Pollen / Honey migration |
 | **Hippocampal Associative Retrieval** | HippoRAG 2 (ICML 2025) | `graph.search_md` — FTS5 BM25 + Name/Entity RRF seeds → Partitioned Personalized PageRank (Main Zone vs. Bridge Zone) |
-| **Bi-Temporal Supersession & Tombstones** | Graphiti / Zep | `graph.py` — `valid_from/valid_until/superseded_by` + `retract_fact` tombstones + `graph_version` CAS optimistic lock |
 | **Computational Sleep & Validation Gate** | Letta sleep-time compute | `sleep.nrem` + `sleep.record_feedback` — rolling backups, decay, hypothesis promotion threshold, `rejected_edges` memory |
 
 > One honest note on curvature: textbook Ollivier-Ricci curvature uses hop distance on the graph, whereas WaxGraph uses semantic distance $d(u,v)=1-\cos(\mathbf{v}_u,\mathbf{v}_v)$. The resulting $\kappa$ should therefore be read as a **relative ranking signal for semantic detour cost**, not compared numerically against published values. See chapter 3 of [the theory article](theory.md) for the reasoning.
@@ -40,8 +39,8 @@ WaxGraph turns any plain Markdown / Obsidian folder into a **self-organizing kno
      ▼                                    ▼
   topology.py + cartography.py         graph.py (SQLite + FTS5)
   ├─ honeycomb_map.html (Hex-SOM)      ├─ Partitioned PPR (wax_search)
-  ├─ diagnosis.md (Infomap/ORC/H²)     ├─ Bi-temporal replay (wax_timeline)
-  └─ _maps/ (Obsidian MOC layer)       └─ 5D state inspector (wax_neighbors)
+  ├─ diagnosis.md (Infomap/ORC/H²)     └─ 5D state inspector (wax_neighbors)
+  └─ _maps/ (Obsidian MOC layer)
                                           │
                                           ▼  sleep.py + mcp_server.py
                                        NREM Consolidation / Validation Gate / MCP stdio
@@ -52,4 +51,3 @@ WaxGraph turns any plain Markdown / Obsidian folder into a **self-organizing kno
 - [The theory article](theory.md) — the reasoning behind every decision, derivations, and known limitations
 - [MCP integration guide](mcp-integration.md) — wiring WaxGraph into Claude Code / Cursor / DeepSeek Harness
 - [Contributing guide](../CONTRIBUTING.md) — the four non-negotiable ground rules
-

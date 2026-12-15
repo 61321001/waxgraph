@@ -1,3 +1,3 @@
-"""WaxGraph — Self-organizing knowledge cartography & bi-temporal graph MCP for Markdown/Obsidian."""
+"""WaxGraph — Self-organizing knowledge cartography & graph MCP for Markdown/Obsidian."""
 
 __version__ = "0.2.0"

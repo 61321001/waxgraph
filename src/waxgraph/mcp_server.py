@@ -14,30 +14,15 @@ from . import __version__, graph, sleep
 TOOLS = [
     {
         "name": "wax_search",
-        "description": "Bi-temporal knowledge graph search (FTS5 BM25 + Name RRF seeds -> Partitioned Personalized PageRank). Main zone returns active/project notes & current facts; Bridge zone returns up to 3 foundation theory skeletons without crowding out main results.",
+        "description": "Knowledge graph search (FTS5 BM25 + Name RRF seeds -> Partitioned Personalized PageRank). Main zone returns active/project notes; Bridge zone returns up to 3 foundation theory skeletons without crowding out main results.",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "query": {"type": "string", "description": "Natural language query"},
                 "k": {"type": "integer", "default": 8, "description": "Max main-zone results"},
                 "hops": {"type": "integer", "default": 2, "description": "Graph expansion hops"},
-                "as_of": {"type": "string", "description": "Optional YYYY-MM-DD historical replay date"},
-                "include_superseded": {"type": "boolean", "default": False},
             },
             "required": ["query"],
-        },
-    },
-    {
-        "name": "wax_timeline",
-        "description": "Chronological bi-temporal fact timeline for a topic, explicitly marking ACTIVE, SUPERSEDED (with replacement edge ID), and RETRACTED facts.",
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "topic": {"type": "string", "description": "Topic, policy, entity, or keyword"},
-                "include_superseded": {"type": "boolean", "default": True},
-                "limit": {"type": "integer", "default": 20},
-            },
-            "required": ["topic"],
         },
     },
     {
@@ -112,11 +97,7 @@ def handle_request(req: dict[str, Any], db_path: str, vault_dir: str | None = No
         args = params.get("arguments") or {}
         try:
             if name == "wax_search":
-                text = graph.search_md(db_path, args["query"], k=int(args.get("k", 8)), hops=int(args.get("hops", 2)),
-                                       as_of=args.get("as_of"), include_superseded=bool(args.get("include_superseded", False)))
-            elif name == "wax_timeline":
-                text = graph.timeline_md(db_path, args["topic"], include_superseded=bool(args.get("include_superseded", True)),
-                                         limit=int(args.get("limit", 20)))
+                text = graph.search_md(db_path, args["query"], k=int(args.get("k", 8)), hops=int(args.get("hops", 2)))
             elif name == "wax_neighbors":
                 text = graph.neighbors_md(db_path, args["target"], depth=int(args.get("depth", 1)),
                                           min_weight=float(args.get("min_weight", 0.1)),

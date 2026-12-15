@@ -16,7 +16,7 @@ Personal knowledge bases do not die of "not storing enough". They die of three c
 
 **Three: stale-fact contamination.** This is the most insidious one. You wrote "free tier: 100 requests per minute". Three months later you changed it to 60. Both documents are still in the vault, both are embedded, and when someone asks about the free tier they score almost identically. The model receives two contradictory pieces of evidence and either picks one at random or invents a compromise. **The more faithful a knowledge base is to history, the more easily it lies about the present.**
 
-Every design decision in WaxGraph targets one of these three. And the methodology does not come from software engineering. It comes from **honeybees**.
+WaxGraph currently targets the first two diseases; the third (stale-fact contamination) is out of scope — you still have to keep old and new conclusions apart in your own notes. And the methodology does not come from software engineering. It comes from **honeybees**.
 
 ---
 
@@ -278,73 +278,7 @@ RRF's virtue is that **you never have to calibrate BM25 scores against name-matc
 
 ---
 
-## 6. Bi-Temporality: Why "Just Edit It" Is Not Enough
-
-This is, in my view, **the most underrated** section.
-
-### Every fact has two times
-
-Every fact carries two independent timestamps:
-
-- **Valid time**: when the fact became true in the world.
-- **Transaction time**: when the fact was written into your system.
-
-Most systems keep only one time (transaction time), which produces a classic error: **a late backfill overwrites a newer decision.**
-
-A concrete scenario: on 1 March you decide to change the rate limit from 100 to 60, recorded in note A. Later you dig up an old email from 15 January saying "we plan to move to 60 in April" and backfill it. If the system sorts by transaction time, that January note is now "newest" and overrides the March decision.
-
-Bi-temporality fixes this: when querying the currently valid value, take the maximum by **valid time**, not by transaction time. The backfilled old fact has an earlier valid time, sorts behind, and cannot usurp.
-
-> The model has decades of history in databases (Snodgrass's bi-temporal relational model) and was recently reintroduced for knowledge graphs by Zep/Graphiti:
-> Rasmussen, P., et al. (2025). *Zep: A temporal knowledge graph architecture for agent memory.* arXiv:2501.13956.
-
-### Overwrite, delete, and tombstones
-
-Three ways to handle an outdated fact. Only one is safe.
-
-**Option A: overwrite.** Edit the line. Problem: **you lose history.** Three months later you cannot find out why 100 was chosen.
-
-**Option B: delete the old row.** Worse: **the old value resurrects.** Suppose the history is January 100, March 60, May 80. Delete May, and "latest" becomes March's 60 — but the truth is that after May the 80 is expired, not that we fall back to 60. Deletion makes the system **revert to a past that was once correct and is now wrong.**
-
-**Option C: tombstone.** Neither edit nor delete; append a `status='retracted'` marker with `invalidated_at`. History stays intact, but queries filter it out.
-
-WaxGraph uses C. Measured output from the demo vault:
-
-```
-- #254 [SUPERSEDED] 2026-10-01 → 2026-11-30 | 索引策略: 早期方案：所有文档全文索引…
-         superseded_by #256
-- #256 [VERIFIED]   2026-11-15 → present    | 索引策略: 修正方案：入库时先剥离重复模板…
-```
-
-Both lines remain, and the old one explicitly says which edge replaced it and over what interval. **That is what an auditable knowledge base looks like.**
-
-### Why frontmatter is the right carrier
-
-Where should bi-temporal data live? A database is easiest, but that violates "the original file is the single source of truth".
-
-WaxGraph writes it in **YAML frontmatter inside the Markdown file**:
-
-```yaml
-facts:
-  - key: policy-a-old
-    topic: 索引策略
-    text: 早期方案：所有文档全文索引
-    status: superseded
-    valid_from: 2026-10-01
-    valid_until: 2026-11-30
-  - key: policy-a-new
-    topic: 索引策略
-    text: 修正方案：入库时先剥离重复模板
-    status: verified
-    valid_from: 2026-11-15
-    supersedes: policy-a-old
-```
-
-The benefit: **humans can read it, edit it, and trace it with git.** `supersedes` points at the old `key`; at build time the old fact is marked superseded and the `superseded_by` pointer is filled in. All six correction chains in the demo vault wired themselves up automatically, with zero manual intervention.
-
----
-
-## 7. Metabolism: Why a Vault Must Forget
+## 6. Metabolism: Why a Vault Must Forget
 
 Last piece, and the most counter-intuitive: **a healthy knowledge base must actively forget.**
 
@@ -399,7 +333,7 @@ Writing a validation script costs 6 minutes and saves 1 minute per task, so it m
 
 ---
 
-## 8. Engineering: Three Things I Insisted On, Three I Gave Up
+## 7. Engineering: Three Things I Insisted On, Three I Gave Up
 
 Theory done. Now engineering — because **a theory only counts once it survives engineering.**
 
@@ -441,7 +375,7 @@ Single user, single machine, single file. **Multi-tenancy doubles the complexity
 
 ---
 
-## 9. Limitations: An Honest List
+## 8. Limitations: An Honest List
 
 The easiest mistake in writing something paper-like is to list only strengths. Here is what I know to be weak.
 
@@ -451,7 +385,7 @@ The easiest mistake in writing something paper-like is to list only strengths. H
 
 **3. SOM grid size is heuristic.** `choose_som_grid` uses a piecewise empirical formula by document count (≤35 → 4×5, ≤120 → 5×7, ≤350 → 8×10, …). It guarantees "2–6 notes per cell on average" but is not theoretically optimal. **Above 900 notes this heuristic is not well validated.**
 
-**4. Bi-temporality requires hand-written frontmatter.** The system does not infer "this supersedes that" from prose. It builds chains only when you write `supersedes` explicitly. **This is deliberate: automatic temporal relation inference is one of the least reliable LLM tasks today.**
+**4. Facts are not superseded automatically.** WaxGraph does not track which conclusion replaced which, and does not filter out old statements before a correction. When old and new claims coexist, retrieval can return both. **Inferring temporal relations automatically is one of the least reliable LLM tasks today, so this stays with the note author.**
 
 **5. The vocabulary is corpus-local.** TF-IDF's dictionary covers only the current corpus; adding documents shifts every vector. So "cross-vault comparison" does not hold.
 
@@ -459,7 +393,7 @@ The easiest mistake in writing something paper-like is to list only strengths. H
 
 ---
 
-## 10. Closing: Why This Is Worth Doing
+## 9. Closing: Why This Is Worth Doing
 
 Back to the three diseases.
 
@@ -467,7 +401,7 @@ Back to the three diseases.
 
 **Edge bloat** — the cure is "hypotheses must earn trust, negation must be permanent". The validation gate makes the graph monotonically cleaner, never dirtier.
 
-**Stale-fact contamination** — the cure is "keep history, isolate the present". Bi-temporality keeps old conclusions on the timeline without letting them impersonate new ones in retrieval.
+**Stale-fact contamination** — no cure here yet: WaxGraph does not track which conclusion superseded which, so old and new claims can both come back in retrieval. That is left to the note author.
 
 And what the bees teach is the same thing in four phrasings: **do not design the global, design local rules; do not pursue completeness, pursue economy; do not keep state in heads, put it in a shared medium; do not resist decay, make decay part of the structure.**
 
@@ -489,10 +423,9 @@ WaxGraph works on the second.
 8. Kohonen, T. (1982). Self-organized formation of topologically correct feature maps. *Biological Cybernetics*, 43(1), 59–69.
 9. Li, A., & Pan, Y. (2016). Structural information and dynamical complexity of networks. *IEEE Transactions on Information Theory*, 62(6), 3290–3339.
 10. Ollivier, Y. (2009). Ricci curvature of Markov chains on metric spaces. *Journal of Functional Analysis*, 256(3), 810–864.
-11. Rasmussen, P., et al. (2025). Zep: A temporal knowledge graph architecture for agent memory. *arXiv:2501.13956*.
-12. Rissanen, J. (1978). Modeling by shortest data description. *Automatica*, 14(5), 465–471.
-13. Rosvall, M., & Bergstrom, C. T. (2008). Maps of random walks on complex networks reveal community structure. *PNAS*, 105(4), 1118–1123.
-14. Roy, O., & Vetterli, M. (2007). The effective rank: A measure of effective dimensionality. *EUSIPCO*.
-15. Shannon, C. E. (1948). A mathematical theory of communication. *Bell System Technical Journal*, 27, 379–423.
-16. Ultsch, A. (1993). Self-organizing neural networks for visualisation and classification. In *Information and Classification*, Springer.
-17. Burt, R. S. (1992). *Structural Holes: The Social Structure of Competition*. Harvard University Press.
+11. Rissanen, J. (1978). Modeling by shortest data description. *Automatica*, 14(5), 465–471.
+12. Rosvall, M., & Bergstrom, C. T. (2008). Maps of random walks on complex networks reveal community structure. *PNAS*, 105(4), 1118–1123.
+13. Roy, O., & Vetterli, M. (2007). The effective rank: A measure of effective dimensionality. *EUSIPCO*.
+14. Shannon, C. E. (1948). A mathematical theory of communication. *Bell System Technical Journal*, 27, 379–423.
+15. Ultsch, A. (1993). Self-organizing neural networks for visualisation and classification. In *Information and Classification*, Springer.
+16. Burt, R. S. (1992). *Structural Holes: The Social Structure of Competition*. Harvard University Press.

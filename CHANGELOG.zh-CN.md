@@ -13,6 +13,11 @@
 - **百科式的 `>` 头部元信息。** 扫描器现在会读紧接在 H1 标题后的 `>` 元信息行（`> 类型：概念 ｜ 学科：社会学/社会分层与流动 ｜ 领域：社会分层与流动`）：`类型` → `doc_type`，`学科` / `领域` 写入新的 `DocRecord.discipline` / `DocRecord.domain`；没有 frontmatter `category` 时 `学科` 也作为 `category` 的兜底。只认 H1 之后紧邻的块，正文里的引用不算；两处都有时 YAML frontmatter 优先。
 - **`tools/p0_probe.py`** —— 「三句话」探针（零 LLM，开发工具）：最近学的东西是在长新维度还是重复自己、知识里最空的三个洞、结构在提示的三个跨界选题。`--control` 会造退化的对照库（逐篇复制／只读同一批笔记），验证这些指标能否把健康与病态分开。
 
+### 移除
+
+- **双时态 facts 层。** 原有的 YAML frontmatter `facts:` 块、`supersedes` 替代链、墓碑撤回（`retract_fact`）、`waxgraph timeline`、MCP 的 `wax_timeline` 工具，以及 `wax_search` 上的 `--as-of` / `--include-superseded` 已全部移除。扫描器不再解析 `facts:`——旧笔记里的 YAML 还在，但键会被忽略。MCP 服务现在只暴露 5 个工具。
+- **图谱 schema 里的时间列** —— 不再创建 `valid_from`、`valid_until`、`superseded_by`、`edge_key`。升级后请重建 SQLite 图谱。
+
 ## [0.2.0] - 2026-12-14
 
 ### 新增

@@ -5,20 +5,6 @@ category: projects
 ring: brood
 tags: [project, topology, som, curvature]
 created: 2026-11-02
-facts:
-  - key: curvature-v1
-    topic: 曲率近似方案
-    text: 初版采用单纯形法精确求解最优传输距离，千篇规模图谱耗时较长
-    status: superseded
-    valid_from: 2026-11-02
-    valid_until: 2026-11-18
-    supersedes: null
-  - key: curvature-v2
-    topic: 曲率近似方案
-    text: 改用对数域 Sinkhorn 熵正则最优传输算法，纯 NumPy 百毫秒级稳定收敛
-    status: verified
-    valid_from: 2026-11-18
-    supersedes: curvature-v1
 ---
 
 # 知识拓扑制图引擎（Topological Cartography Engine）

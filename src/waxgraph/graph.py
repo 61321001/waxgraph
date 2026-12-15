@@ -1,12 +1,10 @@
-"""Pure-stdlib SQLite Bi-Temporal Knowledge Graph Engine for WaxGraph.
+"""Pure-stdlib SQLite Knowledge Graph Engine for WaxGraph.
 
 Design highlights:
   - Single-file SQLite WAL database (zero Neo4j, zero Docker, zero external DB drivers)
   - FTS5 BM25 + Name/Entity RRF seed retrieval (works cleanly for both English & CJK)
-  - Partitioned Personalized PageRank (Main Zone: active/project notes & current facts;
+  - Partitioned Personalized PageRank (Main Zone: active/project notes;
     Bridge Zone: foundation/reference theory skeletons, max 3, never crowding out active notes)
-  - Bi-temporal edges (`valid_from`, `valid_until`, `recorded_at`, `invalidated_at`, `superseded_by`)
-  - Tombstone retraction (`retract_fact` marks retracted rather than deleting rows so old facts never resurrect)
   - Optimistic concurrency versioning (`meta.graph_version` CAS counter)
 """
 from __future__ import annotations
@@ -44,18 +42,14 @@ CREATE TABLE IF NOT EXISTS edges (
   id                  INTEGER PRIMARY KEY AUTOINCREMENT,
   src                 TEXT NOT NULL,
   dst                 TEXT NOT NULL,
-  rel                 TEXT NOT NULL,        -- 'related_to' | 'mentions' | 'bridge' | 'fact' | 'supersedes'
-  fact_text           TEXT DEFAULT '',
+  rel                 TEXT NOT NULL,        -- 'related_to' | 'mentions' | 'bridge'
+  fact_text           TEXT DEFAULT '',      -- edge note / description
   weight              REAL DEFAULT 1.0,
-  source_kind         TEXT NOT NULL,        -- 'explicit' | 'semantic_bridge' | 'frontmatter_fact' | 'gedig_hook' | 'manual'
-  status              TEXT DEFAULT 'verified', -- 'verified' | 'hypothesis' | 'superseded' | 'retracted' | 'expired'
-  valid_from          TEXT,
-  valid_until         TEXT,
+  source_kind         TEXT NOT NULL,        -- 'explicit' | 'semantic_bridge' | 'gedig_hook' | 'manual'
+  status              TEXT DEFAULT 'verified', -- 'verified' | 'hypothesis' | 'expired'
   recorded_at         TEXT NOT NULL,
   invalidated_at      TEXT,
-  superseded_by       INTEGER,
   provenance_path     TEXT DEFAULT '',
-  edge_key            TEXT,
   last_activated_at   TEXT,
   activation_count    INTEGER DEFAULT 0,
   verified_count      INTEGER DEFAULT 0
@@ -153,7 +147,7 @@ def build_graph_db(
 
     today = _today()
     doc_by_path = {d.path: d for d in docs}
-    n_docs = n_ents = 0
+    n_docs = 0
 
     for n in analysis["nodes"]:
         d = doc_by_path[n["path"]]
@@ -195,84 +189,14 @@ def build_graph_db(
              "semantic_bridge", "hypothesis", today, b["u_path"]),
         )
 
-    # 3. Bi-temporal facts declared in Markdown YAML frontmatter (`facts:` list)
-    ent_seen: set[str] = set()
-    sup_pairs: list[tuple[str, str]] = []
-    for d in docs:
-        doc_nid = "doc:" + d.path
-        for f in d.facts:
-            topic = (f.get("topic") or d.title).strip()
-            ent_id = "ent:" + norm_name(topic)
-            if ent_id not in ent_seen:
-                ent_seen.add(ent_id)
-                n_ents += 1
-                conn.execute(
-                    "INSERT OR REPLACE INTO nodes (id,kind,label,aliases_json,category,ring,energy,info_gain,updated_at) "
-                    "VALUES (?,?,?,?,?,?,?,?,?)",
-                    (ent_id, "entity", topic, json.dumps([topic], ensure_ascii=False), d.category, "brood", 0.90, 0.80, today),
-                )
-            conn.execute(
-                "INSERT INTO edges (src,dst,rel,fact_text,weight,source_kind,status,recorded_at,provenance_path) "
-                "VALUES (?,?,?,?,?,?,?,?,?)",
-                (doc_nid, ent_id, "mentions", "", 1.4, "frontmatter_fact", "verified", today, d.path),
-            )
-            ekey = f.get("key") or None
-            skey = f.get("supersedes") or None
-            status = f.get("status") or "verified"
-            conn.execute(
-                "INSERT INTO edges (src,dst,rel,fact_text,weight,source_kind,status,valid_from,valid_until,"
-                "recorded_at,provenance_path,edge_key) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
-                (
-                    ent_id, doc_nid, "fact", f["text"], 1.35 if status == "verified" else 0.5,
-                    "frontmatter_fact", status, f.get("valid_from") or d.created or None,
-                    f.get("valid_until") or None, d.created or today, d.path, ekey,
-                ),
-            )
-            if skey and ekey:
-                # `ekey` supersedes older `skey` -> mark older `skey` superseded_by new `ekey`
-                sup_pairs.append((skey, ekey))
-
-    # Wire supersession pointers (old_key -> new_key)
-    sup_linked = 0
-    for old_key, new_key in sup_pairs:
-        new_row = conn.execute("SELECT id, valid_from FROM edges WHERE edge_key=? ORDER BY id DESC LIMIT 1", (new_key,)).fetchone()
-        if new_row:
-            cur = conn.execute(
-                "UPDATE edges SET status='superseded', superseded_by=?, valid_until=COALESCE(valid_until, ?), "
-                "invalidated_at=? WHERE edge_key=?",
-                (new_row["id"], new_row["valid_from"] or today, _now_iso(), old_key),
-            )
-            sup_linked += cur.rowcount
-
     found_cats = sorted(foundation_categories or {"foundation", "reference", "wiki", "encyclopedia", "学科百科"})
     conn.execute("INSERT OR REPLACE INTO meta VALUES ('built_at', ?)", (_now_iso(),))
     conn.execute("INSERT OR REPLACE INTO meta VALUES ('graph_version', '1')")
     conn.execute("INSERT OR REPLACE INTO meta VALUES ('foundation_categories', ?)", (json.dumps(found_cats, ensure_ascii=False),))
     conn.commit()
     res = stats(db_path)
-    res["superseded_wired"] = sup_linked
     conn.close()
     return res
-
-
-def retract_fact(db_path: str, edge_id: int, reason: str = "") -> dict[str, Any]:
-    """Tombstone retraction: marks a fact edge `retracted` instead of deleting so historical facts never resurrect."""
-    conn = connect(db_path, readonly=False)
-    try:
-        v0 = get_graph_version(conn)
-        row = conn.execute("SELECT id, src, status, fact_text FROM edges WHERE id=?", (int(edge_id),)).fetchone()
-        if not row:
-            return {"ok": False, "error": f"edge {edge_id} not found"}
-        now = _now_iso()
-        conn.execute(
-            "UPDATE edges SET status='retracted', invalidated_at=?, fact_text=? WHERE id=?",
-            (now, (row["fact_text"] + f" [RETRACTED: {reason}]").strip() if reason else row["fact_text"], int(edge_id)),
-        )
-        v1 = bump_graph_version_cas(conn, v0)
-        conn.commit()
-        return {"ok": True, "edge_id": int(edge_id), "status": f"{row['status']} -> retracted", "graph_version": v1}
-    finally:
-        conn.close()
 
 
 def _load_nodes(conn: sqlite3.Connection) -> dict[str, dict[str, Any]]:
@@ -285,30 +209,14 @@ def _load_nodes(conn: sqlite3.Connection) -> dict[str, dict[str, Any]]:
     return out
 
 
-def _active_edges(
-    conn: sqlite3.Connection,
-    as_of: str | None = None,
-    include_hypothesis: bool = False,
-    include_superseded: bool = False,
-    all_time: bool = False,
-) -> list[dict[str, Any]]:
-    as_of = as_of or _today()
+def _active_edges(conn: sqlite3.Connection, include_hypothesis: bool = False) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
     for r in conn.execute("SELECT * FROM edges"):
         st = r["status"]
-        if st == "retracted" and not all_time:
-            continue
-        if st == "expired" and not all_time:
-            continue
-        if st == "superseded" and not include_superseded:
+        if st in ("expired", "retracted", "superseded"):
             continue
         if st == "hypothesis" and not include_hypothesis:
             continue
-        if not all_time:
-            if r["valid_from"] and r["valid_from"] > as_of:
-                continue
-            if r["valid_until"] and r["valid_until"] < as_of:
-                continue
         out.append(dict(r))
     return out
 
@@ -416,8 +324,6 @@ def search_md(
     query: str,
     k: int = 8,
     hops: int = 2,
-    as_of: str | None = None,
-    include_superseded: bool = False,
     log: bool = True,
 ) -> str:
     """Hybrid FTS5 BM25 + Name/Entity RRF seed selection -> Partitioned Personalized PageRank."""
@@ -425,7 +331,7 @@ def search_md(
     conn = connect(db_path, readonly=True)
     try:
         nodes = _load_nodes(conn)
-        edges = _active_edges(conn, as_of=as_of, include_hypothesis=False, include_superseded=include_superseded)
+        edges = _active_edges(conn, include_hypothesis=False)
         fc_row = conn.execute("SELECT value FROM meta WHERE key='foundation_categories'").fetchone()
         foundation_cats = set(json.loads(fc_row[0])) if fc_row else {"foundation", "reference", "wiki", "学科百科"}
         fts_hits = _fts_seeds(conn, query, limit=10)
@@ -458,19 +364,6 @@ def search_md(
     scores = _ppr(adj, top_seeds, max_hops=hops)
     ranked = sorted(((s, nid) for nid, s in scores.items() if nid in nodes), key=lambda x: (-x[0], x[1]))
 
-    # Active bi-temporal facts directly attached to 1-hop neighborhood of seeds
-    one_hop = set(top_seeds)
-    for s in top_seeds:
-        one_hop |= set(adj.get(s, {}))
-    facts_out, seen_f = [], set()
-    for _, nid in ranked[:30]:
-        if nid not in one_hop:
-            continue
-        for e in edges:
-            if e["rel"] == "fact" and (e["src"] == nid or e["dst"] == nid) and e["id"] not in seen_f:
-                seen_f.add(e["id"])
-                facts_out.append((nodes.get(e["src"], {}).get("label", e["src"]), e))
-
     main_docs, bridge_docs = [], []
     seed_set = set(top_seeds)
     for s, nid in ranked:
@@ -487,15 +380,9 @@ def search_md(
     L = [
         f"Query: {query} | seeds={len(top_seeds)} ({'; '.join(seed_note[:4])}) | "
         f"{len(nodes)} nodes / {len(edges)} active edges | {(time.time() - t0) * 1000:.0f} ms",
-        "Partition: Main Zone = active/project notes & current facts | Bridge Zone = foundation theory skeletons (max 3).",
+        "Partition: Main Zone = active/project notes | Bridge Zone = foundation theory skeletons (max 3).",
         "",
     ]
-    if facts_out:
-        L.append("===== Active Bi-Temporal Facts =====")
-        for lab, e in facts_out[:5]:
-            span = f"{e['valid_from'] or '…'}→{e['valid_until'] or 'present'}"
-            L.append(f"- #{e['id']} [{span}] {lab}: {e['fact_text']} | source: {e['provenance_path']}")
-        L.append("")
     L.append("===== Main Zone (Active & Project Notes) =====")
     for i, (s, n, is_s) in enumerate(main_docs, 1):
         L.append(f"[{i}] score={s:.4f} | {n['label']} | [{n['category']}] | ring={n['ring']}{' | seed' if is_s else ''}")
@@ -511,46 +398,6 @@ def search_md(
 
     if log:
         _log_retrieval(db_path, "wax_search", query, list(top_seeds), [n["id"] for _, n, _ in main_docs + bridge_docs])
-    return "\n".join(L) + "\n"
-
-
-def timeline_md(db_path: str, topic: str, include_superseded: bool = True, limit: int = 20, log: bool = True) -> str:
-    """Chronological bi-temporal fact replay showing active, superseded (with replacement ID), and retracted entries."""
-    t0 = time.time()
-    conn = connect(db_path, readonly=True)
-    try:
-        nodes = _load_nodes(conn)
-        edges = _active_edges(conn, include_superseded=include_superseded, all_time=include_superseded)
-    finally:
-        conn.close()
-
-    ns = _name_seeds(nodes, topic, limit=10)
-    strong = any(s >= 2.0 for s, _ in ns)
-    seeds = {nid for s, nid in ns if s >= 2.0 or (not strong and nodes[nid]["kind"] != "doc")}
-    qt, qn = set(tokenize(topic)), norm_name(topic)
-    rows = []
-    for e in edges:
-        if e["rel"] != "fact":
-            continue
-        ft = e["fact_text"] or ""
-        overlap = len(set(tokenize(ft)) & qt)
-        if e["src"] in seeds or e["dst"] in seeds or (len(qn) >= 2 and qn in norm_name(ft)) or (overlap >= 2 and overlap >= 0.5 * len(qt)):
-            rows.append(e)
-    rows.sort(key=lambda e: (e["valid_from"] or e["recorded_at"] or "", e["id"]))
-    rows = rows[:limit]
-
-    L = [f"Timeline: {topic} | {len(rows)} entries ({'including history' if include_superseded else 'active only'}) | {(time.time() - t0) * 1000:.0f} ms", ""]
-    for e in rows:
-        span = f"{e['valid_from'] or '?'} → {e['valid_until'] or 'present'}"
-        tail = f" | recorded {e['recorded_at']} | source {e['provenance_path']}"
-        if e["status"] == "superseded" and e["superseded_by"]:
-            tail += f" | superseded_by #{e['superseded_by']}"
-        src_lab = nodes.get(e["src"], {}).get("label", e["src"])
-        L.append(f"- #{e['id']} [{e['status'].upper()}] {span} | {src_lab}: {e['fact_text']}{tail}")
-    if not rows:
-        L.append("(no matching bi-temporal facts)")
-    if log:
-        _log_retrieval(db_path, "wax_timeline", topic, list(seeds), [])
     return "\n".join(L) + "\n"
 
 
@@ -617,7 +464,6 @@ def stats(db_path: str) -> dict[str, Any]:
             "by_kind": dict(conn.execute("SELECT kind, COUNT(*) FROM nodes GROUP BY kind").fetchall()),
             "by_ring": dict(conn.execute("SELECT ring, COUNT(*) FROM nodes GROUP BY ring").fetchall()),
             "by_status": dict(conn.execute("SELECT status, COUNT(*) FROM edges GROUP BY status").fetchall()),
-            "superseded_links": q("SELECT COUNT(*) FROM edges WHERE superseded_by IS NOT NULL"),
             "rejected_memory": q("SELECT COUNT(*) FROM rejected_edges"),
             "retrievals_logged": q("SELECT COUNT(*) FROM retrieval_log"),
             "graph_version": get_graph_version(conn),

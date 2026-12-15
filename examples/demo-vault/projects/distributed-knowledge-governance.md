@@ -5,13 +5,6 @@ category: projects
 ring: brood
 tags: [project, governance, mechanism-design, pkm]
 created: 2026-11-08
-facts:
-  - key: gov-readonly-rule
-    topic: 源库只读原则
-    text: 所有自动化扫描、制图与图谱代谢仅写入衍生目录，绝不修改用户原始 Markdown 文件
-    status: verified
-    valid_from: 2026-11-08
-    supersedes: null
 ---
 
 # 分布式知识治理规范（Distributed Knowledge Governance）

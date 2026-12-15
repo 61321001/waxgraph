@@ -5,20 +5,6 @@ category: projects
 ring: brood
 tags: [project, architecture, knowledge-graph, honeycomb]
 created: 2026-10-05
-facts:
-  - key: policy-a-old
-    topic: 索引策略
-    text: 早期方案：所有文档全文索引，不区分提示词与周报模板
-    status: superseded
-    valid_from: 2026-10-01
-    valid_until: 2026-11-30
-    supersedes: null
-  - key: policy-a-new
-    topic: 索引策略
-    text: 修正方案：入库时先剥离重复模板，仅索引有效正文增量
-    status: verified
-    valid_from: 2026-11-15
-    supersedes: policy-a-old
 ---
 
 # 知识蜂巢架构设计（Knowledge Hive Design）

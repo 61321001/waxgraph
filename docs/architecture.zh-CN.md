@@ -8,8 +8,8 @@ WaxGraph 把任意一个普通的 Markdown / Obsidian 文件夹变成一个**自
 
 1. **数学先行，LLM 最后**：在花掉第一个 LLM token 之前，先用显式链接 + 嵌入 + 信息论 + 图几何，把知识库的拓扑骨架精确地算出来。
 2. **源不可变，蜡层可重建**：Markdown 文件是唯一且不被触碰的真相来源。所有派生结构——`waxgraph.db`（SQLite）、`honeycomb_map.html`、`_maps/`、以及五维信息素状态——全部落在 `.waxgraph/` 里，随时可以删掉重建。
-3. **图给机器，地图给人**：机器通过个性化 PageRank 在双时态 SQLite 图上行走；人通过一张拓扑保持的二维六边形蜂巢地图（`Hex-SOM`）和可导航的 Markdown 内容地图（`_maps/`）浏览。
-4. **代谢优于堆积**：没有衰减和验证门控，持续增长的知识图谱必然染上**边膨胀**和**幻觉回音室**。WaxGraph 把正向强化与指数衰减、墓碑撤回、验证门控赫布晋升配对使用。
+3. **图给机器，地图给人**：机器通过个性化 PageRank 在 SQLite 图上行走；人通过一张拓扑保持的二维六边形蜂巢地图（`Hex-SOM`）和可导航的 Markdown 内容地图（`_maps/`）浏览。
+4. **代谢优于堆积**：没有衰减和验证门控，持续增长的知识图谱必然染上**边膨胀**和**幻觉回音室**。WaxGraph 把正向强化与指数衰减、验证门控赫布晋升配对使用。
 
 ## 2. 理论支柱与代码的对应关系
 
@@ -23,7 +23,6 @@ WaxGraph 把任意一个普通的 Markdown / Obsidian 文件夹变成一个**自
 | **六边形自组织映射** | Kohonen SOM + U-Matrix | `topology.train_hex_som` + `cartography.write_honeycomb_html` —— 带语义分水岭脊线的二维蜂巢格网 |
 | **踪迹协调与同心分区** | Grassé (1959)；Camazine (1991) | `sleep.py` —— 五维局部信息素（`ring`、`energy`、`info_gain`、`tension`、`curvature`）驱动育儿区 / 花粉带 / 储蜜区的迁徙 |
 | **海马体式联想检索** | HippoRAG 2（ICML 2025） | `graph.search_md` —— FTS5 BM25 + 名称/实体 RRF 种子 → 分区个性化 PageRank（主区 vs. 辅区） |
-| **双时态替代与墓碑** | Graphiti / Zep | `graph.py` —— `valid_from/valid_until/superseded_by` + `retract_fact` 墓碑 + `graph_version` CAS 乐观锁 |
 | **计算睡眠与验证门控** | Letta sleep-time compute | `sleep.nrem` + `sleep.record_feedback` —— 滚动备份、能量衰减、猜想晋升阈值、`rejected_edges` 拒绝记忆 |
 
 > 关于曲率的一句诚实说明：教科书上的 Ollivier-Ricci 曲率使用图上的跳数距离，WaxGraph 使用语义距离 $d(u,v)=1-\cos(\mathbf{v}_u,\mathbf{v}_v)$。因此这里的 $\kappa$ 应读作**语义绕路成本的相对排序信号**，不能与文献中的绝对数值直接比较。详细理由见[《背后的理论》](theory.zh-CN.md)第 3 章。
@@ -40,8 +39,8 @@ WaxGraph 把任意一个普通的 Markdown / Obsidian 文件夹变成一个**自
      ▼                                    ▼
   topology.py + cartography.py         graph.py（SQLite + FTS5）
   ├─ honeycomb_map.html（Hex-SOM）      ├─ 分区 PPR（wax_search）
-  ├─ diagnosis.md（Infomap/曲率/H²）    ├─ 双时态回放（wax_timeline）
-  └─ _maps/（Obsidian 内容地图层）      └─ 五维状态检视（wax_neighbors）
+  ├─ diagnosis.md（Infomap/曲率/H²）    └─ 五维状态检视（wax_neighbors）
+  └─ _maps/（Obsidian 内容地图层）
                                           │
                                           ▼  sleep.py + mcp_server.py
                                        NREM 巩固 / 验证门控 / MCP stdio

@@ -2,7 +2,7 @@
 
 # 🐝 WaxGraph
 
-**Self-organizing knowledge cartography & bi-temporal graph MCP for Markdown / Obsidian.**  
+**Self-organizing knowledge cartography & graph MCP for Markdown / Obsidian.**  
 *Math first. Zero source mutation. Sleep-consolidated.*
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-amber.svg)](https://github.com/61321001/waxgraph/blob/main/LICENSE)
@@ -26,7 +26,7 @@
 
 Most AI knowledge tools fall into two traps:
 1. **LLM-Wiki rewriters** burn tokens rewriting your Markdown on every ingest, silently drift over months, and risk corrupting notes you actually care about.
-2. **Heavy GraphRAG stacks** require Neo4j/Docker and thousands of LLM extraction calls, yet still drown active project notes in reference noise, return superseded outdated claims, and suffer from **edge bloat** over time.
+2. **Heavy GraphRAG stacks** require Neo4j/Docker and thousands of LLM extraction calls, yet still drown active project notes in reference noise and suffer from **edge bloat** over time.
 
 **WaxGraph takes inspiration from how honeybees build combs** — no global blueprint, no central architect: bees read local geometric cues in shared **wax** (*stigmergy*), minimize wax per unit storage (*Minimum Description Length*), self-segregate into concentric **brood / pollen / honey** zones (*Camazine 1991*), and prune weak traces over time.
 
@@ -35,7 +35,6 @@ Most AI knowledge tools fall into two traps:
 | **Original Markdown files** | Rewritten by LLM | Static | **Strictly read-only** (all state in rebuildable `.waxgraph/`) |
 | **First map & health scan** | Needs API keys | Needs API keys + DB | **0 LLM calls, <1s** (pure NumPy TF-IDF-SVD default) |
 | **Human panorama** | Folder tree / hairball | None | **Offline Hexagonal Honeycomb Map HTML + `_maps/` MOC** |
-| **Outdated / corrected facts** | Often outrank newer ones | Overwritten or mixed | **Bi-temporal `superseded_by` chains + tombstones** |
 | **Retrieval separation** | Flat ranking | Mixed communities | **Partitioned PPR**: Main Zone (active) + max 3 Theory Bridges |
 | **Long-term entropy control** | Ungardened drift | Edge bloat | **NREM Sleep + Validation-Gated Hebbian decay + rejection memory** |
 | **Dependencies** | Frameworks + LLM | Neo4j / Docker / LLM | **Only `numpy`** (graph, sleep & MCP server are pure Python stdlib) |
@@ -65,11 +64,10 @@ waxgraph scan examples/demo-vault --out .demo-out
 # -> Open .demo-out/honeycomb_map.html in your browser!
 # -> Inspect .demo-out/diagnosis.md and .demo-out/_maps/_Index.md
 
-# 2. Build the single-file bi-temporal SQLite graph (still zero API keys)
+# 2. Build the single-file SQLite graph (still zero API keys)
 waxgraph build examples/demo-vault --db .demo-out/waxgraph.db
 
-# 3. Query with partitioned PPR & bi-temporal supersession filtering
-waxgraph timeline "索引策略" --db .demo-out/waxgraph.db
+# 3. Query with partitioned Personalized PageRank
 waxgraph search "索引策略 剥离模板" --db .demo-out/waxgraph.db
 
 # 4. Run a dry-run NREM sleep consolidation & view the hive pulse
@@ -98,15 +96,14 @@ Every number below is reproduced directly from `waxgraph scan` + `waxgraph build
 - **Auto-discovered Hidden Cross-Domain Bridges** (stored as `hypothesis`, never silently trusted):
   - `睡眠与记忆巩固` (`biology`) ⇄ `间隔重复与记忆巩固` (`cognition`), $\kappa = -0.110$
   - `亲缘选择与利他行为` (`biology`) ⇄ `演化博弈论` (`economics`), $\kappa = -0.039$
-- **Bi-Temporal Supersession Chains (6 wired automatically from YAML frontmatter)**:
-  - `waxgraph timeline "索引策略"` returns `#254 [SUPERSEDED → #256]` alongside `#256 [VERIFIED]`
-  - `waxgraph search "索引策略 剥离模板"` surfaces only the active policy in `Main Zone` and automatically recalls `地图方程`, `有效秩`, and `信息熵` in `Bridge Zone` (`17 ms`)
+- **Partitioned retrieval**:
+  - `waxgraph search "索引策略 剥离模板"` returns active project notes in `Main Zone` and recalls at most 3 theory skeletons in `Bridge Zone`
 
 ---
 
 ## Connect to Claude Code, Cursor, Windsurf, or DeepSeek Harness (MCP)
 
-WaxGraph includes a **pure-stdlib MCP server** (`stdio` JSON-RPC 2.0) exposing 6 tools: `wax_search`, `wax_timeline`, `wax_neighbors`, `wax_status`, `wax_feedback`, and `wax_sleep`.
+WaxGraph includes a **pure-stdlib MCP server** (`stdio` JSON-RPC 2.0) exposing 5 tools: `wax_search`, `wax_neighbors`, `wax_status`, `wax_feedback`, and `wax_sleep`.
 
 ```json
 {
@@ -123,7 +120,7 @@ WaxGraph includes a **pure-stdlib MCP server** (`stdio` JSON-RPC 2.0) exposing 6
 }
 ```
 
-See [the MCP integration guide](https://github.com/61321001/waxgraph/blob/main/docs/mcp-integration.md) for full client configs and bi-temporal YAML frontmatter syntax.
+See [the MCP integration guide](https://github.com/61321001/waxgraph/blob/main/docs/mcp-integration.md) for full client configs.
 
 ---
 
@@ -136,8 +133,8 @@ WaxGraph integrates ten research traditions into a minimal, readable Python code
 - **Burt's Structural Holes** & **Roy–Vetterli Effective Rank** — detects cross-disciplinary hubs and stream boilerplate
 - **Hexagonal Kohonen SOM + U-Matrix** — topology-preserving 2D honeycomb knowledge map
 - **Stigmergy & Camazine Three-Ring Self-Organization** — local 5D pheromone metabolism (`ring`, `energy`, `info_gain`, `tension`, `curvature`)
-- **HippoRAG 2 Partitioned PPR** & **Graphiti Bi-Temporal Graphs** — associative retrieval without old-fact contamination
-- **Computational Sleep (NREM)**, **Validation-Gated Hebbian Learning**, **Tombstone Retraction**, and **Optimistic CAS Locking**
+- **HippoRAG 2 Partitioned PPR** — associative retrieval that keeps active notes in the main zone
+- **Computational Sleep (NREM)**, **Validation-Gated Hebbian Learning**, and **Optimistic CAS Locking**
 
 ---
 

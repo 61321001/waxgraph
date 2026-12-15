@@ -29,7 +29,6 @@ def _doc(path, title, chars=500, folder=None, category="", links=None):
         mtime=0.0,
         sha256="",
         links=links or [],
-        facts=[],
         chunks=[],
     )
 

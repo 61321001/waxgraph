@@ -426,8 +426,7 @@ def status_md(db_path: str, cfg_path: str | None = None, sleep_log: str | None =
         "",
         f"- Metabolism: `{'enabled' if cfg.get('enabled', True) else 'PAUSED'}` | Last NREM: `{last_nrem}` | Graph Version: `{st['graph_version']}`",
         f"- Scale: **{st['nodes']} nodes / {st['edges']} edges** (verified={st['by_status'].get('verified', 0)}, "
-        f"hypothesis={st['by_status'].get('hypothesis', 0)}, superseded={st['by_status'].get('superseded', 0)}, "
-        f"retracted={st['by_status'].get('retracted', 0)}, expired={st['by_status'].get('expired', 0)})",
+        f"hypothesis={st['by_status'].get('hypothesis', 0)}, expired={st['by_status'].get('expired', 0)})",
         f"- Three Rings: brood={st['by_ring'].get('brood', 0)} | pollen={st['by_ring'].get('pollen', 0)} | "
         f"honey={st['by_ring'].get('honey', 0)} | distill={st['by_ring'].get('honey_distill', 0)}",
         f"- Logged retrievals: {st['retrievals_logged']} | Rejected-edge memory: {st['rejected_memory']}",

@@ -5,20 +5,6 @@ category: projects
 ring: brood
 tags: [project, metabolism, hebbian, memory]
 created: 2026-10-28
-facts:
-  - key: hebbian-gate-v1
-    topic: 假设边晋升规则
-    text: 初始规则：任意检索共现即自动强化跨目录语义假设边并晋升为已验证
-    status: superseded
-    valid_from: 2026-10-28
-    valid_until: 2026-11-25
-    supersedes: null
-  - key: hebbian-gate-v2
-    topic: 假设边晋升规则
-    text: 安全门控：假设边须经 2 次有效确认方可晋升，被拒绝的节点对写入持久拒绝记忆
-    status: verified
-    valid_from: 2026-11-25
-    supersedes: hebbian-gate-v1
 ---
 
 # 活体蜂巢代谢机制（Living Hive Metabolism）

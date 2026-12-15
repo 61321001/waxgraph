@@ -5,20 +5,6 @@ category: projects
 ring: brood
 tags: [project, retrieval, bitemporal, pagerank]
 created: 2026-10-18
-facts:
-  - key: retrieval-v1
-    topic: 图谱检索策略
-    text: 初版检索：全局统一 PageRank 排序，基础百科与实战项目混排输出
-    status: superseded
-    valid_from: 2026-10-18
-    valid_until: 2026-11-20
-    supersedes: null
-  - key: retrieval-v2
-    topic: 图谱检索策略
-    text: 升级检索：采用分区个性化 PageRank，辅区基础理论上限 3 条且不挤占主区名额
-    status: verified
-    valid_from: 2026-11-20
-    supersedes: retrieval-v1
 ---
 
 # 混合检索与双时态图谱（Hybrid Retrieval & Bi-Temporal Graph）

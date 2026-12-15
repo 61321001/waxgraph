@@ -1,7 +1,7 @@
 """Local-first Markdown / Obsidian vault scanner (strictly read-only).
 
 Supports:
-  - YAML frontmatter (title, aliases, tags, category, ring, date/created, plus optional bi-temporal `facts:`)
+  - YAML frontmatter (title, aliases, tags, category, ring, date/created)
   - Encyclopedia-style leading blockquote metadata (`> 类型：… ｜ 学科：… ｜ 领域：…`)
   - Obsidian [[wikilinks]] and [[target|alias]]
   - Relative Markdown links [label](path.md)
@@ -60,7 +60,7 @@ def tokenize(text: str) -> list[str]:
 
 
 def parse_yaml_lite(raw: str) -> dict[str, Any]:
-    """Dependency-free YAML frontmatter subset parser supporting scalars, string lists, and `facts:` object lists."""
+    """Dependency-free YAML frontmatter subset parser supporting scalars, string lists, and object lists."""
     fm: dict[str, Any] = {}
     lines = raw.splitlines()
     i = 0
@@ -185,7 +185,6 @@ class DocRecord:
     discipline: str = ""
     domain: str = ""
     links: list[dict[str, str]] = field(default_factory=list)
-    facts: list[dict[str, str]] = field(default_factory=list)
     chunks: list[dict[str, Any]] = field(default_factory=list)
 
 
@@ -308,13 +307,6 @@ def scan_vault(
                     if head:
                         _add_link(head, desc, "related")
 
-            # Optional bi-temporal facts in YAML frontmatter
-            facts: list[dict[str, str]] = []
-            if isinstance(fm.get("facts"), list):
-                for item in fm["facts"]:
-                    if isinstance(item, dict) and item.get("text"):
-                        facts.append({k: str(v) for k, v in item.items()})
-
             # Clean first-paragraph summary
             body_lines = [
                 ln.strip()
@@ -346,7 +338,6 @@ def scan_vault(
                     discipline=discipline,
                     domain=domain,
                     links=links,
-                    facts=facts,
                     chunks=chunk_text(body, chunk_size=chunk_size, overlap=chunk_overlap),
                 )
             )

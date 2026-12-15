@@ -5,13 +5,6 @@ category: projects
 ring: brood
 tags: [project, decision-making, cognition, workflow]
 created: 2026-11-12
-facts:
-  - key: audit-cadence-v1
-    topic: 决策复盘节奏
-    text: 重大技术与架构选型须在落地第 4 周按历史时间切片回溯前提假设并记录偏差
-    status: verified
-    valid_from: 2026-11-12
-    supersedes: null
 ---
 
 # 认知决策审计工作流（Cognitive Decision Audit Workflow）

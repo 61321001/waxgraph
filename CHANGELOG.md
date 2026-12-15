@@ -13,6 +13,11 @@ All notable changes to WaxGraph are documented here. The format follows
 - **Encyclopedia-style `>` header metadata.** The scanner now reads the leading blockquote header (`> 类型：概念 ｜ 学科：社会学/社会分层与流动 ｜ 领域：社会分层与流动`) into `doc_type` (类型), and exposes `学科` / `领域` as the new `DocRecord.discipline` / `DocRecord.domain` fields; `学科` also fills `category` when no frontmatter category is set. Only the block directly after the H1 title counts — blockquotes in the body are ignored — and YAML frontmatter still wins when both exist.
 - **`tools/p0_probe.py`** — the "three sentences" probe (zero LLM, dev tool): does recent learning add a new dimension, what are the three emptiest knowledge holes, and which three cross-domain topics does the structure point to? `--control` builds degenerate vaults (copying / reading the same notes) to prove the metrics can tell healthy from sick.
 
+### Removed
+
+- **The bi-temporal facts layer.** The pre-existing YAML frontmatter `facts:` blocks, `supersedes` chains, tombstone retraction (`retract_fact`), `waxgraph timeline`, the `wax_timeline` MCP tool, and `--as-of` / `--include-superseded` on `wax_search` are gone. The scanner no longer parses `facts:` — existing notes keep their YAML but the keys are ignored. The MCP server now exposes 5 tools.
+- **Temporal columns in the graph schema** — `valid_from`, `valid_until`, `superseded_by`, and `edge_key` are no longer created. Rebuild the SQLite graph after upgrading.
+
 ## [0.2.0] - 2026-12-14
 
 ### Added

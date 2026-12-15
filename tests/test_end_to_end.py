@@ -17,7 +17,7 @@ def _write(path: str, text: str) -> None:
 
 
 def _make_synthetic_vault(root: str) -> None:
-    """Create a minimal 18-note multi-domain vault with wikilinks, dangling holes, and bi-temporal facts."""
+    """Create a minimal 18-note multi-domain vault with wikilinks and dangling holes."""
     # Foundation (reference) notes across 3 disciplines
     _write(os.path.join(root, "reference/info/entropy.md"), """
 ---
@@ -151,19 +151,13 @@ created: 2026-01-28
 Emergence in large networks manifests as macro-level patterns arising from local interactions, community phase transitions, and structural bridges.
 """)
 
-    # Active project notes with bi-temporal facts & supersession chain
+    # Active project notes
     _write(os.path.join(root, "projects/api_policy_v1.md"), """
 ---
 title: API Rate Limit Policy v1
 category: projects
 ring: brood
 created: 2026-02-01
-facts:
-  - key: rate-limit-v1
-    topic: Free Tier Rate Limit
-    text: Free tier allows 100 requests per minute across all endpoints.
-    valid_from: 2026-01-01
-    status: verified
 ---
 # API Rate Limit Policy v1
 Initial policy setting free tier throughput at 100 req/min. Connects to [[Personalized PageRank]] service budget.
@@ -174,13 +168,6 @@ title: API Rate Limit Policy v2
 category: projects
 ring: brood
 created: 2026-04-01
-facts:
-  - key: rate-limit-v2
-    topic: Free Tier Rate Limit
-    text: Revised policy: Free tier reduced to 60 requests per minute effective 2026-04-01 to prevent burst exhaustion.
-    valid_from: 2026-04-01
-    status: verified
-    supersedes: rate-limit-v1
 ---
 # API Rate Limit Policy v2
 Updated policy superseding v1. References [[API Rate Limit Policy v1]] and [[Information Bottleneck]].
@@ -241,34 +228,21 @@ class TestWaxGraphEndToEnd(unittest.TestCase):
         self.assertTrue(os.path.exists(diag_p))
         self.assertGreaterEqual(len(map_files), 3)
 
-        # 4. Bi-Temporal SQLite Graph Build + Search + Timeline
+        # 4. SQLite Graph Build + Search
         db_p = os.path.join(self.out, "waxgraph.db")
         st = graph.build_graph_db(docs, ana, db_p)
-        self.assertEqual(st["superseded_links"], 1)
+        self.assertGreater(st["edges"], 0)
 
-        tl = graph.timeline_md(db_p, "Free Tier Rate Limit", include_superseded=True, log=False)
-        self.assertIn("[SUPERSEDED]", tl)
-        self.assertIn("[VERIFIED]", tl)
-        self.assertIn("superseded_by #", tl)
-
-        sr = graph.search_md(db_p, "Free Tier Rate Limit", log=True)
-        self.assertIn("60 requests per minute", sr)
-        self.assertNotIn("100 requests per minute", sr)
+        sr = graph.search_md(db_p, "API Rate Limit Policy", log=True)
         self.assertIn("Main Zone", sr)
         self.assertIn("Bridge Zone", sr)
 
-        # 5. Tombstone Retraction + Optimistic Lock CAS
+        # 5. Optimistic Lock CAS
         conn = graph.connect(db_p, readonly=False)
         v_cur = graph.get_graph_version(conn)
         with self.assertRaises(RuntimeError):
             graph.bump_graph_version_cas(conn, v_cur + 99)
-        active_fid = conn.execute("SELECT id FROM edges WHERE rel='fact' AND status='verified' LIMIT 1").fetchone()[0]
         conn.close()
-        ret = graph.retract_fact(db_p, active_fid, reason="policy retired")
-        self.assertTrue(ret["ok"])
-        sr_after = graph.search_md(db_p, "Free Tier Rate Limit", log=False)
-        self.assertNotIn("60 requests per minute", sr_after)  # retracted fact does not resurrect v1!
-        self.assertNotIn("100 requests per minute", sr_after)
 
         # 6. Validation-Gated Hebbian Feedback + Rejected-Edge Memory
         conn = graph.connect(db_p, readonly=True)
@@ -308,7 +282,7 @@ Explores [[Stigmergy]] and [[Map Equation]] for distributed indexing.
         r_init = mcp_server.handle_request({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}}, db_p)
         self.assertEqual(r_init["result"]["serverInfo"]["name"], "waxgraph")
         r_list = mcp_server.handle_request({"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}}, db_p)
-        self.assertEqual(len(r_list["result"]["tools"]), 6)
+        self.assertEqual(len(r_list["result"]["tools"]), 5)
         r_st = mcp_server.handle_request(
             {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "wax_status", "arguments": {}}},
             db_p,

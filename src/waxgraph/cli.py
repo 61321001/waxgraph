@@ -80,7 +80,7 @@ def cmd_dedupe(a: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(prog="waxgraph", description="Self-organizing knowledge cartography & bi-temporal graph MCP")
+    ap = argparse.ArgumentParser(prog="waxgraph", description="Self-organizing knowledge cartography & graph MCP")
     ap.add_argument("--version", action="version", version=f"waxgraph {__version__}")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
@@ -96,7 +96,7 @@ def main(argv: list[str] | None = None) -> int:
     p_scan.add_argument("--write-maps", action="store_true", default=True)
     p_scan.set_defaults(func=cmd_scan)
 
-    p_build = sub.add_parser("build", help="Scan vault and build bi-temporal SQLite waxgraph.db")
+    p_build = sub.add_parser("build", help="Scan vault and build SQLite waxgraph.db")
     p_build.add_argument("vault")
     p_build.add_argument("--db", default=None)
     p_build.add_argument("--embedder", default="tfidf", choices=["tfidf", "ollama", "openai", "npz"])
@@ -128,15 +128,7 @@ def main(argv: list[str] | None = None) -> int:
     p_s.add_argument("--db", required=True)
     p_s.add_argument("--k", type=int, default=8)
     p_s.add_argument("--hops", type=int, default=2)
-    p_s.add_argument("--as-of", default=None)
-    p_s.add_argument("--include-superseded", action="store_true")
-    p_s.set_defaults(func=lambda a: (print(graph.search_md(a.db, a.query, k=a.k, hops=a.hops, as_of=a.as_of, include_superseded=a.include_superseded)), 0)[1])
-
-    p_t = sub.add_parser("timeline", help="Bi-temporal fact timeline")
-    p_t.add_argument("topic")
-    p_t.add_argument("--db", required=True)
-    p_t.add_argument("--active-only", action="store_true")
-    p_t.set_defaults(func=lambda a: (print(graph.timeline_md(a.db, a.topic, include_superseded=not a.active_only)), 0)[1])
+    p_s.set_defaults(func=lambda a: (print(graph.search_md(a.db, a.query, k=a.k, hops=a.hops)), 0)[1])
 
     p_n = sub.add_parser("neighbors", help="Inspect node 5D pheromones and neighbors")
     p_n.add_argument("target")

@@ -16,7 +16,7 @@
 
 **第三种，过时事实污染。** 这是最隐蔽也最致命的一种。你写过"免费额度每分钟 100 次"，三个月后改成 60 次。两篇文档都在库里，都带向量，检索"免费额度"时它们几乎同分。模型拿到两条互相矛盾的证据，要么随机挑一条，要么编一个折中答案。**知识库越忠实于历史，就越容易在当下撒谎。**
 
-WaxGraph 的每一条设计，都是冲着这三种病去的。而它的方法论来源不是软件工程，是**蜜蜂**。
+WaxGraph 的设计针对前两种病；第三种病——过时事实污染——目前不在它的能力范围内，新旧结论要由你在笔记里自己区分。它的方法论来源不是软件工程，是**蜜蜂**。
 
 ---
 
@@ -278,73 +278,7 @@ RRF 的好处是**不需要把 BM25 的分数和名称匹配的分数校准到�
 
 ---
 
-## 6. 双时态：为什么"改一下"是不够的
-
-现在进入我认为**最被低估**的一节。
-
-### 事实有两个时间
-
-任何一条事实都有两个独立的时间戳：
-
-- **生效时间（valid time）**：这条事实在现实世界里什么时候开始为真。
-- **记录时间（transaction time）**：这条事实什么时候被写进你的系统。
-
-大多数系统只有一个时间（记录时间），这会导致一个经典错误：**迟到补录覆盖新决定。**
-
-举个真实场景：你在 3 月 1 日决定把限流从 100 改成 60，记在笔记 A。后来你翻旧邮件，发现 1 月 15 日其实还有一份备忘说"计划 4 月改成 60"——你把这条补录进去。如果系统按记录时间排序，这条 1 月的旧信息现在"最新"，会覆盖掉 3 月的决定。
-
-双时态的做法是：查询"当前生效值"时按**生效时间**取最大，而不是按记录时间。补录的旧事实生效时间早，自然排在后面，不会篡位。
-
-> 这套模型在数据库领域有几十年历史（Snodgrass 的双时态关系模型），在知识图谱里最近被 Zep/Graphiti 重新提出：
-> Rasmussen, P., et al. (2025). *Zep: A temporal knowledge graph architecture for agent memory.* arXiv:2501.13956.
-
-### 覆盖写、删除、和墓碑
-
-发现一条事实过时了，有三种处理方式，只有一种是安全的。
-
-**方案 A：覆盖写。** 直接改掉那行。问题：**你失去了历史**。三个月后你想知道"为什么当时定 100"，查不到了。
-
-**方案 B：删除旧行。** 问题更严重：**旧值会复活**。假设你有三条记录：1 月 100、3 月 60、5 月 80。你删掉 5 月那条，现在"最新"变成了 3 月的 60——但现实是 5 月之后应该是 80 的失效状态，而不是回到 60。删除让系统**倒退回一个曾经正确、现在已经错误的过去**。
-
-**方案 C：墓碑（tombstone）。** 不改不删，追加一条 `status='retracted'` 的标记，`invalidated_at` 记上时间。历史完整保留，但查询时被过滤掉。
-
-WaxGraph 用 C。演示库里的实测输出：
-
-```
-- #254 [SUPERSEDED] 2026-10-01 → 2026-11-30 | 索引策略: 早期方案：所有文档全文索引…
-         superseded_by #256
-- #256 [VERIFIED]   2026-11-15 → present    | 索引策略: 修正方案：入库时先剥离重复模板…
-```
-
-两行都在，旧的那行明确标了"被 #256 取代"以及它的生效区间。**这才是一个可审计的知识库该有的样子。**
-
-### 为什么 frontmatter 是最合适的载体
-
-双时态数据要写在哪？数据库里最方便，但那样就违背了"原文件是唯一真相"的原则。
-
-WaxGraph 的选择是：**写在 Markdown 的 YAML frontmatter 里**。
-
-```yaml
-facts:
-  - key: policy-a-old
-    topic: 索引策略
-    text: 早期方案：所有文档全文索引
-    status: superseded
-    valid_from: 2026-10-01
-    valid_until: 2026-11-30
-  - key: policy-a-new
-    topic: 索引策略
-    text: 修正方案：入库时先剥离重复模板
-    status: verified
-    valid_from: 2026-11-15
-    supersedes: policy-a-old
-```
-
-好处是：**人可以直接读、可以直接改、可以用 git 追溯**。`supersedes` 指向旧的 `key`，构建时自动把旧事实标成 superseded 并回填 `superseded_by` 指针。演示库里 6 组更正链全自动串起来了，没有任何手工干预。
-
----
-
-## 7. 代谢：为什么必须"会忘记"
+## 6. 代谢：为什么必须"会忘记"
 
 最后一块，也是最反直觉的一块：**一个健康的知识库必须主动遗忘。**
 
@@ -399,7 +333,7 @@ $$
 
 ---
 
-## 8. 工程取舍：三个我坚持的、和三个我放弃的
+## 7. 工程取舍：三个我坚持的、和三个我放弃的
 
 理论讲完了，讲工程。因为**一个理论只有在工程上站得住，才算真的成立**。
 
@@ -441,7 +375,7 @@ $$
 
 ---
 
-## 9. 局限：一份诚实清单
+## 8. 局限：一份诚实清单
 
 写论文式的东西最容易犯的错是只讲优点。以下是我明确知道的弱点。
 
@@ -451,7 +385,7 @@ $$
 
 **3. SOM 网格尺寸是启发式的。** `choose_som_grid` 用的是按文档数分段的经验公式（≤35 用 4×5，≤120 用 5×7，≤350 用 8×10……）。它保证了"平均每格 2–6 篇"，但没有理论最优。**在 900+ 篇时这个启发式还没有经过充分验证。**
 
-**4. 双时态需要人写 frontmatter。** 系统不会自动从正文里推断"这条取代了那条"。它只在你明确写 `supersedes` 时才建立链。**这是刻意的：自动推断时间关系是目前 LLM 最不可靠的任务之一。**
+**4. 不追踪事实的更替。** WaxGraph 不判断哪条结论取代了哪条，也不会过滤被更正前的旧说法。新旧结论并存时，检索可能同时返回两者。**自动推断时间关系是目前 LLM 最不可靠的任务之一，所以这件事留给笔记作者。**
 
 **5. 词汇表是语料局部的。** TF-IDF 的词典只覆盖当前语料，加一批新文档会改变所有向量。所以"跨库比较"不成立。
 
@@ -459,7 +393,7 @@ $$
 
 ---
 
-## 10. 结语：为什么值得这么做
+## 9. 结语：为什么值得这么做
 
 回到开头那三种病。
 
@@ -467,7 +401,7 @@ $$
 
 **边膨胀**的解药是"猜想必须挣得信任，否定必须永久生效"——验证门控让图只会变干净，不会变脏。
 
-**过时事实污染**的解药是"保留历史但隔离当下"——双时态让旧结论继续存在于时间线上，但不会在检索里冒充新结论。
+**过时事实污染**目前无解：WaxGraph 不追踪哪条结论取代了哪条，旧说法仍可能和新说法一起被检索出来。这需要在笔记层面自己维护。
 
 而蜜蜂教给我们的，其实是同一件事的四种说法：**不要设计全局，要设计局部规则；不要追求完整，要追求最省；不要把状态放在脑子里，要放在共享介质上；不要抗拒衰减，要让衰减成为结构的一部分。**
 
@@ -489,10 +423,9 @@ WaxGraph 就是在做后者。
 8. Kohonen, T. (1982). Self-organized formation of topologically correct feature maps. *Biological Cybernetics*, 43(1), 59–69.
 9. Li, A., & Pan, Y. (2016). Structural information and dynamical complexity of networks. *IEEE Transactions on Information Theory*, 62(6), 3290–3339.
 10. Ollivier, Y. (2009). Ricci curvature of Markov chains on metric spaces. *Journal of Functional Analysis*, 256(3), 810–864.
-11. Rasmussen, P., et al. (2025). Zep: A temporal knowledge graph architecture for agent memory. *arXiv:2501.13956*.
-12. Rissanen, J. (1978). Modeling by shortest data description. *Automatica*, 14(5), 465–471.
-13. Rosvall, M., & Bergstrom, C. T. (2008). Maps of random walks on complex networks reveal community structure. *PNAS*, 105(4), 1118–1123.
-14. Roy, O., & Vetterli, M. (2007). The effective rank: A measure of effective dimensionality. *EUSIPCO*.
-15. Shannon, C. E. (1948). A mathematical theory of communication. *Bell System Technical Journal*, 27, 379–423.
-16. Ultsch, A. (1993). Self-organizing neural networks for visualisation and classification. In *Information and Classification*, Springer.
-17. Burt, R. S. (1992). *Structural Holes: The Social Structure of Competition*. Harvard University Press.
+11. Rissanen, J. (1978). Modeling by shortest data description. *Automatica*, 14(5), 465–471.
+12. Rosvall, M., & Bergstrom, C. T. (2008). Maps of random walks on complex networks reveal community structure. *PNAS*, 105(4), 1118–1123.
+13. Roy, O., & Vetterli, M. (2007). The effective rank: A measure of effective dimensionality. *EUSIPCO*.
+14. Shannon, C. E. (1948). A mathematical theory of communication. *Bell System Technical Journal*, 27, 379–423.
+15. Ultsch, A. (1993). Self-organizing neural networks for visualisation and classification. In *Information and Classification*, Springer.
+16. Burt, R. S. (1992). *Structural Holes: The Social Structure of Competition*. Harvard University Press.
