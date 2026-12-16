@@ -19,10 +19,10 @@ label.chk{display:inline-flex;gap:4px;align-items:center;cursor:pointer}
 #q{padding:4px 8px;border:1px solid var(--line);border-radius:6px;width:200px}
 #reset,#langBtn{padding:4px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer;font-size:12px}
 main{display:grid;grid-template-columns:minmax(0,1fr) 430px;min-height:calc(100vh - 48px)}
-#mapWrap{position:relative;padding:8px 10px 12px;background:radial-gradient(circle at 50% 40%,#fff8e1 0,#fbfaf7 72%);display:flex;flex-direction:column;min-height:0}
+#mapWrap{position:relative;padding:8px 10px 12px;background:#fbfaf7;display:flex;flex-direction:column;min-height:0}
 #mapStage{position:relative;height:max(360px,calc(100vh - 210px));overflow:hidden;cursor:grab;touch-action:none}
 #mapStage.dragging{cursor:grabbing}
-#mapCanvas{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+#mapCanvas{position:absolute;left:0;top:0;transform-origin:0 0}
 #mapCanvas.glide{transition:transform .22s ease-out}
 #zoomCtl{position:absolute;right:10px;top:10px;display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:8px;padding:4px;z-index:4;font-size:11px;color:var(--mute)}
 #zoomCtl button{border:0;background:#fff;border-radius:5px;padding:2px 7px;cursor:pointer;font-size:12px;color:var(--ink);line-height:1.4}
@@ -36,7 +36,7 @@ svg{display:block;flex:none}
 .hex.sel{stroke:#111!important;stroke-width:3.2!important;filter:brightness(1.04)}
 .hex.dim{opacity:.16}
 text.lbl{font-size:var(--lf);pointer-events:none;font-weight:600}
-text.realm{font-size:var(--rf);font-weight:700;pointer-events:none;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round;fill:#111827}
+text.realm{font-size:var(--rf);font-weight:700;pointer-events:none;paint-order:stroke;stroke:#fff;stroke-opacity:.92;stroke-width:3px;stroke-linejoin:round;fill:#111827}
 .bridge{fill:none;pointer-events:none;opacity:.65}
 .bridge.core{stroke:#d97706;stroke-width:2.4}
 .bridge.norm{stroke:#7c3aed;stroke-width:1.2;stroke-dasharray:5 4}
@@ -44,6 +44,7 @@ text.realm{font-size:var(--rf);font-weight:700;pointer-events:none;paint-order:s
 #legend{flex:none;align-self:center;margin:6px 0 0;background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:8px;padding:8px 14px;font-size:11.5px;column-count:4;column-gap:22px;width:min(1100px,100%)}
 #legend h4{margin:0 0 5px;font-size:12px;column-span:all}
 #legend .foot{column-span:all;color:var(--mute);font-size:11px;margin-top:4px}
+#legend .legendActive{column-span:all;font-size:11.5px;color:#9a3412;background:#ffedd5;border-radius:5px;padding:3px 8px;margin:4px 0}
 .lg{display:flex;align-items:center;gap:6px;margin:2px 0;break-inside:avoid}
 .lg small{color:var(--mute)}
 .lg-btn{border:0;background:transparent;font:inherit;color:inherit;text-align:left;width:100%;padding:2px 4px;border-radius:5px;cursor:pointer}
@@ -162,7 +163,7 @@ const I18N = {
     help3: '<b>3. 比较怎么分组更清楚</b>：比较“按文件夹”和“按内容自动分组”，看哪种能用更短的话说清内容（这叫 Infomap 地图方程）。',
     help4: '<b>4. 找桥和重复</b>：计算从一个主题走到另一个主题要跨多远——跨得远的是桥，挤在一起的是重复（曲率）。',
     help5: '<b>5. 摆成六边形地图</b>：把相似的笔记放到相邻格子，把差别大的地方画成粗线（分界线）。',
-    clearSel: '取消选择', locateHint: '查看格子', legendClickHint: '点击图例可突出对应格子，再点一次取消', cellAria: '{folder}，{n} 篇笔记', emptyCell: '空格子',
+    clearSel: '取消选择', locateHint: '查看格子', legendClickHint: '点击图例可突出对应格子，再点一次取消', filterActive: '正在突出：{name} · 再点一次图例或按 Esc 取消', cellAria: '{folder}，{n} 篇笔记', emptyCell: '空格子',
     subLine: '{date} · {n} 篇笔记 · {backend} · 零大模型调用'
   },
   en: {
@@ -202,7 +203,7 @@ const I18N = {
     help3: '<b>3. Compare groupings</b>: asks which grouping explains the notes with fewer words — existing folders or automatic topic grouping (this is the Infomap map equation).',
     help4: '<b>4. Find bridges and repetition</b>: measures how far the content has to travel from one topic to another — far apart means a bridge; bunched together means repetition (curvature).',
     help5: '<b>5. Lay out a hex map</b>: similar notes go into neighboring cells; places where neighbors differ a lot get a thick border (a boundary).',
-    clearSel: 'Clear selection', locateHint: 'View cell', legendClickHint: 'Click a legend item to highlight matching cells; click again to clear', cellAria: '{folder}, {n} notes', emptyCell: 'Empty cell',
+    clearSel: 'Clear selection', locateHint: 'View cell', legendClickHint: 'Click a legend item to highlight matching cells; click again to clear', filterActive: 'Highlighting: {name} · click the legend again or press Esc to clear', cellAria: '{folder}, {n} notes', emptyCell: 'Empty cell',
     subLine: '{date} · {n} notes · {backend} · zero LLM calls'
   }
 };
@@ -267,7 +268,9 @@ function fit() {
   resetView();
 }
 function applyView() {
-  canvas.style.transform = `translate(${view.x.toFixed(1)}px, ${view.y.toFixed(1)}px) scale(${view.k.toFixed(4)})`;
+  const dpr = window.devicePixelRatio || 1;
+  const tx = Math.round(view.x * dpr) / dpr, ty = Math.round(view.y * dpr) / dpr;
+  canvas.style.transform = `translate(${tx}px, ${ty}px) scale(${view.k.toFixed(4)})`;
   document.getElementById('zPct').textContent = Math.round(view.k * 100) + '%';
 }
 function resetView() {
@@ -370,7 +373,7 @@ function render() {
     const t = c.short_label, col = lum(norm[i]) < 0.55 ? '#ffffff' : '#111827';
     parts.push(`<text class="lbl" x="${cx(c.r, c.c).toFixed(1)}" y="${(cy(c.r) + LF * 0.36).toFixed(1)}" text-anchor="middle" fill="${col}"${fitLen(t)}>${esc(t)}</text>`);
   });
-  if (layer === 'realm') {
+  if (layer === 'realm' && S >= 30) {
     const placed = [];
     realms.slice(0, 14).forEach(m => {
       let sx = 0, sy = 0, n = 0; cells.forEach(c => { if (c.count > 0 && c.dominant_macro === m.macro_id) { sx += cx(c.r, c.c) * c.count; sy += cy(c.r) * c.count; n += c.count; } });
@@ -391,22 +394,26 @@ function render() {
 }
 function renderLegend() {
   let h = '';
+  let activeName = '';
   if (layer === 'realm') {
     h += `<h4>${esc(t('legendRealms', { n: realms.length }))}</h4>`;
     realms.slice(0, 16).forEach(m => {
       const on = legendFocus && legendFocus.kind === 'realm' && legendFocus.id === m.macro_id;
+      if (on) activeName = m.label;
       h += `<button type="button" class="lg lg-btn${on ? ' on' : ''}" data-realm="${m.macro_id}" aria-pressed="${on}"><span class="sw" style="background:${realmColor[m.macro_id]}"></span>${esc(m.label)} <small>${m.size}</small></button>`;
     });
   } else if (layer === 'ring') {
     h += `<h4>${esc(t('legendRing'))}</h4>`;
     RING_KEYS.forEach(k => {
       const on = legendFocus && legendFocus.kind === 'ring' && legendFocus.id === k;
+      if (on) activeName = ringLabel(k);
       h += `<button type="button" class="lg lg-btn${on ? ' on' : ''}" data-ring="${k}" aria-pressed="${on}"><span class="sw" style="background:${RING_COLORS[k]}"></span>${esc(ringLabel(k))} <small>${A.meta.rings[k] || 0}</small></button>`;
     });
   } else {
     const key = { ig: 'legendIg', tension: 'legendTension', curv: 'legendCurv' }[layer];
     h += `<h4>${esc(t(key))}</h4><div class="bar" style="background:linear-gradient(90deg,${(layer === 'curv' ? DIV : HEAT).join(',')})"></div>`;
   }
+  if (activeName) h += `<div class="legendActive">${esc(t('filterActive', { name: activeName }))}</div>`;
   h += `<div class="foot">${esc(t('legendFoot'))}${(layer === 'realm' || layer === 'ring') ? ' · ' + esc(t('legendClickHint')) : ''}</div>`;
   document.getElementById('legend').innerHTML = h;
 }

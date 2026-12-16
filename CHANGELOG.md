@@ -6,6 +6,15 @@ All notable changes to WaxGraph are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.7] - 2026-12-16
+
+### Fixed
+
+- **Removed the blurry “veil” over the map.** The map canvas no longer uses `will-change: transform`, and pan offsets are snapped to whole device pixels. Previously Chromium composited the whole SVG layer at a fractional offset, making every cell and label look slightly fuzzy/ghosted (most noticeable on the 1,480-note live map). Zoomed views are also rasterized sharply now.
+- **Removed the tinted background wash.** The map area now uses a flat `#fbfaf7` background instead of the radial yellow-cream gradient, so it no longer looks like a translucent layer over the map.
+- **Reduced label clutter on large maps.** When cells are small (`S < 30`, e.g. the 1,480-note map at 1600×960), the map no longer paints large realm-name overlays on top of every cell label; the colour legend still lists all 66 realms and hovering/clicking a cell shows its realm. Smaller maps keep the overlays, now with a lighter white outline.
+- **Clearer legend filter state.** When a realm/ring legend item is highlighted, the legend shows a “正在突出 / Highlighting” notice with the active name and how to clear it, so the faded cells are not mistaken for an overlay.
+
 ## [0.2.6] - 2026-12-16
 
 ### Changed

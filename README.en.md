@@ -14,7 +14,7 @@
 
 **English (secondary)** · [中文（主）](README.md)
 
-> **0.2.6 (beta) · Chinese-first, English-secondary.** `analyse` / `check` / `questions` default to Chinese output (add `--lang en` for English); the main README is Chinese, with English at [`README.en.md`](README.en.md). The knowledge map opens in Chinese with an `English` button at the top right; automatically found groups are named after their dominant subject or field. `check` only says whether the structure moved in a good direction — **it does not prove a note is useful**. In the paired test pre-registered on the 72-note snapshot, the hardened check rejected all 10 fake edits and accepted all 10 real notes (see [`benchmarks/check_audit.py`](benchmarks/check_audit.py)). A public benchmark, random-seed tests and a real-writer trial are still pending.
+> **0.2.7 (beta) · Chinese-first, English-secondary.** `analyse` / `check` / `questions` default to Chinese output (add `--lang en` for English); the main README is Chinese, with English at [`README.en.md`](README.en.md). The knowledge map opens in Chinese with an `English` button at the top right; automatically found groups are named after their dominant subject or field. `check` only says whether the structure moved in a good direction — **it does not prove a note is useful**. In the paired test pre-registered on the 72-note snapshot, the hardened check rejected all 10 fake edits and accepted all 10 real notes (see [`benchmarks/check_audit.py`](benchmarks/check_audit.py)). A public benchmark, random-seed tests and a real-writer trial are still pending.
 
 [How it is designed](docs/architecture.md) · [MCP setup](docs/mcp-integration.md) · [The theory (long read)](docs/theory.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 

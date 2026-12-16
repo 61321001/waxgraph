@@ -86,6 +86,14 @@ class TestZoomableMapHtml(unittest.TestCase):
         self.assertIn("legendClickHint: '点击图例可突出对应格子，再点一次取消'", self.html)
         self.assertIn("clearSel: '取消选择'", self.html)
 
+    def test_crisp_rendering_and_low_clutter_at_overview(self):
+        self.assertNotIn("will-change:transform", self.html)
+        self.assertIn("Math.round(view.x * dpr) / dpr", self.html)
+        self.assertIn("if (layer === 'realm' && S >= 30)", self.html)
+        self.assertIn("legendActive", self.html)
+        self.assertIn("filterActive:", self.html)
+        self.assertIn("#mapWrap{position:relative;padding:8px 10px 12px;background:#fbfaf7", self.html)
+
 
 if __name__ == "__main__":
     unittest.main()
