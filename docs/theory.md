@@ -313,8 +313,8 @@ Bare Hebbian rules are a disaster in a knowledge base: **the system guesses, bel
 WaxGraph adds a gate:
 
 - Hypothesis edges decay by 0.985 per night.
-- **Two explicit acceptances** are required to promote to `verified`.
-- One rejection marks it `expired` **immediately** and writes the pair into `rejected_edges` — **that pair is never proposed again**.
+- **Two explicit acceptances from distinct actors** are required to promote to `verified` (an endorsement label, not proof of truth). `actor` is caller-supplied and not authenticated, so the server cannot stop one person from claiming two names.
+- One rejection marks a hypothesis `expired` **immediately** (and a formerly verified edge is marked `retracted`) and writes the pair into `rejected_edges` — **that pair is never proposed again**. `trustee_review` is read-only and never votes on its own.
 - Unverified and decayed below 0.20 for 60 days expires automatically.
 
 Those four numbers (2, 1, 60, 0.20) came from experimentation on real corpora. The principle: **a hypothesis must pay the price of confirmation to become real, while a negation must be permanent and instantaneous.**
