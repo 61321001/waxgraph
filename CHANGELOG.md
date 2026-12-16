@@ -6,6 +6,12 @@ All notable changes to WaxGraph are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.2] - 2026-12-16
+
+### Changed
+
+- **Infomap realm labels now follow 学科 / 领域 instead of document-type folders.** The partition is unchanged (Infomap still self-organizes the graph). Labels are taken from each realm's dominant `domain` (领域), falling back to `discipline` (学科), with the old folder-leaf label only when metadata covers less than 65% of a realm. A mix of fields uses the top two (for example `系统科学 · 复杂性科学`). Duplicate labels are disambiguated with the realm hub / discipline root / realm id. `macro_realms` now also carries `label_source`, `top_disciplines` and `top_domains` as evidence for each label.
+
 ## [0.2.1] - 2026-12-16
 
 ### Changed

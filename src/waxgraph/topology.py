@@ -436,6 +436,47 @@ def diagnose_stream_redundancy(docs: list[DocRecord], V: np.ndarray, idxs: list[
     }
 
 
+def realm_label_info(docs, folder_names: list[str], members: list[int]) -> dict[str, Any]:
+    """Name a realm by its dominant 领域/学科, not by doc-type folders.
+
+    Infomap still does the partitioning; document metadata only supplies a
+    readable label.  Fields with less than 65% coverage fall back to the old
+    folder-leaf naming, so vaults without metadata keep working.
+    """
+    size = len(members)
+    fc = Counter(folder_names[i] for i in members)
+    discs = Counter((docs[i].discipline or "").strip() for i in members if (docs[i].discipline or "").strip())
+    domains = Counter((docs[i].domain or "").strip() for i in members if (docs[i].domain or "").strip())
+    meta_cov = sum(1 for i in members if (docs[i].discipline or "").strip() or (docs[i].domain or "").strip())
+
+    if meta_cov >= 0.65 * size and domains:
+        top = domains.most_common(2)
+        if len(top) == 1 or top[0][1] >= 0.65 * size or top[1][1] < 0.15 * size:
+            label = top[0][0]
+        else:
+            label = " · ".join(k for k, _ in top)
+        source = "domain"
+    elif meta_cov >= 0.65 * size and discs:
+        top = discs.most_common(2)
+        if len(top) == 1 or top[0][1] >= 0.65 * size or top[1][1] < 0.15 * size:
+            label = top[0][0].split("/", 1)[1] if "/" in top[0][0] else top[0][0]
+        else:
+            label = " · ".join((k.split("/", 1)[1] if "/" in k else k) for k, _ in top)
+        source = "discipline"
+    else:
+        top_fs = [k.split("/")[-1] for k, _ in fc.most_common(2)]
+        label = (top_fs[0] if (len(top_fs) == 1 or fc.most_common(1)[0][1] >= 0.65 * size)
+                 else " · ".join(top_fs))
+        source = "folder"
+    return {
+        "label": label.replace("/", " · ")[:32],
+        "label_source": source,
+        "top_folders": fc.most_common(4),
+        "top_disciplines": discs.most_common(4),
+        "top_domains": domains.most_common(4),
+    }
+
+
 def analyze_vault(
     docs: list[DocRecord],
     V: np.ndarray,
@@ -571,20 +612,51 @@ def analyze_vault(
     macro_members: dict[int, list[int]] = defaultdict(list)
     for i, m in enumerate(macro_labels):
         macro_members[m].append(i)
+
     macro_realms = []
     for m, members in sorted(macro_members.items(), key=lambda x: -len(x[1])):
-        fc = Counter(folder_names[i] for i in members)
-        top_fs = [k.split("/")[-1] for k, _ in fc.most_common(2)]
         hub_i = max(members, key=lambda i: pr[i])
-        label = top_fs[0] if (len(top_fs) == 1 or fc.most_common(1)[0][1] >= 0.65 * len(members)) else " · ".join(top_fs)
+        info = realm_label_info(docs, folder_names, members)
         macro_realms.append({
             "macro_id": int(m),
             "size": len(members),
-            "label": label[:24],
+            "label": info["label"],
+            "label_source": info["label_source"],
             "hub_title": docs[hub_i].title,
             "sub_comms": len({fine_labels[i] for i in members}),
-            "top_folders": fc.most_common(4),
+            "top_folders": info["top_folders"],
+            "top_disciplines": info["top_disciplines"],
+            "top_domains": info["top_domains"],
         })
+
+    # Different structural realms can share a dominant field; disambiguate the
+    # legend with a representative hub (then discipline root, then realm id).
+    label_counts = Counter(r["label"] for r in macro_realms)
+    used_labels: set[str] = set()
+    for r in macro_realms:
+        base = r["label"]
+        if label_counts[base] > 1:
+            suffixes: list[str] = []
+            hub = r["hub_title"].strip()
+            if hub and hub != base:
+                suffixes.append(hub)
+            roots = Counter(
+                docs[i].discipline.split("/", 1)[0].strip()
+                for i in macro_members[r["macro_id"]]
+                if (docs[i].discipline or "").strip()
+            )
+            if roots:
+                root = roots.most_common(1)[0][0]
+                if root and root != base and root not in hub:
+                    suffixes.append(root)
+            for suffix in suffixes:
+                candidate = f"{base} · {suffix}"[:40]
+                if candidate not in used_labels and candidate not in label_counts:
+                    r["label"] = candidate
+                    break
+            else:
+                r["label"] = f"{base} #{r['macro_id']}"
+        used_labels.add(r["label"])
 
     # Misplaced documents (folder disagrees with majority of fine community)
     comm_members: dict[int, list[int]] = defaultdict(list)

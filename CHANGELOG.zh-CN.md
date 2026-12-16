@@ -6,6 +6,12 @@
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)，版本号遵循
 [语义化版本](https://semver.org/spec/v2.0.0.html)。
 
+## [0.2.2] - 2026-12-16
+
+### 变更
+
+- **Infomap 自组织领域的名称改为按学科 / 领域，不再用文档类型目录。** 分区本身不变（仍由 Infomap 从图谱自组织）；标签取该领域内占主导的 `domain`（领域），缺失时回退 `discipline`（学科）；只有元数据覆盖率不足 65% 时才沿用旧的目录叶子名。多个领域并列时取前两个（例如 `系统科学 · 复杂性科学`）。重名用 hub / 学科根 / realm id 消歧。`macro_realms` 额外输出 `label_source`、`top_disciplines`、`top_domains` 作为标签依据。
+
 ## [0.2.1] - 2026-12-16
 
 ### 变更
