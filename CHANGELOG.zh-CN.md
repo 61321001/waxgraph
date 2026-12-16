@@ -6,6 +6,12 @@
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)，版本号遵循
 [语义化版本](https://semver.org/spec/v2.0.0.html)。
 
+## [0.2.3] - 2026-12-16
+
+### 变更
+
+- **交互地图默认中文，一键切换英文。** `honeycomb_map.html` 默认中文界面（`<html lang="zh-CN">`、中文标题、按钮、复选框、搜索框、标签页）；右上角 `English` 按钮会把所有图层、图例、悬浮提示、侧栏与方法说明切换为英文，再点 `中文` 切回。选择会记在 `localStorage`。两种语言都内嵌在同一个 HTML 中，无需联网。
+
 ## [0.2.2] - 2026-12-16
 
 ### 变更

@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WaxGraph · Hexagonal Knowledge Cartography</title>
+<title>WaxGraph · 六边形知识地图</title>
 <style>
 :root{--bg:#fbfaf7;--ink:#1f2328;--mute:#6b7280;--line:#e5e2da;--card:#ffffff;--accent:#d97706;--lf:10px;--rf:13px}
 *{box-sizing:border-box}
@@ -17,7 +17,7 @@ h1 small{font-weight:400;color:var(--mute);margin-left:10px;font-size:12px}
 .seg button.on{background:var(--accent);color:#fff}
 label.chk{display:inline-flex;gap:4px;align-items:center;cursor:pointer}
 #q{padding:4px 8px;border:1px solid var(--line);border-radius:6px;width:200px}
-#reset{padding:4px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer;font-size:12px}
+#reset,#langBtn{padding:4px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer;font-size:12px}
 main{display:grid;grid-template-columns:minmax(0,1fr) 430px;min-height:calc(100vh - 48px)}
 #mapWrap{position:relative;padding:8px 10px 12px;background:radial-gradient(circle at 50% 40%,#fff8e1 0,#fbfaf7 72%);display:flex;flex-direction:column;min-height:0}
 #mapStage{position:relative;height:max(360px,calc(100vh - 210px));overflow:hidden;cursor:grab;touch-action:none}
@@ -79,36 +79,132 @@ h3:first-child{margin-top:0}
 <header>
   <h1>🐝 WaxGraph<small id="sub"></small></h1>
   <div class="ctrl">
-    Layer
+    <span data-i18n="layer">图层</span>
     <span class="seg" id="segLayer">
-      <button data-l="realm" class="on">Realms</button><button data-l="ring">3-Ring</button><button data-l="ig">Info Gain</button><button data-l="tension">Tension</button><button data-l="curv">Curvature</button>
+      <button data-l="realm" class="on" data-i18n="layerRealm">领域</button><button data-l="ring" data-i18n="layerRing">三环</button><button data-l="ig" data-i18n="layerIg">信息增益</button><button data-l="tension" data-i18n="layerTension">张力</button><button data-l="curv" data-i18n="layerCurv">曲率</button>
     </span>
   </div>
   <div class="ctrl">
-    <label class="chk"><input type="checkbox" id="ckRidge" checked> U-Matrix Ridges</label>
-    <label class="chk"><input type="checkbox" id="ckBridge" checked> Cross-Domain Bridges</label>
-    <input id="q" placeholder="Search title / folder…">
-    <button id="reset">Reset</button>
+    <label class="chk"><input type="checkbox" id="ckRidge" checked> <span data-i18n="ridge">U 矩阵脊线</span></label>
+    <label class="chk"><input type="checkbox" id="ckBridge" checked> <span data-i18n="bridgesCk">跨领域桥</span></label>
+    <input id="q" placeholder="搜索标题 / 文件夹…" data-i18n-ph="searchPh">
+    <button id="reset" data-i18n="reset">重置</button>
+    <button id="langBtn" type="button" aria-label="Language / 语言">English</button>
   </div>
 </header>
 <main>
   <section id="mapWrap">
     <div id="mapStage">
       <div id="mapCanvas"><svg id="map" xmlns="http://www.w3.org/2000/svg"></svg></div>
-      <div id="zoomCtl"><button id="zOut" title="Zoom out">−</button><span id="zPct">100%</span><button id="zIn" title="Zoom in">+</button><button id="zFit" title="Fit the whole map">Fit</button></div>
+      <div id="zoomCtl"><button id="zOut" title="缩小" data-i18n-title="zoomOut">−</button><span id="zPct">100%</span><button id="zIn" title="放大" data-i18n-title="zoomIn">+</button><button id="zFit" title="显示整张地图" data-i18n-title="fitTitle" data-i18n="fit">适应</button></div>
     </div>
     <div id="legend"></div>
     <div id="tip"></div>
   </section>
   <aside>
     <div class="tabs" id="tabs">
-      <button data-t="cell" class="on">Cell</button><button data-t="health">Metrics</button><button data-t="bridge">Bridges</button><button data-t="gap">Gaps</button><button data-t="mis">Misplaced</button><button data-t="help">Method</button>
+      <button data-t="cell" class="on" data-i18n="tabCell">单元</button><button data-t="health" data-i18n="tabHealth">指标</button><button data-t="bridge" data-i18n="tabBridge">桥</button><button data-t="gap" data-i18n="tabGap">缺口</button><button data-t="mis" data-i18n="tabMis">错位</button><button data-t="help" data-i18n="tabHelp">方法</button>
     </div>
     <div id="content"></div>
   </aside>
 </main>
 <script>
 const A = __ANALYSIS__;
+const I18N = {
+  zh: {
+    docTitle: 'WaxGraph · 六边形知识地图',
+    layer: '图层', layerRealm: '领域', layerRing: '三环', layerIg: '信息增益', layerTension: '张力', layerCurv: '曲率',
+    ridge: 'U 矩阵脊线', bridgesCk: '跨领域桥', searchPh: '搜索标题 / 文件夹…', reset: '重置', langButton: 'English',
+    zoomOut: '缩小', zoomIn: '放大', fitTitle: '显示整张地图', fit: '适应',
+    tabCell: '单元', tabHealth: '指标', tabBridge: '桥', tabGap: '缺口', tabMis: '错位', tabHelp: '方法',
+    ringBrood: '育雏环（活跃）', ringPollen: '花粉环（枢纽）', ringHoney: '蜂蜜环（基础）', ringLogs: '日志环（蒸馏）',
+    legendRealms: 'Infomap 自组织领域（共 {n} 个）', legendRing: 'Camazine 同心三环模型',
+    legendIg: '信息增益（1 − 最近 5 个邻居相似度）', legendTension: '协同张力（悬空链接 + 未连核心笔记）',
+    legendCurv: '平均 Ollivier-Ricci 曲率（蓝 = 桥，红 = 冗余簇）',
+    legendFoot: '边框越粗 = U 矩阵脊线越陡（语义分水岭）· 橙色 = 核心→理论桥 · 紫色虚线 = 跨领域隐桥 · 点击任意六边形单元 · 拖动平移 · 滚轮或 +/− 缩放',
+    tip: '<b>{folder}</b>（单元 #{id}）<br>{n} 篇 · 领域：{realm}<br>U={u} · IG={ig} · 张力={tension} · κ={curvature}',
+    searchTitle: '搜索「{q}」→ {n} 篇', cardDocs: '文档', cardChunks: '分块', cardRealms: 'Infomap 领域',
+    threeRings: '同心三环', ringCount: '{label}：<b>{n}</b>',
+    folderNote: '文件夹树把随机游走的码长压缩了 <b>{lp}%</b>（{fc} 个文件夹）；自组织 Infomap 领域压缩了 <b>{lm}%</b>（{rc} 个领域，{fb} → {mb} 比特/步）。',
+    clickHint: '点击任意六边形查看其中的笔记；切换上方图层可查看三环、信息增益、张力与 Ollivier-Ricci 曲率。',
+    cellNo: '单元 #{id}', cellLine: '领域：{realm} · {n} 篇 · U={u} · IG={ig} · κ={curvature}',
+    healthInfomap: 'Infomap 压缩率', healthFolder: '文件夹压缩率', healthSom: 'SOM 拓扑误差',
+    healthInfo: '信息论（地图方程与结构熵）', thPartition: '分区', thGroups: '组数', thL: 'L（比特）', thSavings: '节省', thH2: 'H²',
+    flat: '平坦（无结构）', folderTree: '文件夹树', infomapFine: 'Infomap 细分', infomapRealms: 'Infomap 领域',
+    healthGraph: '图谱与曲率', thMetric: '指标', thValue: '数值', rowExplicit: '显式链接（解析率）',
+    rowSemantic: '语义 kNN / 双通道重合', rowNeg: '负曲率桥（κ < −0.10）', rowPos: '正曲率冗余（κ > 0.35）', rowGrid: 'Hex-SOM 网格 / 活跃单元',
+    healthStream: '流样板与有效秩诊断', thFolder: '文件夹', thDocs: '篇数', thBoiler: '样板占比', thEffRank: '有效秩', thNewToken: '新词率',
+    bridgesHidden: '隐藏的跨文件夹桥（语义相近、尚未互链）', bridgesBrokers: 'Burt 结构洞经纪人（跨领域枢纽）',
+    thNote: '笔记', thEffSize: '有效规模', thConstraint: '约束',
+    gapsTitle: '悬空概念（知识缺口）', gapsCited: '被引 {n} 次', gapsNone: '没有检测到无法解析的悬空链接。',
+    misTitle: '文件夹与信息流不一致（{n}）',
+    misNote: '位于文件夹 A、但 Infomap 邻居主要属于文件夹 B 的笔记。不必移动文件——在派生地图层里标注其语义领域即可。',
+    thCurrentFolder: '当前文件夹', thFlowCommunity: '信息流社区', misNone: '没有显著的文件夹/信息流不一致。',
+    helpTitle: 'WaxGraph 如何计算这张地图',
+    help1: '<b>1. 零改动扫描</b>：只读遍历 Markdown / Obsidian 笔记（{backend}，dim={dim}）。',
+    help2: '<b>2. 双通道图谱</b>：显式 wikilink / Markdown 链接 + 余弦 kNN。',
+    help3: '<b>3. 地图方程（Infomap）与 H²</b>：比较现有文件夹树与最小描述长度领域。',
+    help4: '<b>4. Ollivier-Ricci 曲率</b>：对数域 Sinkhorn 最优传输区分负曲率桥与正曲率冗余簇。',
+    help5: '<b>5. 六边形 SOM</b>：拓扑保持的二维蜂巢格网，用 U 矩阵脊线宽度表示分水岭。',
+    subLine: '{date} · {n} 篇笔记 · {backend} · 零 LLM 成本'
+  },
+  en: {
+    docTitle: 'WaxGraph · Hexagonal Knowledge Cartography',
+    layer: 'Layer', layerRealm: 'Realms', layerRing: '3-Ring', layerIg: 'Info Gain', layerTension: 'Tension', layerCurv: 'Curvature',
+    ridge: 'U-Matrix Ridges', bridgesCk: 'Cross-Domain Bridges', searchPh: 'Search title / folder…', reset: 'Reset', langButton: '中文',
+    zoomOut: 'Zoom out', zoomIn: 'Zoom in', fitTitle: 'Fit the whole map', fit: 'Fit',
+    tabCell: 'Cell', tabHealth: 'Metrics', tabBridge: 'Bridges', tabGap: 'Gaps', tabMis: 'Misplaced', tabHelp: 'Method',
+    ringBrood: 'Brood (Active)', ringPollen: 'Pollen (Hubs)', ringHoney: 'Honey (Foundation)', ringLogs: 'Logs (Distill)',
+    legendRealms: 'Infomap Self-Organized Realms ({n} total)', legendRing: 'Camazine Concentric Three-Ring Model',
+    legendIg: 'Information Gain (1 − top-5 neighbor sim)', legendTension: 'Stigmergic Tension (dangling links + unlinked core notes)',
+    legendCurv: 'Mean Ollivier-Ricci Curvature (blue = bridge, red = redundant cluster)',
+    legendFoot: 'Thicker border = steeper U-Matrix ridge (semantic watershed) · Orange = Core→Theory bridge · Dashed violet = cross-domain hidden bridge · Click any hex cell · Drag to pan · Scroll or +/− to zoom',
+    tip: '<b>{folder}</b> (#{id})<br>{n} docs · Realm: {realm}<br>U={u} · IG={ig} · Tension={tension} · κ={curvature}',
+    searchTitle: 'Search "{q}" → {n} docs', cardDocs: 'Documents', cardChunks: 'Chunks', cardRealms: 'Infomap Realms',
+    threeRings: 'Concentric Three Rings', ringCount: '{label}: <b>{n}</b>',
+    folderNote: 'Folder tree compresses random-walk codelength by <b>{lp}%</b> ({fc} folders); self-organized Infomap realms compress it by <b>{lm}%</b> ({rc} realms, {fb} → {mb} bits/step).',
+    clickHint: 'Click any hexagon to inspect its notes, or switch layers above to inspect rings, information gain, tension, and Ollivier-Ricci curvature.',
+    cellNo: 'Cell #{id}', cellLine: 'Realm: {realm} · {n} docs · U={u} · IG={ig} · κ={curvature}',
+    healthInfomap: 'Infomap Savings', healthFolder: 'Folder Savings', healthSom: 'SOM Topo Err',
+    healthInfo: 'Information Theory (Map Equation & Structural Entropy)', thPartition: 'Partition', thGroups: 'Groups', thL: 'L (bits)', thSavings: 'Savings', thH2: 'H²',
+    flat: 'Flat (no structure)', folderTree: 'Folder Tree', infomapFine: 'Infomap Fine', infomapRealms: 'Infomap Realms',
+    healthGraph: 'Graph & Curvature', thMetric: 'Metric', thValue: 'Value', rowExplicit: 'Explicit links (resolution rate)',
+    rowSemantic: 'Semantic kNN / Dual-channel overlap', rowNeg: 'Negative-curvature bridges (κ < −0.10)', rowPos: 'Positive-curvature redundant (κ > 0.35)', rowGrid: 'Hex-SOM Grid / Active Cells',
+    healthStream: 'Stream Boilerplate & Effective Rank Diagnosis', thFolder: 'Folder', thDocs: 'Docs', thBoiler: 'Boilerplate', thEffRank: 'EffRank', thNewToken: 'New-Token',
+    bridgesHidden: 'Hidden Cross-Folder Bridges (Semantic Near, Unlinked)', bridgesBrokers: 'Burt Structural Hole Brokers (Cross-Domain Hubs)',
+    thNote: 'Note', thEffSize: 'EffSize', thConstraint: 'Constraint',
+    gapsTitle: 'Dangling Concepts (Knowledge Holes)', gapsCited: 'cited {n}x', gapsNone: 'No unresolved dangling links detected.',
+    misTitle: 'Folder vs. Information-Flow Mismatches ({n})',
+    misNote: 'Notes located in Folder A whose Infomap neighbors mostly belong to Folder B. No need to move files — tag their semantic realm in the derived map layer.',
+    thCurrentFolder: 'Current Folder', thFlowCommunity: 'Flow Community', misNone: 'No significant folder/flow mismatches.',
+    helpTitle: 'How WaxGraph Computes This Map',
+    help1: '<b>1. Zero-mutation scan</b>: Read-only pass over Markdown/Obsidian notes ({backend}, dim={dim}).',
+    help2: '<b>2. Dual-channel graph</b>: Explicit wikilinks/mdlinks + cosine kNN.',
+    help3: '<b>3. Map Equation (Infomap) &amp; H²</b>: Compares existing folder tree vs. minimum-description-length realms.',
+    help4: '<b>4. Ollivier-Ricci curvature</b>: Log-domain Sinkhorn optimal transport separates negative-curvature bridges from positive-curvature redundant clusters.',
+    help5: '<b>5. Hexagonal SOM</b>: Topology-preserving 2D honeycomb lattice with U-Matrix ridge widths.',
+    subLine: '{date} · {n} notes · {backend} · zero LLM cost'
+  }
+};
+let lang = 'zh';
+try { const saved = localStorage.getItem('wg_lang'); if (saved === 'zh' || saved === 'en') lang = saved; } catch (e) {}
+function t(key, vars) {
+  const table = I18N[lang] || I18N.zh;
+  let s = Object.prototype.hasOwnProperty.call(table, key) ? table[key] : (I18N.en[key] || key);
+  if (vars) for (const k of Object.keys(vars)) s = s.split('{' + k + '}').join(String(vars[k]));
+  return s;
+}
+function applyStaticLang() {
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+  document.title = t('docTitle');
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  document.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = t(el.dataset.i18nTitle); });
+  const lb = document.getElementById('langBtn'); if (lb) lb.textContent = t('langButton');
+  const sub = document.getElementById('sub'); if (sub) sub.textContent = t('subLine', {
+    date: (A.meta.generated_at || '').slice(0, 16).replace('T', ' '), n: nodes.length, backend: (A.meta.embedder || {}).backend || ''
+  });
+}
 const ROWS = A.meta.rows, COLS = A.meta.cols, SQ3 = Math.sqrt(3);
 const cells = A.hex_cells, nodes = A.nodes;
 const byCell = {}; nodes.forEach(n => { (byCell[n.hex_cell] = byCell[n.hex_cell] || []).push(n); });
@@ -122,7 +218,11 @@ const PAL = ['#4e79a7','#f28e2b','#e15759','#76b7b2','#59a14f','#edc948','#b07aa
 const realms = [...A.macro_realms].sort((a, b) => b.size - a.size);
 const realmColor = {}; realms.forEach((m, i) => { realmColor[m.macro_id] = i < PAL.length ? PAL[i] : '#cfcfcf'; });
 const realmById = {}; realms.forEach(m => { realmById[m.macro_id] = m; });
-const RING = { brood: ['#d62828', 'Brood (Active)'], pollen: ['#f77f00', 'Pollen (Hubs)'], honey: ['#fcbf49', 'Honey (Foundation)'], honey_distill: ['#6a994e', 'Logs (Distill)'] };
+const RING_COLORS = { brood: '#d62828', pollen: '#f77f00', honey: '#fcbf49', honey_distill: '#6a994e' };
+const RING_KEYS = ['brood', 'pollen', 'honey', 'honey_distill'];
+const RING_LABEL_KEYS = { brood: 'ringBrood', pollen: 'ringPollen', honey: 'ringHoney', honey_distill: 'ringLogs' };
+const ringColor = k => RING_COLORS[k] || '#999999';
+const ringLabel = k => t(RING_LABEL_KEYS[k] || '');
 const lum = h => { const n = parseInt(h.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; };
 const hex2rgb = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 const rgb2hex = a => '#' + a.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
@@ -168,7 +268,7 @@ function fillFor(c) {
   if (c.count === 0) return '#f1efe9';
   switch (layer) {
     case 'realm': return realmColor[c.dominant_macro] || '#cfcfcf';
-    case 'ring': return (RING[c.dominant_ring] || ['#999999'])[0];
+    case 'ring': return ringColor(c.dominant_ring);
     case 'ig': return ramp(HEAT, (c.mean_info_gain - igLo) / Math.max(igHi - igLo, 1e-6));
     case 'tension': return ramp(HEAT, (c.mean_tension - teLo) / Math.max(teHi - teLo, 1e-6));
     case 'curv': { const m = Math.max(Math.abs(cuLo), Math.abs(cuHi), 1e-6); return ramp(DIV, 0.5 + c.mean_curvature / (2 * m)); }
@@ -218,91 +318,114 @@ function render() {
 }
 function renderLegend() {
   let h = '';
-  if (layer === 'realm') { h += `<h4>Infomap Self-Organized Realms (${realms.length} total)</h4>`; realms.slice(0, 16).forEach(m => { h += `<div class="lg"><span class="sw" style="background:${realmColor[m.macro_id]}"></span>${esc(m.label)} <small>${m.size}</small></div>`; }); }
-  else if (layer === 'ring') { h += '<h4>Camazine Concentric Three-Ring Model</h4>'; Object.keys(RING).forEach(k => { h += `<div class="lg"><span class="sw" style="background:${RING[k][0]}"></span>${RING[k][1]} <small>${A.meta.rings[k] || 0}</small></div>`; }); }
-  else { const t = { ig: 'Information Gain (1 − top-5 neighbor sim)', tension: 'Stigmergic Tension (dangling links + unlinked core notes)', curv: 'Mean Ollivier-Ricci Curvature (blue = bridge, red = redundant cluster)' }[layer]; h += `<h4>${t}</h4><div class="bar" style="background:linear-gradient(90deg,${(layer === 'curv' ? DIV : HEAT).join(',')})"></div>`; }
-  h += '<div class="foot">Thicker border = steeper U-Matrix ridge (semantic watershed) · Orange = Core→Theory bridge · Dashed violet = cross-domain hidden bridge · Click any hex cell · Drag to pan · Scroll or +/− to zoom</div>';
+  if (layer === 'realm') {
+    h += `<h4>${esc(t('legendRealms', { n: realms.length }))}</h4>`;
+    realms.slice(0, 16).forEach(m => { h += `<div class="lg"><span class="sw" style="background:${realmColor[m.macro_id]}"></span>${esc(m.label)} <small>${m.size}</small></div>`; });
+  } else if (layer === 'ring') {
+    h += `<h4>${esc(t('legendRing'))}</h4>`;
+    RING_KEYS.forEach(k => { h += `<div class="lg"><span class="sw" style="background:${RING_COLORS[k]}"></span>${esc(ringLabel(k))} <small>${A.meta.rings[k] || 0}</small></div>`; });
+  } else {
+    const key = { ig: 'legendIg', tension: 'legendTension', curv: 'legendCurv' }[layer];
+    h += `<h4>${esc(t(key))}</h4><div class="bar" style="background:linear-gradient(90deg,${(layer === 'curv' ? DIV : HEAT).join(',')})"></div>`;
+  }
+  h += `<div class="foot">${esc(t('legendFoot'))}</div>`;
   document.getElementById('legend').innerHTML = h;
 }
 const tipEl = document.getElementById('tip');
-function tip(ev, c) { const wrap = document.getElementById('mapWrap').getBoundingClientRect(); tipEl.style.display = 'block'; tipEl.style.left = Math.min(ev.clientX - wrap.left + 14, wrap.width - 350) + 'px'; tipEl.style.top = (ev.clientY - wrap.top + 14) + 'px'; tipEl.innerHTML = `<b>${esc(c.dominant_folder)}</b> (#${c.cell_id})<br>${c.count} docs · Realm: ${esc((realmById[c.dominant_macro] || {}).label || '—')}<br>U=${c.u_val} · IG=${c.mean_info_gain} · Tension=${c.mean_tension} · κ=${c.mean_curvature}`; }
+function tip(ev, c) {
+  const wrap = document.getElementById('mapWrap').getBoundingClientRect();
+  tipEl.style.display = 'block';
+  tipEl.style.left = Math.min(ev.clientX - wrap.left + 14, wrap.width - 350) + 'px';
+  tipEl.style.top = (ev.clientY - wrap.top + 14) + 'px';
+  tipEl.innerHTML = t('tip', {
+    folder: esc(c.dominant_folder), id: c.cell_id, n: c.count,
+    realm: esc((realmById[c.dominant_macro] || {}).label || '—'), u: c.u_val, ig: c.mean_info_gain,
+    tension: c.mean_tension, curvature: c.mean_curvature
+  });
+}
 function hideTip() { tipEl.style.display = 'none'; }
 function select(id) { selected = id; tab = 'cell'; setTab(); render(); renderContent(); }
-function docHtml(n) { return `<div class="doc"><span class="dot" style="background:${(RING[n.ring] || ['#999'])[0]}"></span><span class="t">${esc(n.title)}</span><span class="m">${esc(n.folder)} · κ${n.curvature}</span><div class="sum">${esc(n.summary)}<br><code>${esc(n.path)}</code></div></div>`; }
+function docHtml(n) { return `<div class="doc"><span class="dot" style="background:${ringColor(n.ring)}"></span><span class="t">${esc(n.title)}</span><span class="m">${esc(n.folder)} · κ${n.curvature}</span><div class="sum">${esc(n.summary)}<br><code>${esc(n.path)}</code></div></div>`; }
 function renderContent() {
   const el = document.getElementById('content'), it = A.information_theory, g = A.geometry, gr = A.graph;
   if (tab === 'cell') {
     let h = '';
     if (query) {
       const m = nodes.filter(n => (n.title + ' ' + n.folder + ' ' + n.path).toLowerCase().includes(query)).slice(0, 60);
-      h += `<h3>Search "${esc(query)}" → ${m.length} docs</h3>` + m.map(docHtml).join('');
+      h += `<h3>${esc(t('searchTitle', { q: query, n: m.length }))}</h3>` + m.map(docHtml).join('');
     } else if (selected == null) {
-      h += `<div class="cards"><div class="card"><b>${nodes.length}</b><span>Documents</span></div><div class="card"><b>${A.meta.total_chunks}</b><span>Chunks</span></div><div class="card"><b>${realms.length}</b><span>Infomap Realms</span></div></div>`;
-      h += `<h3>Concentric Three Rings</h3>` + Object.keys(RING).map(k => `<div class="lg"><span class="sw" style="background:${RING[k][0]}"></span>${RING[k][1]}: <b>${A.meta.rings[k] || 0}</b></div>`).join('');
-      h += `<div class="note warn">Folder tree compresses random-walk codelength by <b>${it.L_folder_savings_pct}%</b> (${it.folder_count} folders); self-organized Infomap realms compress it by <b>${it.L_macro_savings_pct}%</b> (${it.infomap_macro_count} realms, ${it.L_folder_bits} → ${it.L_macro_bits} bits/step).</div>`;
-      h += `<div class="note">Click any hexagon to inspect its notes, or switch layers above to inspect rings, information gain, tension, and Ollivier-Ricci curvature.</div>`;
+      h += `<div class="cards"><div class="card"><b>${nodes.length}</b><span>${esc(t('cardDocs'))}</span></div><div class="card"><b>${A.meta.total_chunks}</b><span>${esc(t('cardChunks'))}</span></div><div class="card"><b>${realms.length}</b><span>${esc(t('cardRealms'))}</span></div></div>`;
+      h += `<h3>${esc(t('threeRings'))}</h3>` + RING_KEYS.map(k => `<div class="lg"><span class="sw" style="background:${RING_COLORS[k]}"></span>${esc(ringLabel(k))}: <b>${A.meta.rings[k] || 0}</b></div>`).join('');
+      h += `<div class="note warn">${t('folderNote', { lp: it.L_folder_savings_pct, fc: it.folder_count, lm: it.L_macro_savings_pct, rc: it.infomap_macro_count, fb: it.L_folder_bits, mb: it.L_macro_bits })}</div>`;
+      h += `<div class="note">${esc(t('clickHint'))}</div>`;
     } else {
       const c = cells[selected], list = byCell[c.cell_id] || [];
-      h += `<h3>${esc(c.dominant_folder)} <small style="color:#6b7280;font-weight:400">Cell #${c.cell_id}</small></h3>`;
-      h += `<div class="kv">Realm: ${esc((realmById[c.dominant_macro] || {}).label || '—')} · ${c.count} docs · U=${c.u_val} · IG=${c.mean_info_gain} · κ=${c.mean_curvature}</div>`;
+      h += `<h3>${esc(c.dominant_folder)} <small style="color:#6b7280;font-weight:400">${esc(t('cellNo', { id: c.cell_id }))}</small></h3>`;
+      h += `<div class="kv">${esc(t('cellLine', { realm: (realmById[c.dominant_macro] || {}).label || '—', n: c.count, u: c.u_val, ig: c.mean_info_gain, curvature: c.mean_curvature }))}</div>`;
       h += list.map(docHtml).join('');
     }
     el.innerHTML = h; el.querySelectorAll('.doc').forEach(d => d.addEventListener('click', () => d.classList.toggle('open'))); return;
   }
   if (tab === 'health') {
-    let h = `<div class="cards"><div class="card"><b>${it.L_macro_savings_pct}%</b><span>Infomap Savings</span></div><div class="card"><b>${it.L_folder_savings_pct}%</b><span>Folder Savings</span></div><div class="card"><b>${g.som_topographic_error}</b><span>SOM Topo Err</span></div></div>`;
-    h += `<h3>Information Theory (Map Equation & Structural Entropy)</h3><table><tr><th>Partition</th><th>Groups</th><th>L (bits)</th><th>Savings</th><th>H²</th></tr>
-      <tr><td>Flat (no structure)</td><td>1</td><td>${it.L1_flat_bits}</td><td>—</td><td>${it.H1_bits} (H¹)</td></tr>
-      <tr><td>Folder Tree</td><td>${it.folder_count}</td><td>${it.L_folder_bits}</td><td>${it.L_folder_savings_pct}%</td><td>${it.H2_folder_bits}</td></tr>
-      <tr><td>Infomap Fine</td><td>${it.infomap_fine_count}</td><td>${it.L_fine_bits}</td><td>${it.L_fine_savings_pct}%</td><td>${it.H2_fine_bits}</td></tr>
-      <tr><td><b>Infomap Realms</b></td><td><b>${it.infomap_macro_count}</b></td><td><b>${it.L_macro_bits}</b></td><td><b>${it.L_macro_savings_pct}%</b></td><td>${it.H2_macro_bits}</td></tr></table>`;
-    h += `<h3>Graph & Curvature</h3><table><tr><th>Metric</th><th>Value</th></tr>
-      <tr><td>Explicit links (resolution rate)</td><td>${gr.explicit_edges} (${(gr.resolution_rate * 100).toFixed(1)}%)</td></tr>
-      <tr><td>Semantic kNN / Dual-channel overlap</td><td>${gr.semantic_edges} / ${gr.overlap_both}</td></tr>
-      <tr><td>Negative-curvature bridges (κ &lt; −0.10)</td><td>${g.negative_bridges}</td></tr>
-      <tr><td>Positive-curvature redundant (κ &gt; 0.35)</td><td>${g.positive_redundant}</td></tr>
-      <tr><td>Hex-SOM Grid / Active Cells</td><td>${g.som_grid} / ${g.som_active_cells}</td></tr></table>`;
+    let h = `<div class="cards"><div class="card"><b>${it.L_macro_savings_pct}%</b><span>${esc(t('healthInfomap'))}</span></div><div class="card"><b>${it.L_folder_savings_pct}%</b><span>${esc(t('healthFolder'))}</span></div><div class="card"><b>${g.som_topographic_error}</b><span>${esc(t('healthSom'))}</span></div></div>`;
+    h += `<h3>${esc(t('healthInfo'))}</h3><table><tr><th>${esc(t('thPartition'))}</th><th>${esc(t('thGroups'))}</th><th>${esc(t('thL'))}</th><th>${esc(t('thSavings'))}</th><th>${esc(t('thH2'))}</th></tr>
+      <tr><td>${esc(t('flat'))}</td><td>1</td><td>${it.L1_flat_bits}</td><td>—</td><td>${it.H1_bits} (H¹)</td></tr>
+      <tr><td>${esc(t('folderTree'))}</td><td>${it.folder_count}</td><td>${it.L_folder_bits}</td><td>${it.L_folder_savings_pct}%</td><td>${it.H2_folder_bits}</td></tr>
+      <tr><td>${esc(t('infomapFine'))}</td><td>${it.infomap_fine_count}</td><td>${it.L_fine_bits}</td><td>${it.L_fine_savings_pct}%</td><td>${it.H2_fine_bits}</td></tr>
+      <tr><td><b>${esc(t('infomapRealms'))}</b></td><td><b>${it.infomap_macro_count}</b></td><td><b>${it.L_macro_bits}</b></td><td><b>${it.L_macro_savings_pct}%</b></td><td><b>${it.H2_macro_bits}</b></td></tr></table>`;
+    h += `<h3>${esc(t('healthGraph'))}</h3><table><tr><th>${esc(t('thMetric'))}</th><th>${esc(t('thValue'))}</th></tr>
+      <tr><td>${esc(t('rowExplicit'))}</td><td>${gr.explicit_edges} (${(gr.resolution_rate * 100).toFixed(1)}%)</td></tr>
+      <tr><td>${esc(t('rowSemantic'))}</td><td>${gr.semantic_edges} / ${gr.overlap_both}</td></tr>
+      <tr><td>${esc(t('rowNeg'))}</td><td>${g.negative_bridges}</td></tr>
+      <tr><td>${esc(t('rowPos'))}</td><td>${g.positive_redundant}</td></tr>
+      <tr><td>${esc(t('rowGrid'))}</td><td>${g.som_grid} / ${g.som_active_cells}</td></tr></table>`;
     if (A.stream_diagnosis && A.stream_diagnosis.length) {
-      h += `<h3>Stream Boilerplate & Effective Rank Diagnosis</h3><table><tr><th>Folder</th><th>Docs</th><th>Boilerplate</th><th>EffRank</th><th>New-Token</th></tr>`
+      h += `<h3>${esc(t('healthStream'))}</h3><table><tr><th>${esc(t('thFolder'))}</th><th>${esc(t('thDocs'))}</th><th>${esc(t('thBoiler'))}</th><th>${esc(t('thEffRank'))}</th><th>${esc(t('thNewToken'))}</th></tr>`
         + A.stream_diagnosis.map(s => `<tr><td>${esc(s.folder)}</td><td>${s.doc_count}</td><td>${(s.boilerplate_line_ratio * 100).toFixed(0)}%</td><td>${s.lexical_effective_rank}/${s.doc_count}</td><td>${(s.marginal_new_token_rate * 100).toFixed(0)}%</td></tr>`).join('') + `</table>`;
     }
     el.innerHTML = h; return;
   }
   if (tab === 'bridge') {
-    let h = `<h3>Hidden Cross-Folder Bridges (Semantic Near, Unlinked)</h3>`
+    let h = `<h3>${esc(t('bridgesHidden'))}</h3>`
       + (A.hidden_bridges || []).slice(0, 20).map(b => `<div class="item">${esc(b.u_title)} <small>[${esc(b.u_folder)}]</small> ⇄ ${esc(b.v_title)} <small>[${esc(b.v_folder)}]</small> <span class="badge">sim ${b.sim}</span><span class="badge b">κ ${b.kappa}</span></div>`).join('');
-    h += `<h3>Burt Structural Hole Brokers (Cross-Domain Hubs)</h3><table><tr><th>Note</th><th>Folder</th><th>EffSize</th><th>Constraint</th></tr>`
+    h += `<h3>${esc(t('bridgesBrokers'))}</h3><table><tr><th>${esc(t('thNote'))}</th><th>${esc(t('thFolder'))}</th><th>${esc(t('thEffSize'))}</th><th>${esc(t('thConstraint'))}</th></tr>`
       + (A.brokers || []).slice(0, 12).map(b => `<tr><td>${esc(b.title)}</td><td>${esc(b.folder)}</td><td>${b.eff_size}</td><td>${b.constraint}</td></tr>`).join('') + `</table>`;
     el.innerHTML = h; return;
   }
   if (tab === 'gap') {
-    let h = `<h3>Dangling Concepts (Knowledge Holes)</h3>`;
+    let h = `<h3>${esc(t('gapsTitle'))}</h3>`;
     h += (A.dangling_holes && A.dangling_holes.length)
-      ? A.dangling_holes.slice(0, 20).map(x => `<div class="item"><b>${esc(x.concept)}</b> <small>cited ${x.refs}x</small></div>`).join('')
-      : `<div class="note">No unresolved dangling links detected.</div>`;
+      ? A.dangling_holes.slice(0, 20).map(x => `<div class="item"><b>${esc(x.concept)}</b> <small>${esc(t('gapsCited', { n: x.refs }))}</small></div>`).join('')
+      : `<div class="note">${esc(t('gapsNone'))}</div>`;
     el.innerHTML = h; return;
   }
   if (tab === 'mis') {
-    let h = `<h3>Folder vs. Information-Flow Mismatches (${(A.misplaced || []).length})</h3><div class="note">Notes located in Folder A whose Infomap neighbors mostly belong to Folder B. No need to move files — tag their semantic realm in the derived map layer.</div>`;
+    let h = `<h3>${esc(t('misTitle', { n: (A.misplaced || []).length }))}</h3><div class="note">${esc(t('misNote'))}</div>`;
     h += (A.misplaced && A.misplaced.length)
-      ? `<table><tr><th>Note</th><th>Current Folder</th><th>Flow Community</th></tr>` + A.misplaced.slice(0, 25).map(x => `<tr><td>${esc(x.title)}</td><td>${esc(x.current_folder)}</td><td>${esc(x.flow_folder)}</td></tr>`).join('') + `</table>`
-      : `<div class="note">No significant folder/flow mismatches.</div>`;
+      ? `<table><tr><th>${esc(t('thNote'))}</th><th>${esc(t('thCurrentFolder'))}</th><th>${esc(t('thFlowCommunity'))}</th></tr>` + A.misplaced.slice(0, 25).map(x => `<tr><td>${esc(x.title)}</td><td>${esc(x.current_folder)}</td><td>${esc(x.flow_folder)}</td></tr>`).join('') + `</table>`
+      : `<div class="note">${esc(t('misNone'))}</div>`;
     el.innerHTML = h; return;
   }
-  el.innerHTML = `<h3>How WaxGraph Computes This Map</h3><div class="kv">
-    <b>1. Zero-mutation scan</b>: Read-only pass over Markdown/Obsidian notes (${A.meta.embedder.backend}, dim=${A.meta.embedder.dim}).<br>
-    <b>2. Dual-channel graph</b>: Explicit wikilinks/mdlinks + cosine kNN.<br>
-    <b>3. Map Equation (Infomap) &amp; H²</b>: Compares existing folder tree vs. minimum-description-length realms.<br>
-    <b>4. Ollivier-Ricci curvature</b>: Log-domain Sinkhorn optimal transport separates negative-curvature bridges from positive-curvature redundant clusters.<br>
-    <b>5. Hexagonal SOM</b>: Topology-preserving 2D honeycomb lattice with U-Matrix ridge widths.</div>`;
+  el.innerHTML = `<h3>${esc(t('helpTitle'))}</h3><div class="kv">
+    ${t('help1', { backend: esc((A.meta.embedder || {}).backend || ''), dim: (A.meta.embedder || {}).dim })}<br>
+    ${t('help2')}<br>
+    ${t('help3')}<br>
+    ${t('help4')}<br>
+    ${t('help5')}</div>`;
 }
 function setTab() { document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === tab)); }
 function setLayer(l) { layer = l; document.querySelectorAll('#segLayer button').forEach(x => x.classList.toggle('on', x.dataset.l === l)); render(); }
+function setLang(l) {
+  lang = l === 'en' ? 'en' : 'zh';
+  try { localStorage.setItem('wg_lang', lang); } catch (e) {}
+  applyStaticLang(); render(); renderContent(); hideTip();
+}
 function search(q) { query = q.trim().toLowerCase(); document.getElementById('q').value = q; hits = query ? new Set(nodes.filter(n => (n.title + ' ' + n.folder + ' ' + n.path).toLowerCase().includes(query)).map(n => n.hex_cell)) : new Set(); render(); renderContent(); }
 document.querySelectorAll('#segLayer button').forEach(b => b.addEventListener('click', () => setLayer(b.dataset.l)));
 ['ckRidge', 'ckBridge'].forEach(id => document.getElementById(id).addEventListener('change', render));
 document.getElementById('q').addEventListener('input', e => search(e.target.value));
 document.getElementById('reset').addEventListener('click', () => { selected = null; search(''); });
+document.getElementById('langBtn').addEventListener('click', () => setLang(lang === 'zh' ? 'en' : 'zh'));
 document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => { tab = b.dataset.t; setTab(); renderContent(); }));
 let dragging = null, suppressClick = false;
 stage.addEventListener('pointerdown', ev => {
@@ -341,8 +464,7 @@ svg.addEventListener('click', ev => { if (suppressClick) { suppressClick = false
 svg.addEventListener('mousemove', ev => { if (dragging) { hideTip(); return; } const t = ev.target.closest('.hex'); if (t) tip(ev, cells[+t.dataset.cell]); else hideTip(); });
 svg.addEventListener('mouseleave', hideTip);
 window.addEventListener('resize', () => { fit(); render(); });
-document.getElementById('sub').textContent = `${A.meta.generated_at.slice(0, 16)} · ${nodes.length} notes · ${A.meta.embedder.backend} · zero LLM cost`;
-fit(); render(); renderContent();
+applyStaticLang(); fit(); render(); renderContent();
 (function () {
   const p = new URLSearchParams(location.hash.replace(/^#/, ''));
   if (p.get('l')) setLayer(p.get('l'));

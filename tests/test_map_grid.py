@@ -63,6 +63,19 @@ class TestZoomableMapHtml(unittest.TestCase):
         self.assertIn('<svg id="map"', self.html)
         self.assertEqual(self.analysis["meta"]["rows"] * self.analysis["meta"]["cols"], 35)
 
+    def test_chinese_default_with_language_toggle(self):
+        self.assertIn('<html lang="zh-CN">', self.html)
+        self.assertIn('<title>WaxGraph · 六边形知识地图</title>', self.html)
+        self.assertIn('id="langBtn"', self.html)
+        self.assertIn("data-i18n=\"layerRealm\">领域</button>", self.html)
+        self.assertIn('placeholder="搜索标题 / 文件夹…"', self.html)
+        self.assertIn("legendRealms: 'Infomap 自组织领域（共 {n} 个）'", self.html)
+        self.assertIn("langButton: 'English'", self.html)
+        self.assertIn("langButton: '中文'", self.html)
+        self.assertIn("function setLang(l) {", self.html)
+        self.assertIn("localStorage.setItem('wg_lang', lang)", self.html)
+        self.assertIn("document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en'", self.html)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -14,7 +14,7 @@
 
 **简体中文（主）** · [English](https://github.com/61321001/waxgraph/blob/main/README.en.md)
 
-> **0.2.2（beta）· 中文为主，英文为辅。** `analyse` / `check` / `questions` 默认输出中文（加 `--lang en` 切换英文）；主 README 为中文，英文版在 [`README.en.md`](https://github.com/61321001/waxgraph/blob/main/README.en.md)。**Infomap 自组织领域现在按「学科 / 领域」命名**（不再用「概念、理论、学者、方法、论文」这类文档类型）；分区本身仍由 Infomap 从图谱结构产生。`waxgraph check` 报告的是**结构信号**，不证明一篇笔记有用。在预登记的配对审计中，加固后的门在演示库上拒绝了 10/10 个假改，接受了 10/10 篇实质笔记（见 [`benchmarks/check_audit.py`](https://github.com/61321001/waxgraph/blob/main/benchmarks/check_audit.py)）。公开真值基准、seed 方差实验与真实写作者 pilot 仍待完成；理论文档里来自私有语料的旧数字已标为不可复现。
+> **0.2.3（beta）· 中文为主，英文为辅。** `analyse` / `check` / `questions` 默认输出中文（加 `--lang en` 切换英文）；主 README 为中文，英文版在 [`README.en.md`](https://github.com/61321001/waxgraph/blob/main/README.en.md)。**Infomap 自组织领域现在按「学科 / 领域」命名**（不再用「概念、理论、学者、方法、论文」这类文档类型）；分区本身仍由 Infomap 从图谱结构产生。**交互地图 `honeycomb_map.html` 默认中文界面，右上角按钮可切换 English**（所有图层、图例、提示、侧栏与方法说明均双语）。`waxgraph check` 报告的是**结构信号**，不证明一篇笔记有用。在预登记的配对审计中，加固后的门在演示库上拒绝了 10/10 个假改，接受了 10/10 篇实质笔记（见 [`benchmarks/check_audit.py`](https://github.com/61321001/waxgraph/blob/main/benchmarks/check_audit.py)）。公开真值基准、seed 方差实验与真实写作者 pilot 仍待完成；理论文档里来自私有语料的旧数字已标为不可复现。
 
 [架构与理论基础](https://github.com/61321001/waxgraph/blob/main/docs/architecture.zh-CN.md) · [MCP 接入指南](https://github.com/61321001/waxgraph/blob/main/docs/mcp-integration.zh-CN.md) · [《背后的理论》长文](https://github.com/61321001/waxgraph/blob/main/docs/theory.zh-CN.md) · [贡献指南](https://github.com/61321001/waxgraph/blob/main/CONTRIBUTING.zh-CN.md) · [更新日志](https://github.com/61321001/waxgraph/blob/main/CHANGELOG.zh-CN.md)
 
