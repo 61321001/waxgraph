@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "waxgraph"
-version = "0.2.3"
-description = "WaxGraph：面向 Markdown / Obsidian 知识库的蜂巢自组织制图与图谱 MCP（中文为主，离线可用）。"
+version = "0.2.4"
+description = "WaxGraph：把 Markdown / Obsidian 笔记变成看得懂、查得到、会自己整理的知识地图（中文为主，离线可用）。"
 readme = "README.pypi.md"
 license = "MIT"
 license-files = ["LICENSE"]

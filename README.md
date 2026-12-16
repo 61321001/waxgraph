@@ -2,8 +2,8 @@
 
 # 🐝 WaxGraph
 
-**面向 Markdown / Obsidian 知识库的蜂巢自组织制图与图谱 MCP 引擎**  
-*数学先行 · 原文件零改动 · 计算睡眠自代谢*
+**把一堆 Markdown / Obsidian 笔记，自动变成看得懂、查得到、会自己整理的知识地图。**  
+*先算清楚结构 · 不改原笔记 · 离线也能用*
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-amber.svg)](LICENSE)
 [![CI](https://github.com/61321001/waxgraph/actions/workflows/ci.yml/badge.svg)](https://github.com/61321001/waxgraph/actions/workflows/ci.yml)
@@ -14,9 +14,9 @@
 
 **简体中文（主）** · [English](README.en.md)
 
-> **0.2.3（beta）· 中文为主，英文为辅。** `analyse` / `check` / `questions` 默认输出中文（加 `--lang en` 切换英文）；主 README 为中文，英文版在 [`README.en.md`](README.en.md)。**Infomap 自组织领域现在按「学科 / 领域」命名**（不再用「概念、理论、学者、方法、论文」这类文档类型）；分区本身仍由 Infomap 从图谱结构产生。**交互地图 `honeycomb_map.html` 默认中文界面，右上角按钮可切换 English**（所有图层、图例、提示、侧栏与方法说明均双语）。`waxgraph check` 报告的是**结构信号**，不证明一篇笔记有用。在预登记的配对审计中，加固后的门在演示库上拒绝了 10/10 个假改，接受了 10/10 篇实质笔记（见 [`benchmarks/check_audit.py`](benchmarks/check_audit.py)）。公开真值基准、seed 方差实验与真实写作者 pilot 仍待完成；理论文档里来自私有语料的旧数字已标为不可复现。
+> **0.2.4（beta）· 中文为主，英文为辅。** 常用命令 `analyse` / `check` / `questions` 默认输出中文（加 `--lang en` 切换英文）；主 README 为中文，英文版在 [`README.en.md`](README.en.md)。知识地图默认中文界面，右上角 `English` 按钮可切换；自动分组会按成员最多的**学科 / 领域**起名。`check` 只回答“结构有没有向好的方向变化”，**不代表笔记一定有用**。我们的配对测试里，加固后的检查没有接受 10 个“假改动”中的任何一个，10 篇真实笔记全部被接受（见 [`benchmarks/check_audit.py`](benchmarks/check_audit.py)）。公开基准、随机种子测试和真实写作者的一周试用仍待完成。
 
-[架构与理论基础](docs/architecture.zh-CN.md) · [MCP 接入指南](docs/mcp-integration.zh-CN.md) · [《背后的理论》长文](docs/theory.zh-CN.md) · [贡献指南](CONTRIBUTING.zh-CN.md) · [更新日志](CHANGELOG.zh-CN.md)
+[它是怎么设计的](docs/architecture.zh-CN.md) · [MCP 接入指南](docs/mcp-integration.zh-CN.md) · [《背后的理论》长文](docs/theory.zh-CN.md) · [参与贡献](CONTRIBUTING.zh-CN.md) · [更新日志](CHANGELOG.zh-CN.md)
 
 </div>
 
@@ -26,25 +26,26 @@
 
 ## 为什么做 WaxGraph？
 
-当前 AI 知识库工具普遍存在两类痛点：
-1. **LLM-Wiki 改写派**：每次入库都让大模型重写你的 Markdown，长期运行容易幻觉自强化，而且很多用户不放心让 AI 直接修改自己的原始笔记。
-2. **重型 GraphRAG 派**：动辄依赖 Neo4j / Docker 和海量 LLM 抽三元组调用，却依然解决不了“百科噪音淹没实战笔记”和“图谱越长越噪（边膨胀）”的问题。
+很多“AI 知识库”有两个问题：
 
-**WaxGraph 借鉴蜜蜂造巢的科学机制**：蜂群没有全局图纸，而是把局部信号刻在共享的**蜂蜡（Wax）**基质上实现踪迹协调（Stigmergy），以最少蜂蜡围出最大容积（最小描述长度 MDL），自发涌现出**内环育儿区 / 中环花粉带 / 外环储蜜区**三环结构（Camazine 1991），并靠正负反馈持续代谢。
+1. **让 AI 直接改你的笔记**：每次整理都重写原文，用久了容易越改越像自己，错了也不好查。
+2. **工具太重**：要装数据库、跑 Docker、反复调用大模型，还得先建一套标签或分类；即使这样，百科条目仍然会淹没你自己的实战记录，关系也会越连越多、越连越乱。
 
-**适用于任意 Markdown 笔记文件夹。** 不要求任何 frontmatter、标签、分类或目录约定——frontmatter（`title`、`aliases`、`ring` 等）与 Obsidian 双链都是可选的。结构完全来自文本、链接与嵌入本身。
+WaxGraph 的做法更像蜜蜂筑巢：不等谁画完整图纸，每只蜜蜂只根据身边的情况放蜡；用最少的蜡围出最大的空间；靠留下和读取痕迹来配合，慢慢形成“中间活跃、外层稳定”的结构。
 
-| 维度 | 常见 LLM Wiki | 重型 GraphRAG | **WaxGraph** |
+**它可以直接用于任何 Markdown 笔记文件夹**：不需要预先设计标签、分类或目录。标题、别名、Obsidian 双链都是可选项；结构只从文字、链接和内容相似程度长出来。
+
+| 你关心的问题 | 让 AI 直接改写笔记的工具 | 重型图谱检索工具 | **WaxGraph** |
 |---|---|---|---|
-| **原始 Markdown 文件** | 被 LLM 直接改写 | 静态只读 | **严格只读零改动**（全部状态落在可重建 `.waxgraph/`） |
-| **首次全景体检与制图** | 需 API Key | 需 API Key + 图数据库 | **零 LLM 调用、秒级出图**（内置纯 NumPy TF-IDF-SVD） |
-| **人类宏观导航** | 文件夹 / 毛线球力导向图 | 缺宏观地图 | **离线交互式六边形蜂巢地图 HTML（可缩放、拖动）+ `_maps/` 导航页** |
-| **检索防污染** | 扁平混排 | 社区混排 | **分区个性化 PageRank**（可选）：默认单一排序列表；`--foundation-categories` 可切出最多 3 条基础理论辅区 |
-| **下一步做什么** | 泛泛建议 | 没有指引 | **`waxgraph analyse`**：三句话体检 + 最多 5 条带证据的处方（支持 `--lang en/zh`） |
-| **写了有没有用？** | 不知道 | 不知道 | **`waxgraph check`**：拿保存的基线比对并报告结构信号（只计实质性的笔记；不证明有用） |
-| **写什么？** | 泛泛提示 | 没有 | **`waxgraph questions`**：把悬空洞和跨界选题展开成「一 / 二 / 三」问题骨架（零 LLM） |
-| **长期防腐烂** | 失管维基漂移 | 边膨胀 | **NREM 睡眠巩固 + 验证门控赫布学习 + 持久拒绝记忆** |
-| **安装依赖** | 重框架 + LLM | Neo4j / Docker | **仅依赖 `numpy`**（图谱、睡眠与 MCP 服务全部纯标准库） |
+| **会不会改坏原笔记？** | 会重写 | 只读 | **只读，原文件不动**；附加数据都能删掉重建 |
+| **第一次整理要花多久？** | 要 API Key | 要 API Key 和数据库 | **不需要大模型，几秒出图**（内置纯 NumPy 的文本表示） |
+| **有没有一张能直接看懂的全图？** | 没有，只有文件夹列表 | 缺全图 | **可缩放、可拖动的六边形知识地图 + 可读导航页** |
+| **搜索会不会被百科条目淹没？** | 全部混在一起 | 按社区混在一起 | **可选的分区搜索**：默认一份排序；可把基础理论单独放进“参考区”，最多补 3 条 |
+| **下一步该写什么？** | 泛泛建议 | 没有建议 | **`waxgraph analyse`**：三句话体检 + 最多 5 条带证据的建议 |
+| **写完有没有变化？** | 不知道 | 不知道 | **`waxgraph check`**：和保存的基线对比，给出“结构信号”（不证明有用） |
+| **想不起该写什么？** | 泛泛提示 | 没有 | **`waxgraph questions`**：把缺口和跨主题选题变成“问题清单” |
+| **用久了会不会越来越乱？** | 容易跑偏 | 关系越连越多 | **定期自动整理**：不受支持的关联会逐渐变弱并被清理；被否决的关联会记住 |
+| **安装麻烦吗？** | 框架 + 大模型 | 数据库 + Docker | **只要 Python 和 NumPy** |
 
 ---
 
@@ -66,32 +67,32 @@ cd waxgraph && pip install -e .
 ## 60 秒上手
 
 ```bash
-# 1. 零 LLM 数学透视：对内置 72 篇公开示例库做 CT 扫描（<1 秒）
+# 1. 扫描示例库：生成可交互的知识地图、体检报告和可读导航页（不需要大模型）
 waxgraph scan examples/demo-vault --out .demo-out
-# → 浏览器直接打开 .demo-out/honeycomb_map.html 查看交互式蜂巢地图
-# → 查看 .demo-out/diagnosis.md（熵诊报告）与 .demo-out/_maps/_Index.md（可读导航层）
+# → 用浏览器打开 .demo-out/honeycomb_map.html，看六边形知识地图
+# → 看 .demo-out/diagnosis.md（体检报告）和 .demo-out/_maps/_Index.md（可读导航）
 
-# 2. 构建单文件 SQLite 图谱（依然零 API Key）
+# 2. 建立可以搜索的知识图谱（仍然不需要 API Key）
 waxgraph build examples/demo-vault --db .demo-out/waxgraph.db --foundation-categories reference
 
-# 3. 三句话体检 + 最多 5 条带证据的处方（零 LLM）
-waxgraph analyse examples/demo-vault --save   # --save 记录一个基线
+# 3. 做一次“三句话体检”，得到最多 5 条带依据的改进建议，并保存基线
+waxgraph analyse examples/demo-vault --save
 
-# 4. 写完一篇笔记后：结构检查（退出码 0 = 结构信号通过，2 = 未通过；不证明有用）
+# 4. 写完一篇笔记后：检查结构有没有变化（0 = 有好的变化，2 = 没有；不等于内容有用）
 waxgraph check examples/demo-vault
 
-# 5. 把一个洞或跨界选题展开成「一 / 二 / 三」问题骨架
+# 5. 把缺笔记的概念或跨主题选题变成问题清单
 waxgraph questions examples/demo-vault --out .demo-out/questions.md
 
-# 6. 体验分区个性化 PageRank 检索
+# 6. 试一次分区搜索：实战笔记优先，基础理论作为补充
 waxgraph search "索引策略 剥离模板" --db .demo-out/waxgraph.db
 
-# 7. 干跑一次 NREM 睡眠巩固 & 查看蜂巢脉搏
+# 7. 预览一次深夜自动整理，并查看当前状态（不会真的改动）
 waxgraph sleep --db .demo-out/waxgraph.db --vault examples/demo-vault --dry-run
 waxgraph status --db .demo-out/waxgraph.db
 ```
 
-需要更强的语义向量时，可无缝切换本地 Ollama、任意 OpenAI 兼容接口或预计算 `.npz` 向量：
+默认的文本表示方式不需要额外文件，适合先试试。想要更懂同义表达的搜索，可以让 WaxGraph 改用本地 Ollama、任何兼容 OpenAI 的服务，或你提前算好的 `.npz` 向量文件：
 
 ```bash
 waxgraph scan ./my-vault --embedder ollama --model nomic-embed-text
@@ -101,25 +102,27 @@ waxgraph scan ./my-vault --embedder npz --npz ./vectors.npz
 
 ---
 
-## 内置示例库实测结果（72 篇笔记，零 LLM 调用）
+## 内置示例库实测（72 篇笔记，不调用大模型）
 
-在仓库自带的 `examples/demo-vault`（6 篇项目笔记 + 55 篇五学科基础条目 + 8 篇周报 + 3 篇含悬空引用的草稿）上实测（`scan` + `build --foundation-categories reference`）：
+在仓库自带的 `examples/demo-vault`（6 篇项目笔记 + 55 篇五学科基础条目 + 8 篇周报 + 3 篇含悬空引用的草稿）上实测：
 
-- **扫描速度**：`0.42 秒`（默认 `tfidf-svd`，72 篇 / 166 块，**0 次 LLM 调用**）
-- **信息论压缩（地图方程 Infomap）**：无结构 `6.0984` → 现有 8 个目录 `5.6068（-8.1%）` → **Infomap 自组织 7 个领域 `5.2975（-13.1%）`**；二维结构熵 $H^2$：`4.4588 → 4.2690` 比特
-- **六边形蜂巢地图（Hex-SOM）**：`5×7` 六边形格网，**拓扑误差 `0.000`**
-- **模板与冗余诊断**：自动检出 `journal/` 含 `29%` 固定模板行，同时测出剥离模板后的词频有效秩为 `7.9 / 8`（证明周报内容本身不重复）
-- **自动发现跨学科隐性桥梁**（自动进入 `hypothesis` 待验证池，绝不盲目信任）：
-  - `睡眠与记忆巩固`（生物学）⇄ `间隔重复与记忆巩固`（认知科学），$\kappa = -0.108$
-  - `亲缘选择与利他行为`（生物学）⇄ `演化博弈论`（经济学），$\kappa = -0.039$
-- **分区检索**（构建时加 `--foundation-categories reference`）：
-  - `waxgraph search "索引策略 剥离模板"` 在主区返回活跃项目笔记，辅区最多召回 3 条理论骨架
+- **扫描用时**：`0.42 秒`（默认文本表示，72 篇 / 166 个分段，**0 次大模型调用**）
+- **分组效果**（数值越小，表示能用越短的话把内容串起来）：不分组 `6.0984` → 按现有 8 个文件夹分组 `5.6068（-8.1%）` → **按内容自动分成 7 个主题 `5.2975（-13.1%）`**；分层清晰度 `H²` 从 `4.4588` 降到 `4.2690` 比特
+- **六边形地图**：`5×7` 个格子，相似笔记被放错的概率为 `0.000`（越低越好）
+- **重复内容检查**：发现 `journal/` 中 `29%` 是固定模板；去掉模板后，8 篇周报依然有 `7.9 / 8` 的独立信息量——说明重复的是模板，不是内容。
+- **自动发现跨学科联系**（先放进“待确认区”，不会直接当成事实）：
+  - `睡眠与记忆巩固`（生物学）⇄ `间隔重复与记忆巩固`（认知科学），连接松紧值 `-0.108`
+  - `亲缘选择与利他行为`（生物学）⇄ `演化博弈论`（经济学），连接松紧值 `-0.039`
+- **分区搜索**（构建时加 `--foundation-categories reference`）：
+  - 搜索“索引策略 剥离模板”时，优先返回正在写的项目笔记，最多再补 3 条基础理论。
 
 ---
 
-## 一键接入 Claude Code / Cursor / Windsurf / DeepSeek Harness（MCP）
+## 接到 Claude Code / Cursor / Windsurf / DeepSeek Harness（MCP）
 
-WaxGraph 内置**纯标准库 MCP Server**（`stdio` JSON-RPC 2.0），共 5 个工具。**`serve` 默认只读**：只暴露 `wax_search`、`wax_neighbors`、`wax_status`；加 `--allow-write` 才会暴露 `wax_feedback` 与 `wax_sleep`，调用前请先取得真人的确认。`wax_feedback` 对同一条边只计每位 actor 的一票——请提供 `actor`、`evidence` 和可选的 `idem_key`——被否决的已验证边会被撤回。
+WaxGraph 自带一个小型本地 MCP 服务，可以让这些 AI 助手调用你的知识库，共 5 个工具。**`serve` 默认只读**：只开放“搜索”“看相邻笔记”“看当前状态”三个读工具；启动时加 `--allow-write` 才会开放“打分反馈”和“自动整理”两个写工具。调用写工具前，请先让真人确认。
+
+“打分反馈”对同一篇笔记之间的每条关联，同一个人反复确认只算一次；需要提供 `actor`（谁）、`evidence`（依据）和可选的 `idem_key`（防止重复提交）。被否决且已经确认过的关联会被撤回。“自动整理”支持 `dry_run` 预览。
 
 ```json
 {
@@ -136,7 +139,7 @@ WaxGraph 内置**纯标准库 MCP Server**（`stdio` JSON-RPC 2.0），共 5 个
 }
 ```
 
-完整配置见 [MCP 接入指南](docs/mcp-integration.zh-CN.md)，底层数学与控制论原理见[架构与理论基础](docs/architecture.zh-CN.md)。
+完整配置见 [MCP 接入指南](docs/mcp-integration.zh-CN.md)；它为什么这样设计，见[它是怎么设计的](docs/architecture.zh-CN.md)和[《背后的理论》长文](docs/theory.zh-CN.md)。
 
 ---
 
@@ -144,13 +147,13 @@ WaxGraph 内置**纯标准库 MCP Server**（`stdio` JSON-RPC 2.0），共 5 个
 
 | | |
 |---|---|
-| **参与贡献** | [CONTRIBUTING.zh-CN.md](CONTRIBUTING.zh-CN.md) — 四条不可妥协的底线、如何新增向量后端、如何报问题 |
-| **行为准则** | [CODE_OF_CONDUCT.zh-CN.md](CODE_OF_CONDUCT.zh-CN.md) — 基于 Contributor Covenant 2.1，并额外约定“绝不公开他人知识库内容” |
-| **安全策略** | [SECURITY.zh-CN.md](SECURITY.zh-CN.md) — 私密上报渠道、威胁模型与明确不在范围内的情形 |
-| **更新日志** | [CHANGELOG.zh-CN.md](CHANGELOG.zh-CN.md) — Keep a Changelog 格式 |
+| **参与贡献** | [CONTRIBUTING.zh-CN.md](CONTRIBUTING.zh-CN.md) — 四条底线、如何接入新的文本表示方式、如何报问题 |
+| **行为准则** | [CODE_OF_CONDUCT.zh-CN.md](CODE_OF_CONDUCT.zh-CN.md) — 基于 Contributor Covenant 2.1，并约定“绝不公开他人知识库内容” |
+| **安全策略** | [SECURITY.zh-CN.md](SECURITY.zh-CN.md) — 如何私下报告问题，以及哪些情况不算安全问题 |
+| **更新日志** | [CHANGELOG.zh-CN.md](CHANGELOG.zh-CN.md) — 每次改了什么 |
 | **使用提问** | [GitHub Discussions](https://github.com/61321001/waxgraph/discussions) |
 
-安全漏洞请走[私密上报](https://github.com/61321001/waxgraph/security/advisories/new)，不要开公开 issue。
+安全漏洞请走[私下报告](https://github.com/61321001/waxgraph/security/advisories/new)，不要发公开 issue。
 
 ---
 

@@ -1,53 +1,53 @@
 [English](architecture.md) · **简体中文**
 
-# WaxGraph 架构与理论基础
+# WaxGraph 是怎么设计的
 
-WaxGraph 把任意一个普通的 Markdown / Obsidian 文件夹变成一个**自组织的知识系统**——既不修改你的原始笔记，也不需要为每个片段调用昂贵的 LLM 抽取。
+WaxGraph 把普通的 Markdown / Obsidian 文件夹变成一份会自己整理的知识地图：**不改原始笔记**，也不需要把每段话都交给大模型。
 
-## 1. 核心架构哲学
+## 1. 四条设计原则
 
-1. **数学先行，LLM 最后**：在花掉第一个 LLM token 之前，先用显式链接 + 嵌入 + 信息论 + 图几何，把知识库的拓扑骨架精确地算出来。
-2. **源不可变，蜡层可重建**：Markdown 文件是唯一且不被触碰的真相来源。所有派生结构——`waxgraph.db`（SQLite）、`honeycomb_map.html`、`_maps/`、以及五维信息素状态——全部落在 `.waxgraph/` 里，随时可以删掉重建。
-3. **图给机器，地图给人**：机器通过个性化 PageRank 在 SQLite 图上行走；人通过一张拓扑保持的二维六边形蜂巢地图（`Hex-SOM`）和可导航的 Markdown 内容地图（`_maps/`）浏览。
-4. **代谢优于堆积**：没有衰减和验证门控，持续增长的知识图谱必然染上**边膨胀**和**幻觉回音室**。WaxGraph 把正向强化与指数衰减、验证门控赫布晋升配对使用。
+1. **能先算清楚的，先别麻烦大模型**：先把笔记之间写明的链接、内容相近程度算出来，再看结构——不用一上来就调用 AI。
+2. **原笔记只读，派生数据随时能重建**：Markdown 文件是唯一的事实来源。数据库（`waxgraph.db`）、交互地图（`honeycomb_map.html`）、可读导航（`_maps/`）和“能量”状态，全都放在 `.waxgraph/` 里，删掉后可以重新生成。
+3. **机器用图谱查，人看地图逛**：搜索时由程序顺着链接找相关笔记；你自己浏览时，看一张“相似笔记放得近”的六边形地图或普通 Markdown 导航页就够了。
+4. **会整理，比一味堆积更重要**：只加不删的关联会越来越吵。WaxGraph 让“被认可的关联”变强、让“没人用的关联”慢慢变弱，像休息时整理记忆一样。
 
-## 2. 理论支柱与代码的对应关系
+## 2. 常见名词：说人话版
 
-| 理论支柱 | 文献来源 | WaxGraph 中的实现 |
+| 你会看到的词 | 它其实在做什么 | 代码在哪 |
 |---|---|---|
-| **地图方程（Infomap）** | Rosvall & Bergstrom（随机游走的 MDL） | `topology.optimize_infomap` —— 找到使每步比特数最小的多级领域，并与你现有的文件夹树对比 |
-| **二维结构熵 $H^2$** | Li & Pan（IEEE TIT 2016） | `topology.structural_entropy_2d` —— 量化层级结构的不确定性 |
-| **Ollivier-Ricci 曲率（$\kappa$）** | 图上的离散 Ricci 曲率 | `topology.compute_ollivier_ricci` —— 对数域 Sinkhorn 最优传输，区分冗余簇（$\kappa>0$）与跨界桥（$\kappa<0$） |
-| **结构洞** | Ronald Burt (1992) | `topology.compute_burt_holes` —— 有效规模与约束系数识别跨学科枢纽笔记 |
-| **有效秩（样板行审计）** | Roy & Vetterli (2007) | `topology.diagnose_stream_redundancy` —— 感知各向异性的去均值余弦 + 剥离样板行后的词频有效秩 |
-| **六边形自组织映射** | Kohonen SOM + U-Matrix | `topology.train_hex_som` + `cartography.write_honeycomb_html` —— 带语义分水岭脊线的二维蜂巢格网 |
-| **踪迹协调与同心分区** | Grassé (1959)；Camazine (1991) | `sleep.py` —— 五维局部信息素（`ring`、`energy`、`info_gain`、`tension`、`curvature`）驱动育儿区 / 花粉带 / 储蜜区的迁徙 |
-| **海马体式联想检索** | HippoRAG 2（ICML 2025） | `graph.search_md` —— FTS5 BM25 + 名称/实体 RRF 种子 → 分区个性化 PageRank（主区 vs. 辅区） |
-| **计算睡眠与验证门控** | Letta sleep-time compute | `sleep.nrem` + `sleep.record_feedback` —— 滚动备份、能量衰减、猜想晋升阈值、`rejected_edges` 拒绝记忆 |
+| **地图方程（Infomap）** | 试着把笔记分成若干组，看哪种分组能用更短的话说清楚“我是怎么在这堆笔记里找东西的”；也会拿来做自动分组 | `topology.optimize_infomap` |
+| **分层清晰度 H²** | 给“分组是否层次清楚”打分，辅助比较不同分法 | `topology.structural_entropy_2d` |
+| **连接松紧（Ollivier-Ricci 曲率）** | 看两个主题之间是“跨区搭了座桥”（负值），还是“内容重复、挤成一团”（正值） | `topology.compute_ollivier_ricci` |
+| **连接不同圈子的关键笔记（结构洞）** | 同时连接几个平时很少往来的主题的笔记 | `topology.compute_burt_holes` |
+| **独立信息量（有效秩）** | 一个文件夹里到底有多少真正不同的内容；反复出现的模板文字不算 | `topology.diagnose_stream_redundancy` |
+| **六边形主题地图（六边形 SOM）** | 把内容相近的笔记放到相邻格子；两边差别大的地方画一条粗线 | `topology.train_hex_som` + `cartography.write_honeycomb_html` |
+| **笔记圈层与自动整理** | 把笔记分成“正在写 / 常用 / 长期沉淀 / 自动记录”四类，并借“能量”决定哪些关联该保留、哪些该慢慢淡掉 | `sleep.py` |
+| **顺着链接找资料** | 先靠关键词或名称找到入口，再顺着相关笔记一路找；可以选把实战笔记和基础理论分开排 | `graph.search_md` |
+| **先确认再加强（反馈门控）** | 自动发现的关联先算“待确认”；不同的人各确认一次，才会变成正式关联。被否决的会记住并撤回 | `sleep.nrem` + `sleep.record_feedback` |
 
-> 关于曲率的一句诚实说明：教科书上的 Ollivier-Ricci 曲率使用图上的跳数距离，WaxGraph 使用语义距离 $d(u,v)=1-\cos(\mathbf{v}_u,\mathbf{v}_v)$。因此这里的 $\kappa$ 应读作**语义绕路成本的相对排序信号**，不能与文献中的绝对数值直接比较。详细理由见[《背后的理论》](theory.zh-CN.md)第 3 章。
+> 关于“连接松紧”的一句说明：这里计算的是**内容相似程度造成的远近**，不是传统图论里按“跳几次链接”算的距离；所以数值适合互相比较排序，不要直接和论文里的绝对值对比。详见 [《背后的理论》](theory.zh-CN.md)第 3 章。
 
-## 3. 数据流
+## 3. 数据怎么流
 
 ```text
-  Markdown / Obsidian 知识库（只读）
+  Markdown / Obsidian 笔记（只读，绝不改动）
           │
-          ▼  scanner.py + embeddings.py（tfidf-svd / ollama / openai / npz）
-  双通道混合图（显式 wikilink + 余弦 kNN）
+          ▼  scanner.py + embeddings.py（默认 tfidf-svd，也可接 ollama / openai / npz）
+  连成一张网：写明了的链接 + 内容相近的邻居
           │
      ┌────┴───────────────────────────────┐
      ▼                                    ▼
-  topology.py + cartography.py         graph.py（SQLite + FTS5）
-  ├─ honeycomb_map.html（Hex-SOM）      ├─ 分区 PPR（wax_search）
-  ├─ diagnosis.md（Infomap/曲率/H²）    └─ 五维状态检视（wax_neighbors）
-  └─ _maps/（Obsidian 内容地图层）
+  topology.py + cartography.py         graph.py（SQLite + 全文检索）
+  ├─ honeycomb_map.html（可交互地图）     ├─ 搜索（wax_search，可分区）
+  ├─ diagnosis.md（体检报告）             └─ 看相邻笔记（wax_neighbors）
+  └─ _maps/（普通 Markdown 导航页）
                                           │
                                           ▼  sleep.py + mcp_server.py
-                                       NREM 巩固 / 验证门控 / MCP stdio
+                                       自动整理 / 反馈确认 / 给 AI 助手用的 MCP 接口
 ```
 
-## 4. 相关文档
+## 4. 想继续了解
 
-- [《背后的理论》长文](theory.zh-CN.md) —— 每个设计决策的理由、公式推导与已知局限
+- [《背后的理论》长文](theory.zh-CN.md) —— 每个设计决策的理由、公式推导与已知局限（开头有不懂数学也能读的速览）
 - [MCP 接入指南](mcp-integration.zh-CN.md) —— 把 WaxGraph 接到 Claude Code / Cursor / DeepSeek Harness
-- [贡献指南](../CONTRIBUTING.zh-CN.md) —— 四条不可妥协的底线
+- [参与贡献](../CONTRIBUTING.zh-CN.md) —— 四条底线与开发说明

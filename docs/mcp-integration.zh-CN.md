@@ -2,18 +2,18 @@
 
 # MCP 接入指南
 
-WaxGraph 自带一个**纯标准库 MCP 服务**（`waxgraph serve --db <路径>`），通过 `stdio` 讲 JSON-RPC 2.0——不需要任何额外依赖包。
+MCP 可以理解为“让 AI 助手调用外部工具”的统一插头。WaxGraph 自带一个小型 MCP 服务（命令 `waxgraph serve --db <数据库路径>`），只用 Python 标准库，不需要额外安装依赖包。
 
-## 1. 先构建你的知识库图谱
+## 1. 先建好可以搜索的知识库
 
 ```bash
 waxgraph build /path/to/your/vault
 # 生成 /path/to/your/vault/.waxgraph/waxgraph.db + honeycomb_map.html + diagnosis.md
 ```
 
-`--foundation-categories <分类,...>` 是可选项：把这些分类的笔记标为基础理论条目，用于辅区。不传时 `wax_search` 就是单一排序列表——任何 Markdown 库无需任何元数据都能直接用。
+`--foundation-categories <分类,...>` 是可选项：把某些文件夹/分类当“基础理论资料”。搜索时先给正在用的实战笔记，最多再补 3 条理论。不传时就只给一份排序，任何 Markdown 笔记库不用做任何设置都能直接用。
 
-## 2. 接入任意兼容 MCP 的智能体
+## 2. 把服务加到支持 MCP 的 AI 助手里
 
 ### Claude Code / Cursor / Windsurf（`mcp.json`）
 
@@ -49,20 +49,20 @@ waxgraph build /path/to/your/vault
           - /path/to/your/vault
 ```
 
-## 3. 对外暴露的 5 个 MCP 工具
+## 3. 给 AI 助手的 5 个工具
 
-`waxgraph serve` **默认只读**：只暴露 `wax_search`、`wax_neighbors`、`wax_status`。在上面配置的 `args` 里加 `--allow-write` 才会暴露两个写工具。调用写工具前必须先取得真人确认；服务端无法核验“是否已有真人同意”，`actor` 只是调用者自报的标签，不是认证。
+`waxgraph serve` **默认只读**：只开放“搜索”“看相邻笔记”“看整体状态”三个工具，不会改动任何数据。在上面配置的 `args` 里加 `--allow-write`，才会开放两个写工具。请先取得真人同意再调用写工具；服务端没法确认“真人是否同意过”，`actor` 只是调用者自报的名字，不是登录认证。
 
-| 工具 | 读/写 | 作用 |
+| 工具 | 读 / 写 | 通俗说明 |
 |---|---|---|
-| `wax_search` | 读（并记日志） | FTS5 BM25 + 名称 RRF 混合种子 → 个性化 PageRank（默认单列，可开启主区 + 最多 3 条基础理论辅区） |
-| `wax_neighbors` | 读 | 检视任意笔记/实体的五维信息素（`ring/energy/info_gain/tension/curvature`）及其邻居 |
-| `wax_status` | 读 | 实时蜂巢脉搏：节点/边数量、三环分布、能量最高的节点、待验证猜想边 |
-| `wax_feedback` | 写（显式开启） | 每位 actor 对每条边只计一次 `accepted`（带 `actor`、`evidence`、可选 `idem_key`）；达到不同 actor 的阈值后才晋升；`rejected` 会过期、撤回或降权 |
-| `wax_sleep` | 写（显式开启） / 干跑 | 触发 NREM 巩固（默认 `dry_run: true`，安全预览） |
+| `wax_search` | 读（并记一条搜索日志） | 按关键词和内容找相关笔记，再顺着链接往外找。默认一份排序；指定基础理论分类后，先给实战笔记，最多再补 3 条理论 |
+| `wax_neighbors` | 读 | 看某篇笔记或某个概念周围的关联、强弱，以及“活跃 / 常用 / 沉淀”等状态 |
+| `wax_status` | 读 | 看知识库整体状态：笔记和关联的数量、四类圈层的分布、最活跃的笔记、还有哪些关联待确认 |
+| `wax_feedback` | 写（需加 `--allow-write`） | 对一条关联投“有用”或“不对”。同一个人反复投“有用”只算一次；请提供谁（`actor`）、依据（`evidence`）和可选的防重复编号（`idem_key`）。被否决的已确认关联会撤回 |
+| `wax_sleep` | 写（需加 `--allow-write`）/ 可预览 | 做一次自动整理：先备份，再让不常用的关联变弱、清理过期猜想、把相关内容重新接起来。默认 `dry_run: true` 只预览、不改数据 |
 
 ## 4. 相关文档
 
-- [架构与理论基础](architecture.zh-CN.md) —— 数学支柱与代码的对应关系
-- [《背后的理论》长文](theory.zh-CN.md) —— 分区检索为什么这样设计
-- [贡献指南](../CONTRIBUTING.zh-CN.md) —— 想加一个新的向量后端怎么改
+- [WaxGraph 是怎么设计的](architecture.zh-CN.md) —— 常见名词的人话解释，以及它们对应哪段代码
+- [《背后的理论》长文](theory.zh-CN.md) —— 每个设计抉择背后的理由（开头有通俗速览）
+- [参与贡献](../CONTRIBUTING.zh-CN.md) —— 想改代码或接入新的文本表示方式

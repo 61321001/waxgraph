@@ -4,6 +4,30 @@
 
 > This is the *why*, not the *how*. If you just want to run it, read the [README](../README.md). If you want to judge whether the mathematics holds up and where I compromised, read on.
 
+> **No maths? Start with this plain-language overview**
+>
+> - **What WaxGraph does:** think of your Markdown notes as places in a city. Links and similar content are roads. WaxGraph wants a map that shows which places belong together, where bridges should be built, and which seldom-used paths should quietly fade.
+> - **How it judges a grouping:** imagine telling a friend how you walk from note to note. If one grouping lets you describe that walk in fewer words, it is better. That length is called the **description length**, and **the map equation (Infomap)** computes it.
+> - **Where are the bridges and the repetition?** If moving from one topic to another takes a long detour, they are connected by a rare bridge. If several notes huddle together with very similar content, that is repetition. This “how far apart” value is **link tightness (curvature)**.
+> - **Does a note add something new?** Look at how different it is from the rest and how much independent information a folder holds. Repeated template text does not count. This is measured by **effective rank**.
+> - **Why hexagons?** Similar notes go into neighbouring cells, like similar books on a shelf. Where two sides differ sharply, the border is drawn thicker so you can see the boundary.
+> - **Why automatic tidying?** A store that only grows becomes noisy. WaxGraph lets unconfirmed links fade and keeps links people confirm — like sorting the day's memories during sleep.
+>
+> The rest of this article keeps the formulas and the original terms. The table below is your translation key.
+>
+> | Term | Plain meaning |
+> |---|---|
+> | Random walk | Imagine starting at one note and clicking to the next at random; WaxGraph uses this to estimate how complicated a route through the notes is |
+> | Map equation / Infomap | A way to score a grouping: if it takes fewer bits on average to describe that random walk, the grouping fits the content better |
+> | Description length L | That “average number of bits needed to say where you go next”; shorter is better |
+> | Two-dimensional structural entropy H² | A score for how clear a two-level grouping is; not the same as description length |
+> | Ollivier-Ricci curvature κ | An approximate measure of link tightness: negative usually means a bridge across topics; positive means repeated content packed together |
+> | Effective rank | How much independent information a set holds; it drops when lots of content repeats |
+> | Hex SOM / U-matrix | A way to lay notes on a hex grid so similar ones sit together; thick lines mark strong differences between neighbouring cells |
+> | PageRank | A way to rank notes by how many good links lead to them; WaxGraph starts it from your search terms |
+> | Edge bloat | Links pile up, many are unreliable, and search results get buried in noise |
+> | Validation gate / Hebbian learning | Guessed links start as “needs confirmation”. Only after different people confirm does a link get stronger — like “links used together get stronger”, but with a threshold |
+
 ---
 
 ## 0. Three Ways a Knowledge Base Rots

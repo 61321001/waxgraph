@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WaxGraph · 六边形知识地图</title>
+<title>WaxGraph · 知识地图</title>
 <style>
 :root{--bg:#fbfaf7;--ink:#1f2328;--mute:#6b7280;--line:#e5e2da;--card:#ffffff;--accent:#d97706;--lf:10px;--rf:13px}
 *{box-sizing:border-box}
@@ -81,13 +81,13 @@ h3:first-child{margin-top:0}
   <div class="ctrl">
     <span data-i18n="layer">图层</span>
     <span class="seg" id="segLayer">
-      <button data-l="realm" class="on" data-i18n="layerRealm">领域</button><button data-l="ring" data-i18n="layerRing">三环</button><button data-l="ig" data-i18n="layerIg">信息增益</button><button data-l="tension" data-i18n="layerTension">张力</button><button data-l="curv" data-i18n="layerCurv">曲率</button>
+      <button data-l="realm" class="on" data-i18n="layerRealm" data-i18n-title="layerRealmTip">主题领域</button><button data-l="ring" data-i18n="layerRing" data-i18n-title="layerRingTip">笔记圈层</button><button data-l="ig" data-i18n="layerIg" data-i18n-title="layerIgTip">信息量</button><button data-l="tension" data-i18n="layerTension" data-i18n-title="layerTensionTip">知识缺口</button><button data-l="curv" data-i18n="layerCurv" data-i18n-title="layerCurvTip">连接松紧</button>
     </span>
   </div>
   <div class="ctrl">
-    <label class="chk"><input type="checkbox" id="ckRidge" checked> <span data-i18n="ridge">U 矩阵脊线</span></label>
-    <label class="chk"><input type="checkbox" id="ckBridge" checked> <span data-i18n="bridgesCk">跨领域桥</span></label>
-    <input id="q" placeholder="搜索标题 / 文件夹…" data-i18n-ph="searchPh">
+    <label class="chk"><input type="checkbox" id="ckRidge" checked> <span data-i18n="ridge" data-i18n-title="ridgeTip">内容分界线</span></label>
+    <label class="chk"><input type="checkbox" id="ckBridge" checked> <span data-i18n="bridgesCk" data-i18n-title="bridgesTip">跨主题连线</span></label>
+    <input id="q" placeholder="搜索标题或文件夹…" data-i18n-ph="searchPh">
     <button id="reset" data-i18n="reset">重置</button>
     <button id="langBtn" type="button" aria-label="Language / 语言">English</button>
   </div>
@@ -96,14 +96,14 @@ h3:first-child{margin-top:0}
   <section id="mapWrap">
     <div id="mapStage">
       <div id="mapCanvas"><svg id="map" xmlns="http://www.w3.org/2000/svg"></svg></div>
-      <div id="zoomCtl"><button id="zOut" title="缩小" data-i18n-title="zoomOut">−</button><span id="zPct">100%</span><button id="zIn" title="放大" data-i18n-title="zoomIn">+</button><button id="zFit" title="显示整张地图" data-i18n-title="fitTitle" data-i18n="fit">适应</button></div>
+      <div id="zoomCtl"><button id="zOut" title="缩小" data-i18n-title="zoomOut">−</button><span id="zPct">100%</span><button id="zIn" title="放大" data-i18n-title="zoomIn">+</button><button id="zFit" title="缩放到整张地图" data-i18n-title="fitTitle" data-i18n="fit">看全图</button></div>
     </div>
     <div id="legend"></div>
     <div id="tip"></div>
   </section>
   <aside>
     <div class="tabs" id="tabs">
-      <button data-t="cell" class="on" data-i18n="tabCell">单元</button><button data-t="health" data-i18n="tabHealth">指标</button><button data-t="bridge" data-i18n="tabBridge">桥</button><button data-t="gap" data-i18n="tabGap">缺口</button><button data-t="mis" data-i18n="tabMis">错位</button><button data-t="help" data-i18n="tabHelp">方法</button>
+      <button data-t="cell" class="on" data-i18n="tabCell">格子</button><button data-t="health" data-i18n="tabHealth">数据</button><button data-t="bridge" data-i18n="tabBridge">跨主题</button><button data-t="gap" data-i18n="tabGap">缺笔记</button><button data-t="mis" data-i18n="tabMis">位置</button><button data-t="help" data-i18n="tabHelp">怎么算的</button>
     </div>
     <div id="content"></div>
   </aside>
@@ -112,78 +112,82 @@ h3:first-child{margin-top:0}
 const A = __ANALYSIS__;
 const I18N = {
   zh: {
-    docTitle: 'WaxGraph · 六边形知识地图',
-    layer: '图层', layerRealm: '领域', layerRing: '三环', layerIg: '信息增益', layerTension: '张力', layerCurv: '曲率',
-    ridge: 'U 矩阵脊线', bridgesCk: '跨领域桥', searchPh: '搜索标题 / 文件夹…', reset: '重置', langButton: 'English',
-    zoomOut: '缩小', zoomIn: '放大', fitTitle: '显示整张地图', fit: '适应',
-    tabCell: '单元', tabHealth: '指标', tabBridge: '桥', tabGap: '缺口', tabMis: '错位', tabHelp: '方法',
-    ringBrood: '育雏环（活跃）', ringPollen: '花粉环（枢纽）', ringHoney: '蜂蜜环（基础）', ringLogs: '日志环（蒸馏）',
-    legendRealms: 'Infomap 自组织领域（共 {n} 个）', legendRing: 'Camazine 同心三环模型',
-    legendIg: '信息增益（1 − 最近 5 个邻居相似度）', legendTension: '协同张力（悬空链接 + 未连核心笔记）',
-    legendCurv: '平均 Ollivier-Ricci 曲率（蓝 = 桥，红 = 冗余簇）',
-    legendFoot: '边框越粗 = U 矩阵脊线越陡（语义分水岭）· 橙色 = 核心→理论桥 · 紫色虚线 = 跨领域隐桥 · 点击任意六边形单元 · 拖动平移 · 滚轮或 +/− 缩放',
-    tip: '<b>{folder}</b>（单元 #{id}）<br>{n} 篇 · 领域：{realm}<br>U={u} · IG={ig} · 张力={tension} · κ={curvature}',
-    searchTitle: '搜索「{q}」→ {n} 篇', cardDocs: '文档', cardChunks: '分块', cardRealms: 'Infomap 领域',
-    threeRings: '同心三环', ringCount: '{label}：<b>{n}</b>',
-    folderNote: '文件夹树把随机游走的码长压缩了 <b>{lp}%</b>（{fc} 个文件夹）；自组织 Infomap 领域压缩了 <b>{lm}%</b>（{rc} 个领域，{fb} → {mb} 比特/步）。',
-    clickHint: '点击任意六边形查看其中的笔记；切换上方图层可查看三环、信息增益、张力与 Ollivier-Ricci 曲率。',
-    cellNo: '单元 #{id}', cellLine: '领域：{realm} · {n} 篇 · U={u} · IG={ig} · κ={curvature}',
-    healthInfomap: 'Infomap 压缩率', healthFolder: '文件夹压缩率', healthSom: 'SOM 拓扑误差',
-    healthInfo: '信息论（地图方程与结构熵）', thPartition: '分区', thGroups: '组数', thL: 'L（比特）', thSavings: '节省', thH2: 'H²',
-    flat: '平坦（无结构）', folderTree: '文件夹树', infomapFine: 'Infomap 细分', infomapRealms: 'Infomap 领域',
-    healthGraph: '图谱与曲率', thMetric: '指标', thValue: '数值', rowExplicit: '显式链接（解析率）',
-    rowSemantic: '语义 kNN / 双通道重合', rowNeg: '负曲率桥（κ < −0.10）', rowPos: '正曲率冗余（κ > 0.35）', rowGrid: 'Hex-SOM 网格 / 活跃单元',
-    healthStream: '流样板与有效秩诊断', thFolder: '文件夹', thDocs: '篇数', thBoiler: '样板占比', thEffRank: '有效秩', thNewToken: '新词率',
-    bridgesHidden: '隐藏的跨文件夹桥（语义相近、尚未互链）', bridgesBrokers: 'Burt 结构洞经纪人（跨领域枢纽）',
-    thNote: '笔记', thEffSize: '有效规模', thConstraint: '约束',
-    gapsTitle: '悬空概念（知识缺口）', gapsCited: '被引 {n} 次', gapsNone: '没有检测到无法解析的悬空链接。',
-    misTitle: '文件夹与信息流不一致（{n}）',
-    misNote: '位于文件夹 A、但 Infomap 邻居主要属于文件夹 B 的笔记。不必移动文件——在派生地图层里标注其语义领域即可。',
-    thCurrentFolder: '当前文件夹', thFlowCommunity: '信息流社区', misNone: '没有显著的文件夹/信息流不一致。',
-    helpTitle: 'WaxGraph 如何计算这张地图',
-    help1: '<b>1. 零改动扫描</b>：只读遍历 Markdown / Obsidian 笔记（{backend}，dim={dim}）。',
-    help2: '<b>2. 双通道图谱</b>：显式 wikilink / Markdown 链接 + 余弦 kNN。',
-    help3: '<b>3. 地图方程（Infomap）与 H²</b>：比较现有文件夹树与最小描述长度领域。',
-    help4: '<b>4. Ollivier-Ricci 曲率</b>：对数域 Sinkhorn 最优传输区分负曲率桥与正曲率冗余簇。',
-    help5: '<b>5. 六边形 SOM</b>：拓扑保持的二维蜂巢格网，用 U 矩阵脊线宽度表示分水岭。',
-    subLine: '{date} · {n} 篇笔记 · {backend} · 零 LLM 成本'
+    docTitle: 'WaxGraph · 知识地图',
+    layer: '查看',
+    layerRealm: '主题领域', layerRing: '笔记圈层', layerIg: '信息量', layerTension: '知识缺口', layerCurv: '连接松紧',
+    layerRealmTip: '算法按内容自动把笔记归到不同主题', layerRingTip: '按笔记的活跃、常用、基础和日志程度分圈', layerIgTip: '越高表示这篇笔记的内容越独特', layerTensionTip: '被提到却还没写、或还没连上的笔记，会显得更“缺”', layerCurvTip: '蓝色是跨主题的桥，红色是内容重复抱团',
+    ridge: '内容分界线', bridgesCk: '跨主题连线', ridgeTip: '边框越粗，表示相邻两块内容差别越大', bridgesTip: '显示内容相近但主题不同的笔记之间的连线',
+    searchPh: '搜索标题或文件夹…', reset: '重置', langButton: 'English',
+    zoomOut: '缩小', zoomIn: '放大', fitTitle: '缩放到整张地图', fit: '看全图',
+    tabCell: '格子', tabHealth: '数据', tabBridge: '跨主题', tabGap: '缺笔记', tabMis: '位置', tabHelp: '怎么算的',
+    ringBrood: '正在写（活跃）', ringPollen: '常用（枢纽）', ringHoney: '长期沉淀（基础）', ringLogs: '自动记录（日志）',
+    legendRealms: '自动整理出的主题领域（共 {n} 个）', legendRing: '笔记圈层：从活跃到沉淀',
+    legendIg: '独特信息量（越高越不和别的笔记重复）', legendTension: '知识缺口带来的拉力（被提到却没写 + 还没连上的核心笔记）',
+    legendCurv: '连接松紧（蓝 = 跨主题连接，红 = 内容重复抱团）',
+    legendFoot: '边框越粗 = 两边内容差别越大 · 橙色 = 从正在写的内容连到基础理论 · 紫色虚线 = 跨主题的隐藏关联 · 点击任意格子 · 拖动平移 · 滚轮或 +/− 缩放',
+    tip: '<b>{folder}</b>（格子 #{id}）<br>{n} 篇 · 主题：{realm}<br>内容分界={u} · 独特信息={ig} · 缺口拉力={tension} · 连接松紧={curvature}',
+    searchTitle: '搜索「{q}」找到了 {n} 篇', cardDocs: '笔记', cardChunks: '文本分段', cardRealms: '自动主题',
+    threeRings: '四类笔记圈层', ringCount: '{label}：<b>{n}</b>',
+    folderNote: '按现有文件夹分组，内容描述长度减少 <b>{lp}%</b>（{fc} 个文件夹）；按内容自动分组减少 <b>{lm}%</b>（{rc} 个主题，{fb} → {mb}）。数值越短，说明分组越贴近内容。',
+    clickHint: '点击任意格子查看里面的笔记；也可以在上方切换查看笔记圈层、信息量、知识缺口和连接松紧。',
+    cellNo: '格子 #{id}', cellLine: '主题：{realm} · {n} 篇 · 内容分界={u} · 独特信息={ig} · 连接松紧={curvature}',
+    healthInfomap: '自动分组省下的描述量', healthFolder: '按文件夹分组省下的描述量', healthSom: '地图错位率（越低越好）',
+    healthInfo: '分组是否更清楚（用信息论打分）', thPartition: '分组方式', thGroups: '组数', thL: '描述长度（比特，越低越好）', thSavings: '比不分组减少', thH2: '分层清晰度',
+    flat: '完全不分组', folderTree: '按现有文件夹', infomapFine: '自动细分的小组', infomapRealms: '自动整理的主题',
+    healthGraph: '连接与重复', thMetric: '看什么', thValue: '数值', rowExplicit: '笔记里写明的链接（能找到目标的比例）',
+    rowSemantic: '内容相近的邻居 / 两种方法都认可的关系', rowNeg: '跨主题连接（曲率 < −0.10）', rowPos: '内容重复抱团（曲率 > 0.35）', rowGrid: '六边形网格 / 有笔记的格子',
+    healthStream: '重复模板与内容重复度', thFolder: '文件夹', thDocs: '篇数', thBoiler: '模板文字占比', thEffRank: '独立信息量', thNewToken: '新词比例',
+    bridgesHidden: '隐藏的跨文件夹关联（内容相近，但还没互相链接）', bridgesBrokers: '连接不同圈子的关键笔记',
+    thNote: '笔记', thEffSize: '连接范围', thConstraint: '受限于同一圈子',
+    gapsTitle: '被提到却还没写的概念（知识缺口）', gapsCited: '被提到 {n} 次', gapsNone: '没有发现“被提到却没有笔记”的情况。',
+    misTitle: '文件夹和内容对不上的笔记（{n} 篇）', misNote: '这篇笔记放在文件夹 A，但算法发现它和文件夹 B 的内容更像。不用搬文件——在自动生成的地图里按内容归类即可。',
+    thCurrentFolder: '当前文件夹', thFlowCommunity: '内容更像的文件夹', misNone: '没有发现明显的文件夹和内容不一致。',
+    helpTitle: '这张图是怎么来的？',
+    help1: '<b>1. 只读扫描</b>：通读 Markdown / Obsidian 笔记，不改原文（{backend}，把文字变成 {dim} 维数字表示）。',
+    help2: '<b>2. 连成一张网</b>：把笔记里写明的链接，和内容相近的笔记连起来。',
+    help3: '<b>3. 比较怎么分组更清楚</b>：比较“按文件夹”和“按内容自动分组”，看哪种能用更短的话说清内容（这叫 Infomap 地图方程）。',
+    help4: '<b>4. 找桥和重复</b>：计算从一个主题走到另一个主题要跨多远——跨得远的是桥，挤在一起的是重复（曲率）。',
+    help5: '<b>5. 摆成六边形地图</b>：把相似的笔记放到相邻格子，把差别大的地方画成粗线（分界线）。',
+    subLine: '{date} · {n} 篇笔记 · {backend} · 零大模型调用'
   },
   en: {
-    docTitle: 'WaxGraph · Hexagonal Knowledge Cartography',
-    layer: 'Layer', layerRealm: 'Realms', layerRing: '3-Ring', layerIg: 'Info Gain', layerTension: 'Tension', layerCurv: 'Curvature',
-    ridge: 'U-Matrix Ridges', bridgesCk: 'Cross-Domain Bridges', searchPh: 'Search title / folder…', reset: 'Reset', langButton: '中文',
-    zoomOut: 'Zoom out', zoomIn: 'Zoom in', fitTitle: 'Fit the whole map', fit: 'Fit',
-    tabCell: 'Cell', tabHealth: 'Metrics', tabBridge: 'Bridges', tabGap: 'Gaps', tabMis: 'Misplaced', tabHelp: 'Method',
-    ringBrood: 'Brood (Active)', ringPollen: 'Pollen (Hubs)', ringHoney: 'Honey (Foundation)', ringLogs: 'Logs (Distill)',
-    legendRealms: 'Infomap Self-Organized Realms ({n} total)', legendRing: 'Camazine Concentric Three-Ring Model',
-    legendIg: 'Information Gain (1 − top-5 neighbor sim)', legendTension: 'Stigmergic Tension (dangling links + unlinked core notes)',
-    legendCurv: 'Mean Ollivier-Ricci Curvature (blue = bridge, red = redundant cluster)',
-    legendFoot: 'Thicker border = steeper U-Matrix ridge (semantic watershed) · Orange = Core→Theory bridge · Dashed violet = cross-domain hidden bridge · Click any hex cell · Drag to pan · Scroll or +/− to zoom',
-    tip: '<b>{folder}</b> (#{id})<br>{n} docs · Realm: {realm}<br>U={u} · IG={ig} · Tension={tension} · κ={curvature}',
-    searchTitle: 'Search "{q}" → {n} docs', cardDocs: 'Documents', cardChunks: 'Chunks', cardRealms: 'Infomap Realms',
-    threeRings: 'Concentric Three Rings', ringCount: '{label}: <b>{n}</b>',
-    folderNote: 'Folder tree compresses random-walk codelength by <b>{lp}%</b> ({fc} folders); self-organized Infomap realms compress it by <b>{lm}%</b> ({rc} realms, {fb} → {mb} bits/step).',
-    clickHint: 'Click any hexagon to inspect its notes, or switch layers above to inspect rings, information gain, tension, and Ollivier-Ricci curvature.',
-    cellNo: 'Cell #{id}', cellLine: 'Realm: {realm} · {n} docs · U={u} · IG={ig} · κ={curvature}',
-    healthInfomap: 'Infomap Savings', healthFolder: 'Folder Savings', healthSom: 'SOM Topo Err',
-    healthInfo: 'Information Theory (Map Equation & Structural Entropy)', thPartition: 'Partition', thGroups: 'Groups', thL: 'L (bits)', thSavings: 'Savings', thH2: 'H²',
-    flat: 'Flat (no structure)', folderTree: 'Folder Tree', infomapFine: 'Infomap Fine', infomapRealms: 'Infomap Realms',
-    healthGraph: 'Graph & Curvature', thMetric: 'Metric', thValue: 'Value', rowExplicit: 'Explicit links (resolution rate)',
-    rowSemantic: 'Semantic kNN / Dual-channel overlap', rowNeg: 'Negative-curvature bridges (κ < −0.10)', rowPos: 'Positive-curvature redundant (κ > 0.35)', rowGrid: 'Hex-SOM Grid / Active Cells',
-    healthStream: 'Stream Boilerplate & Effective Rank Diagnosis', thFolder: 'Folder', thDocs: 'Docs', thBoiler: 'Boilerplate', thEffRank: 'EffRank', thNewToken: 'New-Token',
-    bridgesHidden: 'Hidden Cross-Folder Bridges (Semantic Near, Unlinked)', bridgesBrokers: 'Burt Structural Hole Brokers (Cross-Domain Hubs)',
-    thNote: 'Note', thEffSize: 'EffSize', thConstraint: 'Constraint',
-    gapsTitle: 'Dangling Concepts (Knowledge Holes)', gapsCited: 'cited {n}x', gapsNone: 'No unresolved dangling links detected.',
-    misTitle: 'Folder vs. Information-Flow Mismatches ({n})',
-    misNote: 'Notes located in Folder A whose Infomap neighbors mostly belong to Folder B. No need to move files — tag their semantic realm in the derived map layer.',
-    thCurrentFolder: 'Current Folder', thFlowCommunity: 'Flow Community', misNone: 'No significant folder/flow mismatches.',
-    helpTitle: 'How WaxGraph Computes This Map',
-    help1: '<b>1. Zero-mutation scan</b>: Read-only pass over Markdown/Obsidian notes ({backend}, dim={dim}).',
-    help2: '<b>2. Dual-channel graph</b>: Explicit wikilinks/mdlinks + cosine kNN.',
-    help3: '<b>3. Map Equation (Infomap) &amp; H²</b>: Compares existing folder tree vs. minimum-description-length realms.',
-    help4: '<b>4. Ollivier-Ricci curvature</b>: Log-domain Sinkhorn optimal transport separates negative-curvature bridges from positive-curvature redundant clusters.',
-    help5: '<b>5. Hexagonal SOM</b>: Topology-preserving 2D honeycomb lattice with U-Matrix ridge widths.',
-    subLine: '{date} · {n} notes · {backend} · zero LLM cost'
+    docTitle: 'WaxGraph · Knowledge Map',
+    layer: 'View',
+    layerRealm: 'Topics', layerRing: 'Note rings', layerIg: 'Unique info', layerTension: 'Gaps', layerCurv: 'Connectivity',
+    layerRealmTip: 'The algorithm groups notes by similar content', layerRingTip: 'Notes grouped by how active, central, foundational or automatic they are', layerIgTip: 'Higher means the note has more unique information', layerTensionTip: 'Pressure from things mentioned but not written, or core notes not yet linked', layerCurvTip: 'Blue marks cross-topic links; red marks groups where content repeats',
+    ridge: 'Content boundaries', bridgesCk: 'Cross-topic links', ridgeTip: 'Thicker borders mean the two sides differ more', bridgesTip: 'Show links between notes with similar content but different topics',
+    searchPh: 'Search title or folder…', reset: 'Reset', langButton: '中文',
+    zoomOut: 'Zoom out', zoomIn: 'Zoom in', fitTitle: 'Fit the whole map', fit: 'Fit map',
+    tabCell: 'Cell', tabHealth: 'Data', tabBridge: 'Cross-topic', tabGap: 'Missing notes', tabMis: 'Misplaced', tabHelp: 'How it works',
+    ringBrood: 'Being written (active)', ringPollen: 'Often used (hub)', ringHoney: 'Long-term (foundation)', ringLogs: 'Auto logs (records)',
+    legendRealms: 'Topics found automatically ({n} in total)', legendRing: 'Note rings: from active to long-term',
+    legendIg: 'Unique information (higher means less like other notes)', legendTension: 'Pull from gaps (mentioned but not written + unlinked core notes)',
+    legendCurv: 'Connectivity (blue = cross-topic link, red = repeated content sticking together)',
+    legendFoot: 'Thicker border = the two sides differ more · Orange = link from active notes to foundational theory · Dashed violet = hidden cross-topic link · Click any cell · Drag to pan · Scroll or +/− to zoom',
+    tip: '<b>{folder}</b> (cell #{id})<br>{n} notes · Topic: {realm}<br>Boundary={u} · Unique info={ig} · Gap pull={tension} · Connectivity={curvature}',
+    searchTitle: 'Search "{q}" found {n} notes', cardDocs: 'Notes', cardChunks: 'Text chunks', cardRealms: 'Auto topics',
+    threeRings: 'Four note rings', ringCount: '{label}: <b>{n}</b>',
+    folderNote: 'Grouping by existing folders shortens the description by <b>{lp}%</b> ({fc} folders); grouping automatically by content shortens it by <b>{lm}%</b> ({rc} topics, {fb} → {mb}). Shorter means the grouping fits the content better.',
+    clickHint: 'Click any cell to see the notes inside. Use the view buttons above to look at note rings, unique information, knowledge gaps and connectivity.',
+    cellNo: 'Cell #{id}', cellLine: 'Topic: {realm} · {n} notes · Boundary={u} · Unique info={ig} · Connectivity={curvature}',
+    healthInfomap: 'Description saved by auto grouping', healthFolder: 'Description saved by folders', healthSom: 'Map mismatch rate (lower is better)',
+    healthInfo: 'How clearly the notes are grouped (information-theory scores)', thPartition: 'Grouping', thGroups: 'Groups', thL: 'Description length (bits, lower is better)', thSavings: 'Saved vs. no grouping', thH2: 'Layered clarity',
+    flat: 'No grouping', folderTree: 'By existing folders', infomapFine: 'Auto sub-groups', infomapRealms: 'Auto topics',
+    healthGraph: 'Links and repetition', thMetric: 'What we measure', thValue: 'Value', rowExplicit: 'Links written in notes (share that reach a note)',
+    rowSemantic: 'Content-similar neighbors / links both methods agree on', rowNeg: 'Cross-topic links (curvature < −0.10)', rowPos: 'Repeated content sticking together (curvature > 0.35)', rowGrid: 'Hex grid / cells with notes',
+    healthStream: 'Repeated templates and content redundancy', thFolder: 'Folder', thDocs: 'Notes', thBoiler: 'Template text', thEffRank: 'Independent info', thNewToken: 'New words',
+    bridgesHidden: 'Hidden links across folders (similar content, not linked yet)', bridgesBrokers: 'Key notes connecting different groups',
+    thNote: 'Note', thEffSize: 'Reach', thConstraint: 'Stuck in one group',
+    gapsTitle: 'Mentioned but not written yet (knowledge gaps)', gapsCited: 'mentioned {n} times', gapsNone: 'No concepts are mentioned without a note.',
+    misTitle: 'Notes whose folder does not match their content ({n})', misNote: 'This note sits in folder A, but the algorithm finds it closer to notes in folder B. No need to move files — the generated map groups it by content.',
+    thCurrentFolder: 'Current folder', thFlowCommunity: 'Folder it resembles', misNone: 'No obvious folder/content mismatches.',
+    helpTitle: 'How was this map made?',
+    help1: '<b>1. Read-only scan</b>: reads Markdown / Obsidian notes without changing them ({backend}; turns text into {dim}-dimensional numbers).',
+    help2: '<b>2. Build a network</b>: connects notes that link to each other explicitly, plus notes with similar content.',
+    help3: '<b>3. Compare groupings</b>: asks which grouping explains the notes with fewer words — existing folders or automatic topic grouping (this is the Infomap map equation).',
+    help4: '<b>4. Find bridges and repetition</b>: measures how far the content has to travel from one topic to another — far apart means a bridge; bunched together means repetition (curvature).',
+    help5: '<b>5. Lay out a hex map</b>: similar notes go into neighboring cells; places where neighbors differ a lot get a thick border (a boundary).',
+    subLine: '{date} · {n} notes · {backend} · zero LLM calls'
   }
 };
 let lang = 'zh';

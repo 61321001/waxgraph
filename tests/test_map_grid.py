@@ -65,11 +65,13 @@ class TestZoomableMapHtml(unittest.TestCase):
 
     def test_chinese_default_with_language_toggle(self):
         self.assertIn('<html lang="zh-CN">', self.html)
-        self.assertIn('<title>WaxGraph · 六边形知识地图</title>', self.html)
+        self.assertIn('<title>WaxGraph · 知识地图</title>', self.html)
         self.assertIn('id="langBtn"', self.html)
-        self.assertIn("data-i18n=\"layerRealm\">领域</button>", self.html)
-        self.assertIn('placeholder="搜索标题 / 文件夹…"', self.html)
-        self.assertIn("legendRealms: 'Infomap 自组织领域（共 {n} 个）'", self.html)
+        self.assertIn("data-i18n=\"layerRealm\" data-i18n-title=\"layerRealmTip\">主题领域</button>", self.html)
+        self.assertIn('placeholder="搜索标题或文件夹…"', self.html)
+        self.assertIn("legendRealms: '自动整理出的主题领域（共 {n} 个）'", self.html)
+        self.assertIn("tabCell: '格子'", self.html)
+        self.assertIn("legendCurv: '连接松紧（蓝 = 跨主题连接，红 = 内容重复抱团）'", self.html)
         self.assertIn("langButton: 'English'", self.html)
         self.assertIn("langButton: '中文'", self.html)
         self.assertIn("function setLang(l) {", self.html)

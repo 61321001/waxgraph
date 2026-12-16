@@ -2,18 +2,18 @@
 
 # MCP Integration Guide
 
-WaxGraph ships with a **pure-stdlib MCP server** (`waxgraph serve --db <path>`) speaking JSON-RPC 2.0 over `stdio` — zero extra packages required.
+Think of MCP as a standard plug that lets an AI assistant call outside tools. WaxGraph includes a small MCP service (`waxgraph serve --db <database path>`) that uses only Python's standard library, so no extra packages are required.
 
-## 1. Build Your Vault Graph First
+## 1. Build a searchable knowledge base first
 
 ```bash
 waxgraph build /path/to/your/vault
 # Creates /path/to/your/vault/.waxgraph/waxgraph.db + honeycomb_map.html + diagnosis.md
 ```
 
-`--foundation-categories <cat,...>` is optional: it marks notes of those categories as foundation notes for the Bridge Zone. Without it, `wax_search` returns a single ranked list — any Markdown vault works with no metadata at all.
+`--foundation-categories <cat,...>` is optional: it treats notes in those folders/categories as “foundational reference material”. Search then returns working notes first and adds at most 3 reference notes. Without it, you get a single ranked list — any Markdown folder works with no setup.
 
-## 2. Connect Any MCP-Compatible Agent
+## 2. Add the service to an AI assistant that supports MCP
 
 ### Claude Code / Cursor / Windsurf (`mcp.json`)
 
@@ -49,20 +49,20 @@ waxgraph build /path/to/your/vault
           - /path/to/your/vault
 ```
 
-## 3. Exposed MCP Tools (5)
+## 3. The 5 tools available to the AI assistant
 
-`waxgraph serve` is **read-only by default**: it exposes only `wax_search`, `wax_neighbors` and `wax_status`. Add `--allow-write` to the arguments above to expose the two write tools. Call them only after explicit human confirmation; the server cannot verify that a human approved a write, and `actor` is a self-reported label, not authentication.
+`waxgraph serve` is **read-only by default**: it only exposes “search”, “inspect neighbours” and “look at overall state”; it does not change any data. Add `--allow-write` to the arguments above to expose the two write tools. Get explicit human confirmation before calling a write tool; the server cannot check whether a human agreed, and `actor` is a self-reported name, not a login.
 
-| Tool | Read / Write | Purpose |
+| Tool | Read / Write | Plain-language purpose |
 |---|---|---|
-| `wax_search` | Read (+ log) | Hybrid FTS5 BM25 + Name RRF → Personalized PageRank (single ranked list, or opt-in Main Zone + max 3 Foundation Bridges) |
-| `wax_neighbors` | Read | Inspect any note/entity's 5D pheromones (`ring/energy/info_gain/tension/curvature`) and neighbors |
-| `wax_status` | Read | Live hive pulse: node/edge counts, three-ring distribution, top-energy nodes, pending hypotheses |
-| `wax_feedback` | Write (opt-in) | One accepted vote per actor per edge (`actor`, `evidence`, optional `idem_key`); a hypothesis is promoted only after distinct actors meet the threshold; `rejected` expires, retracts or downweights |
-| `wax_sleep` | Write (opt-in) / Dry-run | Trigger NREM consolidation (`dry_run: true` by default for safe preview) |
+| `wax_search` | Read (+ one log entry) | Finds notes by keyword and content, then follows links outward. One ranked list by default; with foundation categories set, returns working notes first and up to 3 reference notes |
+| `wax_neighbors` | Read | Shows the links around a note or concept, how strong they are, and whether the note is active, central, foundational or an automatic log |
+| `wax_status` | Read | Shows the overall state: note and link counts, the four note rings, the most active notes, and links still waiting for confirmation |
+| `wax_feedback` | Write (needs `--allow-write`) | Rates a link as useful or wrong. Repeated “useful” votes from the same person count once. Supply who (`actor`), the reason (`evidence`) and an optional retry key (`idem_key`). A confirmed link that gets rejected is withdrawn |
+| `wax_sleep` | Write (needs `--allow-write`) / preview | Runs one tidy-up: backs up first, lets unused links fade, expires stale guessed links and reconnects related notes. Defaults to `dry_run: true` (preview only) |
 
 ## 4. Related Documents
 
-- [Architecture and theoretical foundations](architecture.md) — how each mathematical pillar maps to code
-- [The theory article](theory.md) — why partitioned retrieval works the way it does
-- [Contributing guide](../CONTRIBUTING.md) — how to add a new embedding backend
+- [How WaxGraph is designed](architecture.md) — plain-language glossary and which code does what
+- [The theory article](theory.md) — why these design choices were made (starts with a plain-language overview)
+- [Contributing guide](../CONTRIBUTING.md) — how to change code or add a new text representation

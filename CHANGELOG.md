@@ -6,6 +6,13 @@ All notable changes to WaxGraph are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.4] - 2026-12-16
+
+### Changed
+
+- **Plain-language UI and documentation.** The interactive map, README (Chinese and English), architecture notes, MCP guide, contributing guide and the opening of the theory article now explain ideas in everyday words first. Map UI text now says “主题领域”, “笔记圈层”, “信息量”, “知识缺口”, “连接松紧”, “内容分界线” and “怎么算的”, with hover hints; the help panel explains the map without assuming maths. Technical names remain in parentheses or the linked long-form theory so accuracy is not lost.
+- **A plain-language glossary.** README tables, the architecture page and the start of both theory articles now translate terms such as map equation/Infomap, curvature, effective rank, SOM and PageRank into everyday language.
+
 ## [0.2.3] - 2026-12-16
 
 ### Changed
