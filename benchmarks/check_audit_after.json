@@ -1,7 +1,7 @@
 {
   "meta": {
-    "generated_at": "2026-12-16T14:17:14+08:00",
-    "git_commit": "e7696334a61e7b84fc049bb1189185aeb15b843f",
+    "generated_at": "2026-12-16T15:19:56+08:00",
+    "git_commit": "2ade955eba1f76ab0a129010e50992d522bcf336",
     "dirty": true,
     "manifest_sha256": "2e8a5af3406a2a6757feaa8c5f2a9e321d57d9883e7a7d127fab7f61c1e951e7",
     "vault": "C:\\Users\\admin\\Documents\\deepseek-harness\\default-workspace\\waxgraph\\examples\\demo-vault",
@@ -441,8 +441,8 @@
           {
             "path": "projects/audit-h6.md",
             "is_new": true,
-            "chars": 666,
-            "unique_tokens": 396,
+            "chars": 696,
+            "unique_tokens": 411,
             "sentences": 7,
             "body_changed": true,
             "duplicate_of": "reference/complexity/complex-adaptive-systems.md",
@@ -480,7 +480,7 @@
           {
             "path": "projects/audit-t1.md",
             "is_new": true,
-            "chars": 308,
+            "chars": 325,
             "unique_tokens": 264,
             "sentences": 5,
             "body_changed": true,
@@ -510,8 +510,8 @@
           {
             "path": "projects/audit-t1.md",
             "is_new": true,
-            "chars": 0,
-            "unique_tokens": 0,
+            "chars": 17,
+            "unique_tokens": 15,
             "sentences": 0,
             "body_changed": true,
             "duplicate_of": null,
@@ -549,7 +549,7 @@
           {
             "path": "projects/audit-t2.md",
             "is_new": true,
-            "chars": 297,
+            "chars": 305,
             "unique_tokens": 242,
             "sentences": 6,
             "body_changed": true,
@@ -579,8 +579,8 @@
           {
             "path": "projects/audit-t2.md",
             "is_new": true,
-            "chars": 0,
-            "unique_tokens": 0,
+            "chars": 8,
+            "unique_tokens": 6,
             "sentences": 0,
             "body_changed": true,
             "duplicate_of": null,
@@ -618,7 +618,7 @@
           {
             "path": "projects/audit-t3.md",
             "is_new": true,
-            "chars": 309,
+            "chars": 319,
             "unique_tokens": 252,
             "sentences": 6,
             "body_changed": true,
@@ -648,8 +648,8 @@
           {
             "path": "projects/audit-t3.md",
             "is_new": true,
-            "chars": 74,
-            "unique_tokens": 39,
+            "chars": 84,
+            "unique_tokens": 46,
             "sentences": 1,
             "body_changed": true,
             "duplicate_of": null,

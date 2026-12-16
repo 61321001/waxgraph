@@ -46,8 +46,8 @@ SUBSTANCE_MIN_UNIQUE_TOKENS = 35
 SUBSTANCE_MIN_SENTENCES = 2
 DUPLICATE_JACCARD = 0.80
 
-_WIKILINK_RE = re.compile(r"!?\[\[[^\]]*\]\]")
-_MDLINK_RE = re.compile(r"!?\[[^\]]*\]\([^)]*\)")
+_WIKILINK_RE = re.compile(r"(!?)\[\[([^\]]*)\]\]")
+_MDLINK_RE = re.compile(r"(!?)\[([^\]]*)\]\([^)]*\)")
 _SENTENCE_RE = re.compile(r"[。！？!?]|\.(?=\s|$)")
 
 
@@ -60,13 +60,30 @@ def _now_iso() -> str:
 
 
 def _content_text(text: str | None) -> str:
-    """Strip markdown scaffolding and links, leaving only prose-ish text."""
+    """Strip markdown scaffolding, keeping prose and link display labels.
+
+    Keeping labels matters for stability: wrapping an existing word in a
+    wikilink (``术语`` -> ``[[术语]]``) is a link edit, not new prose, so the
+    body hash must not change.  Images remain stripped.
+    """
+    def _wiki(match: re.Match[str]) -> str:
+        if match.group(1) == "!":
+            return " "
+        inner = match.group(2)
+        label = inner.split("|", 1)[1] if "|" in inner else inner.split("#", 1)[0]
+        return f" {label} "
+
+    def _mdlink(match: re.Match[str]) -> str:
+        if match.group(1) == "!":
+            return " "
+        return f" {match.group(2)} "
+
     t = text or ""
     t = re.sub(r"\A---\s*\n.*?\n---\s*\n", "", t, flags=re.S)
     t = re.sub(r"```.*?```", " ", t, flags=re.S)
     t = re.sub(r"`[^`]*`", " ", t)
-    t = _WIKILINK_RE.sub(" ", t)
-    t = _MDLINK_RE.sub(" ", t)
+    t = _WIKILINK_RE.sub(_wiki, t)
+    t = _MDLINK_RE.sub(_mdlink, t)
     t = re.sub(r"^\s{0,3}#{1,6}\s.*$", " ", t, flags=re.M)
     t = re.sub(r"^\s*>\s?", " ", t, flags=re.M)
     t = re.sub(r"^\s*[-*+]\s+", " ", t, flags=re.M)
@@ -378,7 +395,7 @@ def compare(baseline: dict[str, Any], docs, analysis: dict[str, Any], rep: dict[
     }
 
 
-def render(res: dict[str, Any], lang: str = "en") -> str:
+def render(res: dict[str, Any], lang: str = "zh") -> str:
     zh = lang == "zh"
     b, c = res["baseline"], res["current"]
     ch = res["changes"]

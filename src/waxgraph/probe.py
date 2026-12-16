@@ -338,7 +338,7 @@ def build_degenerate(src: str, dst: str, docs, new_idx, old_idx,
 # --------------------------------------------------------------------------- #
 # render
 # --------------------------------------------------------------------------- #
-def render(rep: dict, lang: str = "en") -> str:
+def render(rep: dict, lang: str = "zh") -> str:
     zh = lang == "zh"
     s1, s2, s3 = rep["s1"], rep["s2"], rep["s3"]
     L = ["", "━" * 70,

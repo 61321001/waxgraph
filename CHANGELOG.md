@@ -6,6 +6,13 @@ All notable changes to WaxGraph are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.1] - 2026-12-16
+
+### Changed
+
+- **中文为主，英文为辅。** `waxgraph analyse` / `check` / `questions` now default to Chinese output (`--lang en` switches to English), and the render defaults follow suit. The main README is now Chinese; English moved to `README.en.md` (the old `README.zh-CN.md` is a small redirect). PyPI's README is generated from the Chinese main README.
+- **Linkification is not a substantive prose change.** `check` now keeps wiki/markdown-link display labels when it strips syntax for the body hash. Wrapping existing words in `[[...]]` therefore no longer flips the body hash or lets a link-only edit count as a substantive note. (Link hygiene remains a graph-level improvement reported by `explicit_edges` / dangling-link counts, not by this prose gate.)
+
 ## [0.2.0] - 2026-12-16 (beta)
 
 ### Added

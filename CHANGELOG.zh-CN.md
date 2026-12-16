@@ -6,6 +6,13 @@
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)，版本号遵循
 [语义化版本](https://semver.org/spec/v2.0.0.html)。
 
+## [0.2.1] - 2026-12-16
+
+### 变更
+
+- **中文为主，英文为辅。** `waxgraph analyse` / `check` / `questions` 现在默认输出中文（`--lang en` 切到英文），渲染函数的默认语言同步调整。主 README 改为中文；英文移到 `README.en.md`（旧的 `README.zh-CN.md` 留一个小重定向）。PyPI 的 README 从中文主 README 生成。
+- **把纯文本改成链接不算实质正文改动。** `check` 计算正文哈希时现在保留 wiki / Markdown 链接的显示文字，因此在既有词外面加 `[[...]]` 不再改变正文哈希，也不会让纯链接整理被当成实质性笔记。链接卫生仍是图层面的改进，由 `explicit_edges` 与悬空链接数等指标报告，不由这个正文门判定。
+
 ## [0.2.0] - 2026-12-16（beta）
 
 ### 新增

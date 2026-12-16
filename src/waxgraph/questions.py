@@ -218,7 +218,7 @@ def _evidence_line(q: dict[str, Any], lang: str) -> str:
     return ("；" if zh else "; ").join(parts)
 
 
-def render_markdown(qs: list[dict[str, Any]], lang: str = "en", vault_name: str = "",
+def render_markdown(qs: list[dict[str, Any]], lang: str = "zh", vault_name: str = "",
                     n_docs: int | None = None, elapsed: str | float | None = None) -> str:
     zh = lang == "zh"
     L = ["", "━" * 70,

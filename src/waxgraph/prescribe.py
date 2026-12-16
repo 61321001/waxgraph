@@ -236,7 +236,7 @@ def _evidence_lines(p: dict[str, Any], lang: str) -> list[str]:
     return []
 
 
-def render_markdown(pres: list[dict[str, Any]], lang: str = "en") -> str:
+def render_markdown(pres: list[dict[str, Any]], lang: str = "zh") -> str:
     zh = lang == "zh"
     L = ["", "━" * 70,
          "  处方（最多 5 条，全部带证据）" if zh else "  Prescriptions (at most 5, each with evidence)",

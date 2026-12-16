@@ -2,96 +2,96 @@
 
 # 🐝 WaxGraph
 
-**Self-organizing knowledge cartography & graph MCP for Markdown / Obsidian.**  
-*Math first. Zero source mutation. Sleep-consolidated.*
+**面向 Markdown / Obsidian 知识库的蜂巢自组织制图与图谱 MCP 引擎**  
+*数学先行 · 原文件零改动 · 计算睡眠自代谢*
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-amber.svg)](https://github.com/61321001/waxgraph/blob/main/LICENSE)
 [![CI](https://github.com/61321001/waxgraph/actions/workflows/ci.yml/badge.svg)](https://github.com/61321001/waxgraph/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/waxgraph.svg)](https://pypi.org/project/waxgraph/)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://github.com/61321001/waxgraph/blob/main/pyproject.toml)
-[![Dependencies: NumPy only](https://img.shields.io/badge/Deps-NumPy%20only-green.svg)](https://github.com/61321001/waxgraph/blob/main/pyproject.toml)
-[![MCP Ready](https://img.shields.io/badge/MCP-stdio%20built--in-purple.svg)](https://github.com/61321001/waxgraph/blob/main/docs/mcp-integration.md)
+[![仅依赖 NumPy](https://img.shields.io/badge/Deps-NumPy%20only-green.svg)](https://github.com/61321001/waxgraph/blob/main/pyproject.toml)
+[![内置标准 MCP](https://img.shields.io/badge/MCP-stdio%20built--in-purple.svg)](https://github.com/61321001/waxgraph/blob/main/docs/mcp-integration.zh-CN.md)
 
-**English** · [简体中文](https://github.com/61321001/waxgraph/blob/main/README.zh-CN.md)
+**简体中文（主）** · [English](https://github.com/61321001/waxgraph/blob/main/README.en.md)
 
-> **0.2.0 beta.** `waxgraph check` reports a **structural signal**, not proof that a note is useful. In the pre-registered paired audit, the hardened gate accepted 0 of 10 fake edits and 10 of 10 substantive notes on the demo vault (see [`benchmarks/check_audit.py`](https://github.com/61321001/waxgraph/blob/main/benchmarks/check_audit.py)). A public ground-truth benchmark, seed-variance runs and a real-writer pilot are still pending; older numbers from a private corpus are marked as not reproducible in the theory docs.
+> **0.2.1（beta）· 中文为主，英文为辅。** `analyse` / `check` / `questions` 默认输出中文（加 `--lang en` 切换英文）；主 README 为中文，英文版在 [`README.en.md`](https://github.com/61321001/waxgraph/blob/main/README.en.md)。`waxgraph check` 报告的是**结构信号**，不证明一篇笔记有用。在预登记的配对审计中，加固后的门在演示库上拒绝了 10/10 个假改，接受了 10/10 篇实质笔记（见 [`benchmarks/check_audit.py`](https://github.com/61321001/waxgraph/blob/main/benchmarks/check_audit.py)）。公开真值基准、seed 方差实验与真实写作者 pilot 仍待完成；理论文档里来自私有语料的旧数字已标为不可复现。
 
-[Architecture](https://github.com/61321001/waxgraph/blob/main/docs/architecture.md) · [MCP Setup](https://github.com/61321001/waxgraph/blob/main/docs/mcp-integration.md) · [Theory (long-form)](https://github.com/61321001/waxgraph/blob/main/docs/theory.md) · [Contributing](https://github.com/61321001/waxgraph/blob/main/CONTRIBUTING.md) · [Changelog](https://github.com/61321001/waxgraph/blob/main/CHANGELOG.md)
+[架构与理论基础](https://github.com/61321001/waxgraph/blob/main/docs/architecture.zh-CN.md) · [MCP 接入指南](https://github.com/61321001/waxgraph/blob/main/docs/mcp-integration.zh-CN.md) · [《背后的理论》长文](https://github.com/61321001/waxgraph/blob/main/docs/theory.zh-CN.md) · [贡献指南](https://github.com/61321001/waxgraph/blob/main/CONTRIBUTING.zh-CN.md) · [更新日志](https://github.com/61321001/waxgraph/blob/main/CHANGELOG.zh-CN.md)
 
 </div>
 
 ---
 
-![WaxGraph Hexagonal Honeycomb Map on the 72-note Demo Vault](https://github.com/61321001/waxgraph/raw/main/assets/demo_honeycomb_map.png)
+![WaxGraph 在 72 篇公开示例库上生成的六边形蜂巢知识地图](https://github.com/61321001/waxgraph/raw/main/assets/demo_honeycomb_map.png)
 
-## Why WaxGraph?
+## 为什么做 WaxGraph？
 
-Most AI knowledge tools fall into two traps:
-1. **LLM-Wiki rewriters** burn tokens rewriting your Markdown on every ingest, silently drift over months, and risk corrupting notes you actually care about.
-2. **Heavy GraphRAG stacks** require Neo4j/Docker and thousands of LLM extraction calls, yet still drown active project notes in reference noise and suffer from **edge bloat** over time.
+当前 AI 知识库工具普遍存在两类痛点：
+1. **LLM-Wiki 改写派**：每次入库都让大模型重写你的 Markdown，长期运行容易幻觉自强化，而且很多用户不放心让 AI 直接修改自己的原始笔记。
+2. **重型 GraphRAG 派**：动辄依赖 Neo4j / Docker 和海量 LLM 抽三元组调用，却依然解决不了“百科噪音淹没实战笔记”和“图谱越长越噪（边膨胀）”的问题。
 
-**WaxGraph takes inspiration from how honeybees build combs** — no global blueprint, no central architect: bees read local geometric cues in shared **wax** (*stigmergy*), minimize wax per unit storage (*Minimum Description Length*), self-segregate into concentric **brood / pollen / honey** zones (*Camazine 1991*), and prune weak traces over time.
+**WaxGraph 借鉴蜜蜂造巢的科学机制**：蜂群没有全局图纸，而是把局部信号刻在共享的**蜂蜡（Wax）**基质上实现踪迹协调（Stigmergy），以最少蜂蜡围出最大容积（最小描述长度 MDL），自发涌现出**内环育儿区 / 中环花粉带 / 外环储蜜区**三环结构（Camazine 1991），并靠正负反馈持续代谢。
 
-**Works on any folder of Markdown notes.** No frontmatter, tags, categories, or folder conventions are required — frontmatter (`title`, `aliases`, `ring`, …) and Obsidian wikilinks are optional extras. Structure comes from the text, links, and embeddings themselves.
+**适用于任意 Markdown 笔记文件夹。** 不要求任何 frontmatter、标签、分类或目录约定——frontmatter（`title`、`aliases`、`ring` 等）与 Obsidian 双链都是可选的。结构完全来自文本、链接与嵌入本身。
 
-| Dimension | Typical LLM Wiki | Heavy GraphRAG | **WaxGraph** |
+| 维度 | 常见 LLM Wiki | 重型 GraphRAG | **WaxGraph** |
 |---|---|---|---|
-| **Original Markdown files** | Rewritten by LLM | Static | **Strictly read-only** (all state in rebuildable `.waxgraph/`) |
-| **First map & health scan** | Needs API keys | Needs API keys + DB | **0 LLM calls, <1s** (pure NumPy TF-IDF-SVD default) |
-| **Human panorama** | Folder tree / hairball | None | **Offline Hexagonal Honeycomb Map HTML (zoom & pan) + `_maps/` MOC** |
-| **Retrieval separation** | Flat ranking | Mixed communities | **Partitioned PPR** (opt-in): one ranked list by default; `--foundation-categories` splits off max 3 Foundation Bridges |
-| **What to do next** | Generic tips | No guidance | **`waxgraph analyse`**: three-sentence checkup + up to 5 evidence-backed prescriptions (`--lang en/zh`) |
-| **Did it help?** | No idea | No idea | **`waxgraph check`**: compares with a saved baseline and reports a structural signal (only substantive notes count; not proof of usefulness) |
-| **What to write** | Generic prompts | None | **`waxgraph questions`**: dangling holes and cross-domain topics expanded into one/two/three question skeletons (0 LLM) |
-| **Long-term entropy control** | Ungardened drift | Edge bloat | **NREM Sleep + Validation-Gated Hebbian decay + rejection memory** |
-| **Dependencies** | Frameworks + LLM | Neo4j / Docker / LLM | **Only `numpy`** (graph, sleep & MCP server are pure Python stdlib) |
+| **原始 Markdown 文件** | 被 LLM 直接改写 | 静态只读 | **严格只读零改动**（全部状态落在可重建 `.waxgraph/`） |
+| **首次全景体检与制图** | 需 API Key | 需 API Key + 图数据库 | **零 LLM 调用、秒级出图**（内置纯 NumPy TF-IDF-SVD） |
+| **人类宏观导航** | 文件夹 / 毛线球力导向图 | 缺宏观地图 | **离线交互式六边形蜂巢地图 HTML（可缩放、拖动）+ `_maps/` 导航页** |
+| **检索防污染** | 扁平混排 | 社区混排 | **分区个性化 PageRank**（可选）：默认单一排序列表；`--foundation-categories` 可切出最多 3 条基础理论辅区 |
+| **下一步做什么** | 泛泛建议 | 没有指引 | **`waxgraph analyse`**：三句话体检 + 最多 5 条带证据的处方（支持 `--lang en/zh`） |
+| **写了有没有用？** | 不知道 | 不知道 | **`waxgraph check`**：拿保存的基线比对并报告结构信号（只计实质性的笔记；不证明有用） |
+| **写什么？** | 泛泛提示 | 没有 | **`waxgraph questions`**：把悬空洞和跨界选题展开成「一 / 二 / 三」问题骨架（零 LLM） |
+| **长期防腐烂** | 失管维基漂移 | 边膨胀 | **NREM 睡眠巩固 + 验证门控赫布学习 + 持久拒绝记忆** |
+| **安装依赖** | 重框架 + LLM | Neo4j / Docker | **仅依赖 `numpy`**（图谱、睡眠与 MCP 服务全部纯标准库） |
 
 ---
 
-## Install
+## 安装
 
 ```bash
 pip install waxgraph
 ```
 
-Requires Python 3.10+ and NumPy; nothing else. Tested on 3.10 through 3.13.
+只要求 Python 3.10+ 和 NumPy，没有别的依赖。已在 3.10–3.13 上验证。
 
-Want it off your shell path? `pipx install waxgraph` works too. Working on the code itself:
+不想装进全局环境？`pipx install waxgraph` 也可以。要改代码的话：
 
 ```bash
 git clone https://github.com/61321001/waxgraph.git
 cd waxgraph && pip install -e .
 ```
 
-## 60-Second Quickstart
+## 60 秒上手
 
 ```bash
-# 1. Zero-LLM mathematical CT scan on the included 72-note Demo Vault (<1 second)
+# 1. 零 LLM 数学透视：对内置 72 篇公开示例库做 CT 扫描（<1 秒）
 waxgraph scan examples/demo-vault --out .demo-out
-# -> Open .demo-out/honeycomb_map.html in your browser!
-# -> Inspect .demo-out/diagnosis.md and .demo-out/_maps/_Index.md
+# → 浏览器直接打开 .demo-out/honeycomb_map.html 查看交互式蜂巢地图
+# → 查看 .demo-out/diagnosis.md（熵诊报告）与 .demo-out/_maps/_Index.md（可读导航层）
 
-# 2. Build the single-file SQLite graph (still zero API keys)
+# 2. 构建单文件 SQLite 图谱（依然零 API Key）
 waxgraph build examples/demo-vault --db .demo-out/waxgraph.db --foundation-categories reference
 
-# 3. Three-sentence checkup + up to 5 evidence-backed prescriptions (0 LLM)
-waxgraph analyse examples/demo-vault --save   # --save records a baseline
+# 3. 三句话体检 + 最多 5 条带证据的处方（零 LLM）
+waxgraph analyse examples/demo-vault --save   # --save 记录一个基线
 
-# 4. After writing a note: structural check (exit 0 = structural signal accepted, 2 = not accepted; not proof of usefulness)
+# 4. 写完一篇笔记后：结构检查（退出码 0 = 结构信号通过，2 = 未通过；不证明有用）
 waxgraph check examples/demo-vault
 
-# 5. Turn a hole or a cross-domain topic into a one/two/three question skeleton
+# 5. 把一个洞或跨界选题展开成「一 / 二 / 三」问题骨架
 waxgraph questions examples/demo-vault --out .demo-out/questions.md
 
-# 6. Query with partitioned Personalized PageRank
+# 6. 体验分区个性化 PageRank 检索
 waxgraph search "索引策略 剥离模板" --db .demo-out/waxgraph.db
 
-# 7. Run a dry-run NREM sleep consolidation & view the hive pulse
+# 7. 干跑一次 NREM 睡眠巩固 & 查看蜂巢脉搏
 waxgraph sleep --db .demo-out/waxgraph.db --vault examples/demo-vault --dry-run
 waxgraph status --db .demo-out/waxgraph.db
 ```
 
-Want neural embeddings instead of the zero-dependency `tfidf` default? Plug in local Ollama, any OpenAI-compatible endpoint, or precomputed `.npz` vectors:
+需要更强的语义向量时，可无缝切换本地 Ollama、任意 OpenAI 兼容接口或预计算 `.npz` 向量：
 
 ```bash
 waxgraph scan ./my-vault --embedder ollama --model nomic-embed-text
@@ -101,25 +101,25 @@ waxgraph scan ./my-vault --embedder npz --npz ./vectors.npz
 
 ---
 
-## Live Benchmark on `examples/demo-vault` (72 Notes, 0 LLM Calls)
+## 内置示例库实测结果（72 篇笔记，零 LLM 调用）
 
-Every number below is reproduced directly from `waxgraph scan` + `waxgraph build --foundation-categories reference` on the included public demo vault:
+在仓库自带的 `examples/demo-vault`（6 篇项目笔记 + 55 篇五学科基础条目 + 8 篇周报 + 3 篇含悬空引用的草稿）上实测（`scan` + `build --foundation-categories reference`）：
 
-- **Scan time**: `0.42s` (`tfidf-svd`, 72 notes / 166 chunks, **0 API calls**)
-- **Map Equation (Infomap)**: Flat `6.0984` → Folder tree (8 folders) `5.6068 (-8.1%)` → **Self-organized Infomap (7 realms) `5.2975 (-13.1%)`**; 2D Structural Entropy $H^2$: `4.4588 → 4.2690` bits
-- **Hexagonal SOM**: `5×7` lattice, **topographic error = `0.000`**
-- **Boilerplate vs. Content Audit**: Detects `29%` recurring template lines in `journal/` while proving content Effective Rank is `7.9 / 8` (distinct weekly content, not duplicate)
-- **Auto-discovered Hidden Cross-Domain Bridges** (stored as `hypothesis`, never silently trusted):
-  - `睡眠与记忆巩固` (`biology`) ⇄ `间隔重复与记忆巩固` (`cognition`), $\kappa = -0.108$
-  - `亲缘选择与利他行为` (`biology`) ⇄ `演化博弈论` (`economics`), $\kappa = -0.039$
-- **Partitioned retrieval** (with `--foundation-categories reference` at build time):
-  - `waxgraph search "索引策略 剥离模板"` returns active project notes in `Main Zone` and recalls at most 3 theory skeletons in `Bridge Zone`
+- **扫描速度**：`0.42 秒`（默认 `tfidf-svd`，72 篇 / 166 块，**0 次 LLM 调用**）
+- **信息论压缩（地图方程 Infomap）**：无结构 `6.0984` → 现有 8 个目录 `5.6068（-8.1%）` → **Infomap 自组织 7 个领域 `5.2975（-13.1%）`**；二维结构熵 $H^2$：`4.4588 → 4.2690` 比特
+- **六边形蜂巢地图（Hex-SOM）**：`5×7` 六边形格网，**拓扑误差 `0.000`**
+- **模板与冗余诊断**：自动检出 `journal/` 含 `29%` 固定模板行，同时测出剥离模板后的词频有效秩为 `7.9 / 8`（证明周报内容本身不重复）
+- **自动发现跨学科隐性桥梁**（自动进入 `hypothesis` 待验证池，绝不盲目信任）：
+  - `睡眠与记忆巩固`（生物学）⇄ `间隔重复与记忆巩固`（认知科学），$\kappa = -0.108$
+  - `亲缘选择与利他行为`（生物学）⇄ `演化博弈论`（经济学），$\kappa = -0.039$
+- **分区检索**（构建时加 `--foundation-categories reference`）：
+  - `waxgraph search "索引策略 剥离模板"` 在主区返回活跃项目笔记，辅区最多召回 3 条理论骨架
 
 ---
 
-## Connect to Claude Code, Cursor, Windsurf, or DeepSeek Harness (MCP)
+## 一键接入 Claude Code / Cursor / Windsurf / DeepSeek Harness（MCP）
 
-WaxGraph includes a **pure-stdlib MCP server** (`stdio` JSON-RPC 2.0) exposing 5 tools. **`serve` is read-only by default**: it exposes only `wax_search`, `wax_neighbors` and `wax_status`. Add `--allow-write` to expose `wax_feedback` and `wax_sleep`; ask a human to confirm before calling them. `wax_feedback` counts one accepted vote per actor per edge — supply `actor`, `evidence` and an optional `idem_key` — and a rejected verified edge is retracted.
+WaxGraph 内置**纯标准库 MCP Server**（`stdio` JSON-RPC 2.0），共 5 个工具。**`serve` 默认只读**：只暴露 `wax_search`、`wax_neighbors`、`wax_status`；加 `--allow-write` 才会暴露 `wax_feedback` 与 `wax_sleep`，调用前请先取得真人的确认。`wax_feedback` 对同一条边只计每位 actor 的一票——请提供 `actor`、`evidence` 和可选的 `idem_key`——被否决的已验证边会被撤回。
 
 ```json
 {
@@ -136,38 +136,24 @@ WaxGraph includes a **pure-stdlib MCP server** (`stdio` JSON-RPC 2.0) exposing 5
 }
 ```
 
-See [the MCP integration guide](https://github.com/61321001/waxgraph/blob/main/docs/mcp-integration.md) for full client configs.
+完整配置见 [MCP 接入指南](https://github.com/61321001/waxgraph/blob/main/docs/mcp-integration.zh-CN.md)，底层数学与控制论原理见[架构与理论基础](https://github.com/61321001/waxgraph/blob/main/docs/architecture.zh-CN.md)。
 
 ---
 
-## Scientific Foundations
-
-WaxGraph integrates ten research traditions into a minimal, readable Python codebase (see [the architecture notes](https://github.com/61321001/waxgraph/blob/main/docs/architecture.md)):
-
-- **Map Equation (Infomap)** & **2D Structural Entropy ($H^2$)** — optimal hierarchical navigation compression
-- **Ollivier-Ricci Curvature ($\kappa$)** via log-domain Sinkhorn OT — separates redundant clusters from cross-domain bridges
-- **Burt's Structural Holes** & **Roy–Vetterli Effective Rank** — detects cross-disciplinary hubs and stream boilerplate
-- **Hexagonal Kohonen SOM + U-Matrix** — topology-preserving 2D honeycomb knowledge map
-- **Stigmergy & Camazine Three-Ring Self-Organization** — local 5D pheromone metabolism (`ring`, `energy`, `info_gain`, `tension`, `curvature`)
-- **HippoRAG 2 Partitioned PPR** — associative retrieval that can keep foundation hubs out of the main ranking
-- **Computational Sleep (NREM)**, **Validation-Gated Hebbian Learning**, and **Optimistic CAS Locking**
-
----
-
-## Community
+## 社区与治理
 
 | | |
 |---|---|
-| **Contributing** | [CONTRIBUTING.md](https://github.com/61321001/waxgraph/blob/main/CONTRIBUTING.md) — ground rules, how to add an embedding backend, how to report issues |
-| **Code of Conduct** | [CODE_OF_CONDUCT.md](https://github.com/61321001/waxgraph/blob/main/CODE_OF_CONDUCT.md) — Contributor Covenant 2.1, with extra rules about never posting someone else's vault |
-| **Security** | [SECURITY.md](https://github.com/61321001/waxgraph/blob/main/SECURITY.md) — private reporting, threat model, and what is explicitly out of scope |
-| **Changelog** | [CHANGELOG.md](https://github.com/61321001/waxgraph/blob/main/CHANGELOG.md) — Keep a Changelog format |
-| **Questions** | [GitHub Discussions](https://github.com/61321001/waxgraph/discussions) |
+| **参与贡献** | [CONTRIBUTING.zh-CN.md](https://github.com/61321001/waxgraph/blob/main/CONTRIBUTING.zh-CN.md) — 四条不可妥协的底线、如何新增向量后端、如何报问题 |
+| **行为准则** | [CODE_OF_CONDUCT.zh-CN.md](https://github.com/61321001/waxgraph/blob/main/CODE_OF_CONDUCT.zh-CN.md) — 基于 Contributor Covenant 2.1，并额外约定“绝不公开他人知识库内容” |
+| **安全策略** | [SECURITY.zh-CN.md](https://github.com/61321001/waxgraph/blob/main/SECURITY.zh-CN.md) — 私密上报渠道、威胁模型与明确不在范围内的情形 |
+| **更新日志** | [CHANGELOG.zh-CN.md](https://github.com/61321001/waxgraph/blob/main/CHANGELOG.zh-CN.md) — Keep a Changelog 格式 |
+| **使用提问** | [GitHub Discussions](https://github.com/61321001/waxgraph/discussions) |
 
-Security reports go through [private advisories](https://github.com/61321001/waxgraph/security/advisories/new), never a public issue.
+安全漏洞请走[私密上报](https://github.com/61321001/waxgraph/security/advisories/new)，不要开公开 issue。
 
 ---
 
-## License
+## 开源协议
 
-MIT © 2026 WaxGraph contributors. See [LICENSE](https://github.com/61321001/waxgraph/blob/main/LICENSE).
+MIT License © 2026 WaxGraph contributors，详见 [LICENSE](https://github.com/61321001/waxgraph/blob/main/LICENSE)。

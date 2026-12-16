@@ -24,7 +24,7 @@ ALLOW = {
     # GitHub owner id is public by design (repository URL in pyproject / README)
     "pyproject.toml": ["61321001"],
     "README.md": ["61321001"],
-    "README.zh-CN.md": ["61321001"],
+    "README.en.md": ["61321001"],
 }
 
 

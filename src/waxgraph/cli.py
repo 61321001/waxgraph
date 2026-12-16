@@ -211,7 +211,7 @@ def main(argv: list[str] | None = None) -> int:
     p_an.add_argument("vault", help="Path to Markdown / Obsidian vault directory")
     p_an.add_argument("--days", type=int, default=30, help="Recent-learning window in days")
     p_an.add_argument("--top", type=int, default=5, help="Max prescriptions (1-5, default 5)")
-    p_an.add_argument("--lang", choices=["en", "zh"], default="en", help="Output language")
+    p_an.add_argument("--lang", choices=["en", "zh"], default="zh", help="Output language (default: zh)")
     p_an.add_argument("--json", action="store_true", help="Machine-readable JSON output")
     p_an.add_argument("--out", default=None, help="Write to FILE (or DIRECTORY); stdout otherwise")
     p_an.add_argument("--embedder", default="tfidf", choices=["tfidf", "ollama", "openai", "npz"])
@@ -227,7 +227,7 @@ def main(argv: list[str] | None = None) -> int:
     p_ck.add_argument("vault", help="Path to Markdown / Obsidian vault directory")
     p_ck.add_argument("--baseline", default=None,
                       help="Baseline file (default <vault>/.waxgraph/analyse-baseline.json)")
-    p_ck.add_argument("--lang", choices=["en", "zh"], default="en", help="Output language")
+    p_ck.add_argument("--lang", choices=["en", "zh"], default="zh", help="Output language (default: zh)")
     p_ck.add_argument("--json", action="store_true", help="Machine-readable JSON output")
     p_ck.add_argument("--out", default=None, help="Write to FILE (or DIRECTORY); stdout otherwise")
     p_ck.add_argument("--embedder", default=None, choices=["tfidf", "ollama", "openai", "npz"],
@@ -241,7 +241,7 @@ def main(argv: list[str] | None = None) -> int:
     p_q.add_argument("vault", help="Path to Markdown / Obsidian vault directory")
     p_q.add_argument("--days", type=int, default=30, help="Recent-learning window in days (for sentence 1)")
     p_q.add_argument("--top", type=int, default=20, help="Max question skeletons (default 20)")
-    p_q.add_argument("--lang", choices=["en", "zh"], default="en", help="Output language")
+    p_q.add_argument("--lang", choices=["en", "zh"], default="zh", help="Output language (default: zh)")
     p_q.add_argument("--json", action="store_true", help="Machine-readable JSON output")
     p_q.add_argument("--out", default=None, help="Write to FILE (or DIRECTORY); stdout otherwise")
     p_q.add_argument("--embedder", default="tfidf", choices=["tfidf", "ollama", "openai", "npz"])

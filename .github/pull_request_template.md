@@ -32,6 +32,6 @@ waxgraph scan examples/demo-vault --out .tmp-out
 ## Checklist / 检查清单
 
 - [ ] Added or updated a test that fails without this change / 新增或更新了在缺少本变更时会失败的测试
-- [ ] Updated both `README.md` and `README.zh-CN.md` if user-facing behavior changed / 若影响用户可见行为，两份 README 均已更新
+- [ ] Updated both `README.md` (Chinese, primary) and `README.en.md` (English, secondary) if user-facing behavior changed / 若影响用户可见行为，中文主 README 与英文 README 均已更新
 - [ ] Updated both `docs/architecture.md` and `docs/architecture.zh-CN.md` if a method or data flow changed / 若涉及方法或数据流，两份架构文档均已更新
 - [ ] No new `ResourceWarning`s under `python -W error::ResourceWarning -m unittest` / 无新增 ResourceWarning

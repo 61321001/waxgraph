@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "waxgraph"
-version = "0.2.0"
-description = "Self-organizing knowledge cartography & graph MCP for Markdown/Obsidian — math first, zero mutation, sleep-consolidated."
+version = "0.2.1"
+description = "WaxGraph：面向 Markdown / Obsidian 知识库的蜂巢自组织制图与图谱 MCP（中文为主，离线可用）。"
 readme = "README.pypi.md"
 license = "MIT"
 license-files = ["LICENSE"]

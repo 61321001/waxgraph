@@ -171,6 +171,27 @@ class TestAcceptanceLoop(unittest.TestCase):
         self.assertFalse(res["accepted"])
         self.assertFalse(res["gates"]["substantive"])
 
+    def test_linkification_only_is_not_a_substantive_change(self):
+        self._save()
+        p = os.path.join(self.vault, "projects", "living-hive-metabolism.md")
+        with open(p, encoding="utf-8") as f:
+            old = f.read()
+        self.assertIn("神经科学", old)
+        with open(p, "w", encoding="utf-8", newline="\n") as f:
+            f.write(old.replace("神经科学", "[[神经科学]]", 1))
+        rc, res = self._check_json()
+        self.assertEqual(rc, 2)
+        self.assertFalse(res["accepted"])
+        self.assertFalse(res["gates"]["substantive"])
+        self.assertFalse(res["substance"][0]["body_changed"])
+
+    def test_cli_default_language_is_chinese(self):
+        self._save()
+        rc, out, _ = _run(["check", self.vault])
+        self.assertEqual(rc, 2)
+        self.assertIn("结构门控（仅结构信号，不证明知识变好）：未通过", out)
+        self.assertNotIn("Structural gate", out)
+
 
 if __name__ == "__main__":
     unittest.main()
