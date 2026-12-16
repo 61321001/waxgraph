@@ -51,13 +51,15 @@ waxgraph build /path/to/your/vault
 
 ## 3. Exposed MCP Tools (5)
 
+`waxgraph serve` is **read-only by default**: it exposes only `wax_search`, `wax_neighbors` and `wax_status`. Add `--allow-write` to the arguments above to expose the two write tools. Call them only after explicit human confirmation; the server cannot verify that a human approved a write, and `actor` is a self-reported label, not authentication.
+
 | Tool | Read / Write | Purpose |
 |---|---|---|
 | `wax_search` | Read (+ log) | Hybrid FTS5 BM25 + Name RRF → Personalized PageRank (single ranked list, or opt-in Main Zone + max 3 Foundation Bridges) |
 | `wax_neighbors` | Read | Inspect any note/entity's 5D pheromones (`ring/energy/info_gain/tension/curvature`) and neighbors |
 | `wax_status` | Read | Live hive pulse: node/edge counts, three-ring distribution, top-energy nodes, pending hypotheses |
-| `wax_feedback` | Write | Validation-gated Hebbian feedback (`accepted` promotes at threshold; `rejected` expires & remembers forever) |
-| `wax_sleep` | Write / Dry-run | Trigger NREM consolidation (`dry_run: true` by default for safe preview) |
+| `wax_feedback` | Write (opt-in) | One accepted vote per actor per edge (`actor`, `evidence`, optional `idem_key`); a hypothesis is promoted only after distinct actors meet the threshold; `rejected` expires, retracts or downweights |
+| `wax_sleep` | Write (opt-in) / Dry-run | Trigger NREM consolidation (`dry_run: true` by default for safe preview) |
 
 ## 4. Related Documents
 

@@ -5,8 +5,8 @@ Implements:
   2. geDIG Incremental Ingest Hook (`ingest_hook`) for newly added Markdown notes
   3. NREM Consolidation (`nrem`): rolling online SQLite backup -> retrieval_log harvest ->
      exponential energy decay -> Camazine three-ring hysteresis migration -> hypothesis promotion/expiry
-  4. Trustee Pre-Review (`trustee_review`): promotes evidence-backed foundation bridges automatically
-     while deferring active/project or ambiguous bridges to the user
+  4. Trustee Pre-Review (`trustee_review`): read-only candidate list for evidence-backed foundation
+     bridges; it never votes or promotes by itself
   5. Hive Pulse Status (`status_md`)
 """
 from __future__ import annotations
@@ -104,14 +104,44 @@ def record_feedback(
     dst: str | None = None,
     note: str = "",
     cfg_path: str | None = None,
+    actor: str = "",
+    evidence: str = "",
+    idem_key: str | None = None,
 ) -> dict[str, Any]:
-    """Validation-gated Hebbian learning on an edge (with persistent rejection memory)."""
+    """Validation-gated Hebbian learning on an edge (with persistent rejection memory).
+
+    ``actor`` is a caller-supplied label, not authenticated identity.  One
+    accepted vote per actor per edge is counted, so a single caller cannot
+    promote a hypothesis alone.  ``idem_key`` makes retries idempotent.
+    Rejecting a verified edge retracts it instead of only halving its weight.
+    """
     verdict = (verdict or "").strip().lower()
     if verdict not in ("accepted", "rejected"):
         return {"ok": False, "error": "verdict must be 'accepted' or 'rejected'"}
+    actor = (actor or "").strip() or "unknown"
+    evidence = evidence or ""
+    idem_key = (idem_key or "").strip() or None
     cfg = load_config(cfg_path)
     conn = graph.connect(db_path, readonly=False)
     try:
+        # Older databases may predate the feedback ledger; create it lazily.
+        conn.execute(
+            "CREATE TABLE IF NOT EXISTS feedback_events ("
+            "id INTEGER PRIMARY KEY AUTOINCREMENT, edge_id INTEGER NOT NULL, verdict TEXT NOT NULL, "
+            "actor TEXT NOT NULL, evidence TEXT DEFAULT '', note TEXT DEFAULT '', idem_key TEXT UNIQUE, "
+            "created_at TEXT NOT NULL)"
+        )
+        if idem_key:
+            prev = conn.execute(
+                "SELECT edge_id, verdict, actor, created_at FROM feedback_events WHERE idem_key=?",
+                (idem_key,),
+            ).fetchone()
+            if prev is not None:
+                return {
+                    "ok": True, "idempotent": True, "action": "duplicate_ignored",
+                    "edge_id": prev["edge_id"], "verdict": prev["verdict"], "actor": prev["actor"],
+                    "created_at": prev["created_at"],
+                }
         v0 = graph.get_graph_version(conn)
         edge = None
         if edge_id is not None:
@@ -131,7 +161,19 @@ def record_feedback(
         now, today = graph._now_iso(), graph._today()
         eid, old_st, old_w = edge["id"], edge["status"], float(edge["weight"])
         vc, ac = int(edge["verified_count"] or 0), int(edge["activation_count"] or 0)
+        already = conn.execute(
+            "SELECT 1 FROM feedback_events WHERE edge_id=? AND verdict=? AND actor=?",
+            (eid, verdict, actor),
+        ).fetchone()
+        if already is not None:
+            return {
+                "ok": True, "edge_id": eid, "verdict": verdict, "actor": actor,
+                "action": "already_recorded", "status": f"{old_st} -> {old_st}",
+                "verified_count": vc, "graph_version": v0,
+                "message": "same actor already recorded this verdict; nothing changed",
+            }
         new_st, new_w, inv_at = old_st, old_w, edge["invalidated_at"]
+        rejected_pair_key = "||".join(sorted((edge["src"], edge["dst"])))
 
         if verdict == "accepted":
             vc += 1
@@ -156,10 +198,18 @@ def record_feedback(
                 new_st = "expired"
                 inv_at = now
                 action = "expired_hypothesis"
-                pk = "||".join(sorted((edge["src"], edge["dst"])))
                 conn.execute(
                     "INSERT OR REPLACE INTO rejected_edges (pair_key, rel, rejected_at, note) VALUES (?,?,?,?)",
-                    (pk, edge["rel"], now, note),
+                    (rejected_pair_key, edge["rel"], now, note),
+                )
+            elif old_st == "verified":
+                # A rejected "verified" edge is retracted, not merely downweighted.
+                new_st = "retracted"
+                inv_at = now
+                action = "retracted"
+                conn.execute(
+                    "INSERT OR REPLACE INTO rejected_edges (pair_key, rel, rejected_at, note) VALUES (?,?,?,?)",
+                    (rejected_pair_key, edge["rel"], now, note),
                 )
             else:
                 action = "downweighted"
@@ -167,6 +217,11 @@ def record_feedback(
         conn.execute(
             "UPDATE edges SET status=?, weight=?, verified_count=?, activation_count=?, last_activated_at=?, invalidated_at=? WHERE id=?",
             (new_st, new_w, vc, ac, now, inv_at, eid),
+        )
+        conn.execute(
+            "INSERT INTO feedback_events (edge_id, verdict, actor, evidence, note, idem_key, created_at) "
+            "VALUES (?,?,?,?,?,?,?)",
+            (eid, verdict, actor, evidence, note, idem_key, now),
         )
         conn.execute(
             "INSERT INTO retrieval_log (ts,tool,query,seed_nodes_json,returned_nodes_json,feedback) VALUES (?,?,?,?,?,?)",
@@ -177,7 +232,7 @@ def record_feedback(
         return {
             "ok": True, "edge_id": eid, "verdict": verdict, "action": action,
             "status": f"{old_st} -> {new_st}", "weight": f"{old_w:.3f} -> {new_w:.3f}",
-            "verified_count": vc, "graph_version": v1,
+            "verified_count": vc, "graph_version": v1, "actor": actor,
         }
     finally:
         conn.close()
@@ -371,8 +426,12 @@ def nrem(
 
 
 def trustee_review(db_path: str, vault_dir: str, dry_run: bool = False) -> dict[str, Any]:
-    """Mode-1 Trustee Pre-Review: promotes evidence-backed foundation bridges (same concept or text cross-ref),
-    always defers brood/project notes and ambiguous pairs to the user."""
+    """Read-only Trustee Pre-Review: lists evidence-backed foundation bridge candidates.
+
+    Earlier versions automatically cast two accepted votes for matching titles or
+    cross-references.  That bypassed the "distinct reviewers" rule, so this
+    function now only proposes candidates; a human records feedback explicitly.
+    """
     docs = {d.path: d for d in scan_vault(vault_dir)}
     conn = graph.connect(db_path, readonly=True)
     try:
@@ -381,7 +440,8 @@ def trustee_review(db_path: str, vault_dir: str, dry_run: bool = False) -> dict[
     finally:
         conn.close()
 
-    promoted = deferred = 0
+    candidates: list[dict[str, Any]] = []
+    deferred = 0
     for e in hyps:
         na, nb = nodes.get(e["src"]), nodes.get(e["dst"])
         if not na or not nb or na["ring"] == "brood" or nb["ring"] == "brood":
@@ -395,13 +455,17 @@ def trustee_review(db_path: str, vault_dir: str, dry_run: bool = False) -> dict[
         same = (len(ta) >= 2 and (ta in tb or tb in ta))
         xref = (len(ta) >= 2 and ta in norm_name(db_doc.text)) or (len(tb) >= 2 and tb in norm_name(da.text))
         if same or xref:
-            promoted += 1
-            if not dry_run:
-                record_feedback(db_path, verdict="accepted", edge_id=e["id"], note="trustee_review:1")
-                record_feedback(db_path, verdict="accepted", edge_id=e["id"], note="trustee_review:2")
+            candidates.append({
+                "edge_id": e["id"], "src": na["label"], "dst": nb["label"],
+                "reason": "same_title" if same else "cross_reference",
+            })
         else:
             deferred += 1
-    return {"dry_run": dry_run, "evaluated": len(hyps), "promoted": promoted, "deferred": deferred}
+    return {
+        "read_only": True, "evaluated": len(hyps),
+        "candidates": len(candidates), "deferred": deferred,
+        "items": candidates[:20],
+    }
 
 
 def status_md(db_path: str, cfg_path: str | None = None, sleep_log: str | None = None) -> str:

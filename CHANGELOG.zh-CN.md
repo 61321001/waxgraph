@@ -6,7 +6,7 @@
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)，版本号遵循
 [语义化版本](https://semver.org/spec/v2.0.0.html)。
 
-## [未发布]
+## [0.2.0] - 2026-12-16（beta）
 
 ### 新增
 
@@ -15,9 +15,13 @@
 - **`waxgraph check`** —— 验收闭环。`analyse --save` 在 `.waxgraph/analyse-baseline.json` 记录基线（指标、悬空洞、p90–p95 选题、隐桥、处方与逐文档哈希）；写完笔记后 `check` 与基线对比，只有新增/修改的笔记让 L 下降、关闭悬空洞、有效秩比例上升或成桥时才通过。未通过时退出码 2；支持 `--json`、`--lang en|zh`、`--out`。零 LLM；基线记录 embedding 设置，`check` 默认复用。
 - **`waxgraph questions`** —— 出题器。把每个悬空洞与每条 p90–p95 跨界选题展开成确定性「一 / 二 / 三」问题骨架（核心问题 → 两种语境/两侧 → 三个必须回答的子问题），并带笔记路径、引用次数、相似度带作为证据；命中当前处方的会标注 `prescription_id`。零 LLM；支持 `--top`（默认 20）、`--lang en|zh`、`--json`、`--out`。
 - **地图可缩放/拖动** —— Hex-SOM 格网不再固定卡在 `14×16`；超过 900 篇后随语料继续增长（目标约 6 篇/格，没有固定上限），HTML 地图新增滚轮/按钮缩放、拖动平移与「适应窗口」，大格网也能看清。
+- **预登记配对 `check` 审计** —— `benchmarks/check_audit.py` 在公开演示库上跑 10 组配对改动（悬空洞与 p90–p95 选题混合）：每个目标一篇实质笔记、一篇廉价假改。加固门控前 **10/10 假改被误收**；加固后 **0/10 误收、10/10 实质笔记通过**。结果与 manifest 哈希见 `benchmarks/check_audit_before.json` 与 `benchmarks/check_audit_after.json`。
 
 ### 变更
 
+- **`waxgraph check` 明确只是结构信号，不证明有用。** 基线现在保存正文哈希与逐文档链接；新增/修改的笔记必须先达到实质门槛（正文 ≥120 字符、≥35 个不同 token、≥2 个句子、不是近似复制）才会计入结构信号。占位、纯链接、关键词列表、重复灌水、仅空白变动与复制都不计。修改笔记还需要真实正文变化与新链接证据才能算成桥。没有新字段的旧基线仍可读取（只是修改笔记的计入不可用）。
+- **MCP 默认只读。** `waxgraph serve` 仅暴露 `wax_search`、`wax_neighbors`、`wax_status`；加 `--allow-write` 才暴露 `wax_feedback` 与 `wax_sleep`，调用前需取得真人确认。只读服务会拒绝写工具调用并返回错误。
+- **反馈机制加固。** `record_feedback`/`wax_feedback` 新增 `actor`、`evidence` 与可选的 `idem_key`；同一条边每位 actor 的 accepted 只计一次，重复调用不能独自提升 hypothesis。`trustee_review` 改为只读（只返回候选，不再自动投两票）；被否决的已验证边会被撤回（`status -> retracted`），而不只是权重减半。新增 `feedback_events` 表记录投票、理由与幂等键。
 - **任意 Markdown 库开箱可用；角色约定改为可选。** 内置的目录名/分类名词表已移除：目录名不再暗含环归属（`projects`/`journal`…），分类名也不再暗含辅区（`reference`/`wiki`…）。环来自可选的 frontmatter `ring` 或拓扑信号（pollen/honey）；辅区通过 `waxgraph build --foundation-categories <分类,...>` 显式开启（默认输出单一排序列表）。增量入库钩子默认把新笔记放入 `honey`。扫描器支持 `.markdown` 文件，且 UTF-8 BOM 不再遮挡 frontmatter。
 - 示例库在周报 frontmatter 里显式声明 `ring: honey_distill`，并用 `--foundation-categories reference` 开启辅区。
 
@@ -30,7 +34,7 @@
 - **双时态 facts 层。** 原有的 YAML frontmatter `facts:` 块、`supersedes` 替代链、墓碑撤回（`retract_fact`）、`waxgraph timeline`、MCP 的 `wax_timeline` 工具，以及 `wax_search` 上的 `--as-of` / `--include-superseded` 已全部移除。扫描器不再解析 `facts:`——旧笔记里的 YAML 还在，但键会被忽略。MCP 服务现在只暴露 5 个工具。
 - **图谱 schema 里的时间列** —— 不再创建 `valid_from`、`valid_until`、`superseded_by`、`edge_key`。升级后请重建 SQLite 图谱。
 
-## [0.2.0] - 2026-12-14
+### 去重功能记录（0.2.0 预发布，2026-12-14）
 
 ### 新增
 

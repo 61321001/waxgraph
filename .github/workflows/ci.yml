@@ -28,7 +28,8 @@ jobs:
           waxgraph --version
           waxgraph scan examples/demo-vault --out .ci-out
           waxgraph build examples/demo-vault --db .ci-out/waxgraph.db
-          waxgraph timeline "索引策略" --db .ci-out/waxgraph.db
+          waxgraph analyse examples/demo-vault --out .ci-out/analyse.md
+          waxgraph questions examples/demo-vault --top 3 --out .ci-out/questions.md
           waxgraph sleep --db .ci-out/waxgraph.db --vault examples/demo-vault --dry-run
           waxgraph status --db .ci-out/waxgraph.db | head -n 8
 

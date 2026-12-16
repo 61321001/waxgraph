@@ -14,6 +14,8 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
+> **0.2.0 beta.** `waxgraph check` reports a **structural signal**, not proof that a note is useful. In the pre-registered paired audit, the hardened gate accepted 0 of 10 fake edits and 10 of 10 substantive notes on the demo vault (see [`benchmarks/check_audit.py`](benchmarks/check_audit.py)). A public ground-truth benchmark, seed-variance runs and a real-writer pilot are still pending; older numbers from a private corpus are marked as not reproducible in the theory docs.
+
 [Architecture](docs/architecture.md) · [MCP Setup](docs/mcp-integration.md) · [Theory (long-form)](docs/theory.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
 </div>
@@ -39,7 +41,7 @@ Most AI knowledge tools fall into two traps:
 | **Human panorama** | Folder tree / hairball | None | **Offline Hexagonal Honeycomb Map HTML (zoom & pan) + `_maps/` MOC** |
 | **Retrieval separation** | Flat ranking | Mixed communities | **Partitioned PPR** (opt-in): one ranked list by default; `--foundation-categories` splits off max 3 Foundation Bridges |
 | **What to do next** | Generic tips | No guidance | **`waxgraph analyse`**: three-sentence checkup + up to 5 evidence-backed prescriptions (`--lang en/zh`) |
-| **Did it help?** | No idea | No idea | **`waxgraph check`**: accepts what you wrote only when L drops, a hole closes, effective rank rises, or a bridge forms |
+| **Did it help?** | No idea | No idea | **`waxgraph check`**: compares with a saved baseline and reports a structural signal (only substantive notes count; not proof of usefulness) |
 | **What to write** | Generic prompts | None | **`waxgraph questions`**: dangling holes and cross-domain topics expanded into one/two/three question skeletons (0 LLM) |
 | **Long-term entropy control** | Ungardened drift | Edge bloat | **NREM Sleep + Validation-Gated Hebbian decay + rejection memory** |
 | **Dependencies** | Frameworks + LLM | Neo4j / Docker / LLM | **Only `numpy`** (graph, sleep & MCP server are pure Python stdlib) |
@@ -75,7 +77,7 @@ waxgraph build examples/demo-vault --db .demo-out/waxgraph.db --foundation-categ
 # 3. Three-sentence checkup + up to 5 evidence-backed prescriptions (0 LLM)
 waxgraph analyse examples/demo-vault --save   # --save records a baseline
 
-# 4. After writing a note: did it actually help? (exit 0 = accepted, 2 = rejected)
+# 4. After writing a note: structural check (exit 0 = structural signal accepted, 2 = not accepted; not proof of usefulness)
 waxgraph check examples/demo-vault
 
 # 5. Turn a hole or a cross-domain topic into a one/two/three question skeleton
@@ -117,7 +119,7 @@ Every number below is reproduced directly from `waxgraph scan` + `waxgraph build
 
 ## Connect to Claude Code, Cursor, Windsurf, or DeepSeek Harness (MCP)
 
-WaxGraph includes a **pure-stdlib MCP server** (`stdio` JSON-RPC 2.0) exposing 5 tools: `wax_search`, `wax_neighbors`, `wax_status`, `wax_feedback`, and `wax_sleep`.
+WaxGraph includes a **pure-stdlib MCP server** (`stdio` JSON-RPC 2.0) exposing 5 tools. **`serve` is read-only by default**: it exposes only `wax_search`, `wax_neighbors` and `wax_status`. Add `--allow-write` to expose `wax_feedback` and `wax_sleep`; ask a human to confirm before calling them. `wax_feedback` counts one accepted vote per actor per edge — supply `actor`, `evidence` and an optional `idem_key` — and a rejected verified edge is retracted.
 
 ```json
 {

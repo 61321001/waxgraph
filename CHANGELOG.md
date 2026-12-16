@@ -6,7 +6,7 @@ All notable changes to WaxGraph are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.2.0] - 2026-12-16 (beta)
 
 ### Added
 
@@ -15,9 +15,13 @@ All notable changes to WaxGraph are documented here. The format follows
 - **`waxgraph check`** — the acceptance loop. `analyse --save` records a baseline (metrics, dangling holes, p90–p95 topics, hidden bridges, prescriptions and per-document hashes) in `.waxgraph/analyse-baseline.json`; after writing, `check` compares the vault against it and accepts only when a new/changed note lowers L, closes a dangling hole, raises the recent batch's effective-rank ratio, or forms a bridge. Exit code 2 when rejected; `--json`, `--lang en|zh`, `--out`. Zero LLM; the baseline records its embedder settings so `check` reuses them by default.
 - **`waxgraph questions`** — the question generator. Expands every dangling hole and each p90–p95 cross-domain topic into a deterministic one/two/three question skeleton (core question → two contexts/sides → three sub-questions), with note paths, citation counts and similarity bands as evidence; matches current prescriptions by id. Zero LLM; `--top` (default 20), `--lang en|zh`, `--json`, `--out`.
 - **Zoomable / pannable map** — the Hex-SOM grid is no longer capped at `14×16`; above 900 notes it grows with the corpus (target ~6 notes per cell, no fixed maximum), and the HTML map now supports wheel / button zoom, drag panning and fit-to-view so large grids remain readable.
+- **Pre-registered paired `check` audit** — `benchmarks/check_audit.py` runs 10 paired edits (mix of holes and p90–p95 topics) on the public demo vault: one substantive note and one cheap fake per target. Before hardening the gate: **10/10 fake edits were falsely accepted**; after it: **0/10 false accepts, 10/10 substantive notes accepted**. Results and the manifest hash are in `benchmarks/check_audit_before.json` and `benchmarks/check_audit_after.json`.
 
 ### Changed
 
+- **`waxgraph check` is explicitly a structural signal, not proof of usefulness.** The baseline now stores prose-body hashes and per-document links; a new/changed note must be substantive (≥120 prose characters, ≥35 distinct tokens, ≥2 sentences, not a near-duplicate) before any structural signal counts. Placeholders, link-only stubs, keyword lists, repetitive filler, whitespace-only edits and copies are listed but ignored. Changed notes also need a real body-text change and new link evidence for bridge credit. Old baselines without the new fields still load (changed-note credits are simply not available).
+- **MCP is read-only by default.** `waxgraph serve` exposes only `wax_search`, `wax_neighbors` and `wax_status`; add `--allow-write` to expose `wax_feedback` and `wax_sleep` after explicit human confirmation. A read-only server rejects write-tool calls with an error.
+- **Feedback hardening.** `record_feedback`/`wax_feedback` now accept `actor`, `evidence` and an optional `idem_key`; one accepted vote per actor per edge is counted, so repeated calls cannot promote a hypothesis by themselves. `trustee_review` is read-only (it returns candidates instead of casting two automatic votes), and rejecting a formerly verified edge retracts it (`status -> retracted`) rather than only halving its weight. A `feedback_events` ledger records votes, rationales and idempotency keys.
 - **Any Markdown vault works out of the box; role conventions are opt-in.** Built-in folder/category vocabularies are gone: folder names no longer imply rings (`projects`/`journal`…), and category names no longer imply a Bridge Zone (`reference`/`wiki`…). Rings come from optional frontmatter `ring` or from topology (pollen/honey); the Bridge Zone is enabled explicitly with `waxgraph build --foundation-categories <cat,...>` (default: a single ranked list). The ingest hook defaults new notes to `honey`. `.markdown` files are scanned, and a UTF-8 BOM no longer hides frontmatter.
 - The demo vault now declares `ring: honey_distill` in journal frontmatter and opts into the Bridge Zone with `--foundation-categories reference`.
 
@@ -30,7 +34,7 @@ All notable changes to WaxGraph are documented here. The format follows
 - **The bi-temporal facts layer.** The pre-existing YAML frontmatter `facts:` blocks, `supersedes` chains, tombstone retraction (`retract_fact`), `waxgraph timeline`, the `wax_timeline` MCP tool, and `--as-of` / `--include-superseded` on `wax_search` are gone. The scanner no longer parses `facts:` — existing notes keep their YAML but the keys are ignored. The MCP server now exposes 5 tools.
 - **Temporal columns in the graph schema** — `valid_from`, `valid_until`, `superseded_by`, and `edge_key` are no longer created. Rebuild the SQLite graph after upgrading.
 
-## [0.2.0] - 2026-12-14
+### Dedupe notes (0.2.0 pre-release, 2026-12-14)
 
 ### Added
 

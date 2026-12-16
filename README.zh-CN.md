@@ -14,6 +14,8 @@
 
 [English](README.md) · **简体中文**
 
+> **0.2.0 beta。** `waxgraph check` 报告的是**结构信号**，不证明一篇笔记有用。在预登记的配对审计中，加固后的门在演示库上拒绝了 10/10 个假改，接受了 10/10 篇实质笔记（见 [`benchmarks/check_audit.py`](benchmarks/check_audit.py)）。公开真值基准、seed 方差实验与真实写作者 pilot 仍待完成；理论文档里来自私有语料的旧数字已标为不可复现。
+
 [架构与理论基础](docs/architecture.zh-CN.md) · [MCP 接入指南](docs/mcp-integration.zh-CN.md) · [《背后的理论》长文](docs/theory.zh-CN.md) · [贡献指南](CONTRIBUTING.zh-CN.md) · [更新日志](CHANGELOG.zh-CN.md)
 
 </div>
@@ -39,7 +41,7 @@
 | **人类宏观导航** | 文件夹 / 毛线球力导向图 | 缺宏观地图 | **离线交互式六边形蜂巢地图 HTML（可缩放、拖动）+ `_maps/` 导航页** |
 | **检索防污染** | 扁平混排 | 社区混排 | **分区个性化 PageRank**（可选）：默认单一排序列表；`--foundation-categories` 可切出最多 3 条基础理论辅区 |
 | **下一步做什么** | 泛泛建议 | 没有指引 | **`waxgraph analyse`**：三句话体检 + 最多 5 条带证据的处方（支持 `--lang en/zh`） |
-| **写了有没有用？** | 不知道 | 不知道 | **`waxgraph check`**：拿保存的基线比对，只有 L 下降 / 洞关闭 / 有效秩上升 / 成桥 其一时才通过 |
+| **写了有没有用？** | 不知道 | 不知道 | **`waxgraph check`**：拿保存的基线比对并报告结构信号（只计实质性的笔记；不证明有用） |
 | **写什么？** | 泛泛提示 | 没有 | **`waxgraph questions`**：把悬空洞和跨界选题展开成「一 / 二 / 三」问题骨架（零 LLM） |
 | **长期防腐烂** | 失管维基漂移 | 边膨胀 | **NREM 睡眠巩固 + 验证门控赫布学习 + 持久拒绝记忆** |
 | **安装依赖** | 重框架 + LLM | Neo4j / Docker | **仅依赖 `numpy`**（图谱、睡眠与 MCP 服务全部纯标准库） |
@@ -75,7 +77,7 @@ waxgraph build examples/demo-vault --db .demo-out/waxgraph.db --foundation-categ
 # 3. 三句话体检 + 最多 5 条带证据的处方（零 LLM）
 waxgraph analyse examples/demo-vault --save   # --save 记录一个基线
 
-# 4. 写完一篇笔记后：验收它到底有没有用（退出码 0 = 通过，2 = 未通过）
+# 4. 写完一篇笔记后：结构检查（退出码 0 = 结构信号通过，2 = 未通过；不证明有用）
 waxgraph check examples/demo-vault
 
 # 5. 把一个洞或跨界选题展开成「一 / 二 / 三」问题骨架
@@ -117,7 +119,7 @@ waxgraph scan ./my-vault --embedder npz --npz ./vectors.npz
 
 ## 一键接入 Claude Code / Cursor / Windsurf / DeepSeek Harness（MCP）
 
-WaxGraph 内置**纯标准库 MCP Server**（`stdio` JSON-RPC 2.0），开箱即提供 5 个工具：`wax_search`、`wax_neighbors`、`wax_status`、`wax_feedback`、`wax_sleep`：
+WaxGraph 内置**纯标准库 MCP Server**（`stdio` JSON-RPC 2.0），共 5 个工具。**`serve` 默认只读**：只暴露 `wax_search`、`wax_neighbors`、`wax_status`；加 `--allow-write` 才会暴露 `wax_feedback` 与 `wax_sleep`，调用前请先取得真人的确认。`wax_feedback` 对同一条边只计每位 actor 的一票——请提供 `actor`、`evidence` 和可选的 `idem_key`——被否决的已验证边会被撤回。
 
 ```json
 {

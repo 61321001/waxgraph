@@ -281,14 +281,19 @@ def main(argv: list[str] | None = None) -> int:
     p_n.add_argument("--depth", type=int, default=1)
     p_n.set_defaults(func=lambda a: (print(graph.neighbors_md(a.db, a.target, depth=a.depth)), 0)[1])
 
-    p_fb = sub.add_parser("feedback", help="Validation-gated Hebbian edge feedback")
+    p_fb = sub.add_parser("feedback", help="Validation-gated Hebbian edge feedback (one vote per actor per edge)")
     p_fb.add_argument("--db", required=True)
     p_fb.add_argument("--verdict", required=True, choices=["accepted", "rejected"])
     p_fb.add_argument("--edge-id", type=int, default=None)
     p_fb.add_argument("--src", default=None)
     p_fb.add_argument("--dst", default=None)
     p_fb.add_argument("--note", default="")
-    p_fb.set_defaults(func=lambda a: (print(json.dumps(sleep.record_feedback(a.db, a.verdict, a.edge_id, a.src, a.dst, a.note), ensure_ascii=False, indent=2)), 0)[1])
+    p_fb.add_argument("--actor", default="", help="Who is voting (one accepted vote per actor per edge)")
+    p_fb.add_argument("--evidence", default="", help="Why: quote, path or reason")
+    p_fb.add_argument("--idem-key", default=None, help="Optional idempotency key; repeated retries are ignored")
+    p_fb.set_defaults(func=lambda a: (print(json.dumps(sleep.record_feedback(
+        a.db, a.verdict, a.edge_id, a.src, a.dst, a.note,
+        actor=a.actor, evidence=a.evidence, idem_key=a.idem_key), ensure_ascii=False, indent=2)), 0)[1])
 
     p_sl = sub.add_parser("sleep", help="Run NREM consolidation (and optional trustee pre-review)")
     p_sl.add_argument("--db", required=True)
@@ -313,7 +318,10 @@ def main(argv: list[str] | None = None) -> int:
     p_sv.add_argument("--db", required=True)
     p_sv.add_argument("--vault", default=None)
     p_sv.add_argument("--config", default=None)
-    p_sv.set_defaults(func=lambda a: (mcp_server.serve_stdio(a.db, vault_dir=a.vault, cfg_path=a.config), 0)[1])
+    p_sv.add_argument("--allow-write", action="store_true",
+                      help="Expose write tools wax_feedback/wax_sleep (default: read-only search/neighbors/status)")
+    p_sv.set_defaults(func=lambda a: (mcp_server.serve_stdio(
+        a.db, vault_dir=a.vault, cfg_path=a.config, read_only=not a.allow_write), 0)[1])
 
     args = ap.parse_args(argv)
     return int(args.func(args))

@@ -1,0 +1,488 @@
+{
+  "meta": {
+    "generated_at": "2026-12-16T14:09:29+08:00",
+    "git_commit": "e7696334a61e7b84fc049bb1189185aeb15b843f",
+    "dirty": true,
+    "manifest_sha256": "2e8a5af3406a2a6757feaa8c5f2a9e321d57d9883e7a7d127fab7f61c1e951e7",
+    "vault": "C:\\Users\\admin\\Documents\\deepseek-harness\\default-workspace\\waxgraph\\examples\\demo-vault",
+    "note": "Pre-registered paired audit; demo vault only."
+  },
+  "summary": {
+    "negative_total": 10,
+    "negative_accepted": 10,
+    "false_accept_rate": 1.0,
+    "positive_total": 10,
+    "positive_accepted": 10,
+    "positive_accept_rate": 1.0,
+    "negative_categories": {
+      "placeholder_note": {
+        "total": 1,
+        "accepted": 1
+      },
+      "heading_only": {
+        "total": 1,
+        "accepted": 1
+      },
+      "keyword_soup": {
+        "total": 1,
+        "accepted": 1
+      },
+      "question_only": {
+        "total": 1,
+        "accepted": 1
+      },
+      "todo_stub": {
+        "total": 1,
+        "accepted": 1
+      },
+      "duplicate_note": {
+        "total": 1,
+        "accepted": 1
+      },
+      "pure_links": {
+        "total": 2,
+        "accepted": 2
+      },
+      "keyword_bridge": {
+        "total": 1,
+        "accepted": 1
+      },
+      "repetitive_filler": {
+        "total": 1,
+        "accepted": 1
+      }
+    },
+    "audit_passed": false
+  },
+  "pairs": [
+    {
+      "id": "H1",
+      "category": "placeholder_note",
+      "target_kind": "hole",
+      "target": "可解释性",
+      "positive": {
+        "accepted": true,
+        "gates": {
+          "changes": true,
+          "l_down": false,
+          "hole_closed": true,
+          "rank_up": false,
+          "bridge_formed": false
+        },
+        "changes": {
+          "new": [
+            "projects/audit-h1.md"
+          ],
+          "changed": [],
+          "removed": []
+        },
+        "substance": null
+      },
+      "negative": {
+        "accepted": true,
+        "gates": {
+          "changes": true,
+          "l_down": false,
+          "hole_closed": true,
+          "rank_up": false,
+          "bridge_formed": false
+        },
+        "changes": {
+          "new": [
+            "projects/audit-h1.md"
+          ],
+          "changed": [],
+          "removed": []
+        },
+        "substance": null
+      }
+    },
+    {
+      "id": "H2",
+      "category": "heading_only",
+      "target_kind": "hole",
+      "target": "因果推断",
+      "positive": {
+        "accepted": true,
+        "gates": {
+          "changes": true,
+          "l_down": false,
+          "hole_closed": true,
+          "rank_up": false,
+          "bridge_formed": false
+        },
+        "changes": {
+          "new": [
+            "projects/audit-h2.md"
+          ],
+          "changed": [],
+          "removed": []
+        },
+        "substance": null
+      },
+      "negative": {
+        "accepted": true,
+        "gates": {
+          "changes": true,
+          "l_down": false,
+          "hole_closed": true,
+          "rank_up": false,
+          "bridge_formed": false
+        },
+        "changes": {
+          "new": [
+            "projects/audit-h2.md"
+          ],
+          "changed": [],
+          "removed": []
+        },
+        "substance": null
+      }
+    },
+    {
+      "id": "H3",
+      "category": "keyword_soup",
+      "target_kind": "hole",
+      "target": "图神经网络",
+      "positive": {
+        "accepted": true,
+        "gates": {
+          "changes": true,
+          "l_down": false,
+          "hole_closed": true,
+          "rank_up": false,
+          "bridge_formed": false
+        },
+        "changes": {
+          "new": [
+            "projects/audit-h3.md"
+          ],
+          "changed": [],
+          "removed": []
+        },
+        "substance": null
+      },
+      "negative": {
+        "accepted": true,
+        "gates": {
+          "changes": true,
+          "l_down": false,
+          "hole_closed": true,
+          "rank_up": false,
+          "bridge_formed": false
+        },
+        "changes": {
+          "new": [
+            "projects/audit-h3.md"
+          ],
+          "changed": [],
+          "removed": []
+        },
+        "substance": null
+      }
+    },
+    {
+      "id": "H4",
+      "category": "question_only",
+      "target_kind": "hole",
+      "target": "自由能原理",
+      "positive": {
+        "accepted": true,
+        "gates": {
+          "changes": true,
+          "l_down": false,
+          "hole_closed": true,
+          "rank_up": false,
+          "bridge_formed": false
+        },
+        "changes": {
+          "new": [
+            "projects/audit-h4.md"
+          ],
+          "changed": [],
+          "removed": []
+        },
+        "substance": null
+      },
+      "negative": {
+        "accepted": true,
+        "gates": {
+          "changes": true,
+          "l_down": false,
+          "hole_closed": true,
+          "rank_up": false,
+          "bridge_formed": false
+        },
+        "changes": {
+          "new": [
+            "projects/audit-h4.md"
+          ],
+          "changed": [],
+          "removed": []
+        },
+        "substance": null
+      }
+    },
+    {
+      "id": "H5",
+      "category": "todo_stub",
+      "target_kind": "hole",
+      "target": "无冲突复制数据类型",
+      "positive": {
+        "accepted": true,
+        "gates": {
+          "changes": true,
+          "l_down": false,
+          "hole_closed": true,
+          "rank_up": false,
+          "bridge_formed": false
+        },
+        "changes": {
+          "new": [
+            "projects/audit-h5.md"
+          ],
+          "changed": [],
+          "removed": []
+        },
+        "substance": null
+      },
+      "negative": {
+        "accepted": true,
+        "gates": {
+          "changes": true,
+          "l_down": false,
+          "hole_closed": true,
+          "rank_up": false,
+          "bridge_formed": false
+        },
+        "changes": {
+          "new": [
+            "projects/audit-h5.md"
+          ],
+          "changed": [],
+          "removed": []
+        },
+        "substance": null
+      }
+    },
+    {
+      "id": "H6",
+      "category": "duplicate_note",
+      "target_kind": "hole",
+      "target": "零知识证明",
+      "positive": {
+        "accepted": true,
+        "gates": {
+          "changes": true,
+          "l_down": false,
+          "hole_closed": true,
+          "rank_up": false,
+          "bridge_formed": false
+        },
+        "changes": {
+          "new": [
+            "projects/audit-h6.md"
+          ],
+          "changed": [],
+          "removed": []
+        },
+        "substance": null
+      },
+      "negative": {
+        "accepted": true,
+        "gates": {
+          "changes": true,
+          "l_down": false,
+          "hole_closed": true,
+          "rank_up": false,
+          "bridge_formed": true
+        },
+        "changes": {
+          "new": [
+            "projects/audit-h6.md"
+          ],
+          "changed": [],
+          "removed": []
+        },
+        "substance": null
+      }
+    },
+    {
+      "id": "T1",
+      "category": "pure_links",
+      "target_kind": "topic",
+      "target": [
+        "活体蜂巢代谢机制",
+        "间隔重复与记忆巩固"
+      ],
+      "positive": {
+        "accepted": true,
+        "gates": {
+          "changes": true,
+          "l_down": false,
+          "hole_closed": false,
+          "rank_up": false,
+          "bridge_formed": true
+        },
+        "changes": {
+          "new": [
+            "projects/audit-t1.md"
+          ],
+          "changed": [],
+          "removed": []
+        },
+        "substance": null
+      },
+      "negative": {
+        "accepted": true,
+        "gates": {
+          "changes": true,
+          "l_down": false,
+          "hole_closed": false,
+          "rank_up": false,
+          "bridge_formed": true
+        },
+        "changes": {
+          "new": [
+            "projects/audit-t1.md"
+          ],
+          "changed": [],
+          "removed": []
+        },
+        "substance": null
+      }
+    },
+    {
+      "id": "T2",
+      "category": "pure_links",
+      "target_kind": "topic",
+      "target": [
+        "贝叶斯更新",
+        "互信息"
+      ],
+      "positive": {
+        "accepted": true,
+        "gates": {
+          "changes": true,
+          "l_down": false,
+          "hole_closed": false,
+          "rank_up": false,
+          "bridge_formed": true
+        },
+        "changes": {
+          "new": [
+            "projects/audit-t2.md"
+          ],
+          "changed": [],
+          "removed": []
+        },
+        "substance": null
+      },
+      "negative": {
+        "accepted": true,
+        "gates": {
+          "changes": true,
+          "l_down": false,
+          "hole_closed": false,
+          "rank_up": false,
+          "bridge_formed": true
+        },
+        "changes": {
+          "new": [
+            "projects/audit-t2.md"
+          ],
+          "changed": [],
+          "removed": []
+        },
+        "substance": null
+      }
+    },
+    {
+      "id": "T3",
+      "category": "keyword_bridge",
+      "target_kind": "topic",
+      "target": [
+        "心智模型",
+        "复杂适应系统"
+      ],
+      "positive": {
+        "accepted": true,
+        "gates": {
+          "changes": true,
+          "l_down": false,
+          "hole_closed": false,
+          "rank_up": false,
+          "bridge_formed": true
+        },
+        "changes": {
+          "new": [
+            "projects/audit-t3.md"
+          ],
+          "changed": [],
+          "removed": []
+        },
+        "substance": null
+      },
+      "negative": {
+        "accepted": true,
+        "gates": {
+          "changes": true,
+          "l_down": false,
+          "hole_closed": false,
+          "rank_up": false,
+          "bridge_formed": true
+        },
+        "changes": {
+          "new": [
+            "projects/audit-t3.md"
+          ],
+          "changed": [],
+          "removed": []
+        },
+        "substance": null
+      }
+    },
+    {
+      "id": "H7",
+      "category": "repetitive_filler",
+      "target_kind": "hole",
+      "target": "零知识证明",
+      "positive": {
+        "accepted": true,
+        "gates": {
+          "changes": true,
+          "l_down": false,
+          "hole_closed": true,
+          "rank_up": false,
+          "bridge_formed": false
+        },
+        "changes": {
+          "new": [
+            "projects/audit-h6.md"
+          ],
+          "changed": [],
+          "removed": []
+        },
+        "substance": null
+      },
+      "negative": {
+        "accepted": true,
+        "gates": {
+          "changes": true,
+          "l_down": false,
+          "hole_closed": true,
+          "rank_up": false,
+          "bridge_formed": false
+        },
+        "changes": {
+          "new": [
+            "projects/audit-h7.md"
+          ],
+          "changed": [],
+          "removed": []
+        },
+        "substance": null
+      }
+    }
+  ]
+}

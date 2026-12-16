@@ -249,12 +249,23 @@ class TestWaxGraphEndToEnd(unittest.TestCase):
         hyps = [r[0] for r in conn.execute("SELECT id FROM edges WHERE status='hypothesis' LIMIT 2")]
         conn.close()
         if len(hyps) >= 1:
-            fb1 = sleep.record_feedback(db_p, verdict="accepted", edge_id=hyps[0])
-            fb2 = sleep.record_feedback(db_p, verdict="accepted", edge_id=hyps[0])
+            fb1 = sleep.record_feedback(db_p, verdict="accepted", edge_id=hyps[0],
+                                        actor="agent:test", evidence="unit test", idem_key="test-fb-1")
             self.assertEqual(fb1["action"], "reinforced")
+            retry = sleep.record_feedback(db_p, verdict="accepted", edge_id=hyps[0],
+                                          actor="agent:test", evidence="unit test", idem_key="test-fb-1")
+            self.assertEqual(retry["action"], "duplicate_ignored")
+            same_actor = sleep.record_feedback(db_p, verdict="accepted", edge_id=hyps[0], actor="agent:test")
+            self.assertEqual(same_actor["action"], "already_recorded")
+            fb2 = sleep.record_feedback(db_p, verdict="accepted", edge_id=hyps[0],
+                                        actor="human:test", evidence="second, independent reviewer")
             self.assertEqual(fb2["action"], "promoted_to_verified")
+            retracted = sleep.record_feedback(db_p, verdict="rejected", edge_id=hyps[0],
+                                              actor="human:test", evidence="retraction unit test")
+            self.assertEqual(retracted["action"], "retracted")
         if len(hyps) >= 2:
-            fbr = sleep.record_feedback(db_p, verdict="rejected", edge_id=hyps[1], note="false bridge")
+            fbr = sleep.record_feedback(db_p, verdict="rejected", edge_id=hyps[1], note="false bridge",
+                                        actor="agent:test", evidence="counterexample in unit test")
             self.assertEqual(fbr["action"], "expired_hypothesis")
             self.assertGreaterEqual(graph.stats(db_p)["rejected_memory"], 1)
 
@@ -282,7 +293,16 @@ Explores [[Stigmergy]] and [[Map Equation]] for distributed indexing.
         r_init = mcp_server.handle_request({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}}, db_p)
         self.assertEqual(r_init["result"]["serverInfo"]["name"], "waxgraph")
         r_list = mcp_server.handle_request({"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}}, db_p)
-        self.assertEqual(len(r_list["result"]["tools"]), 5)
+        self.assertEqual(len(r_list["result"]["tools"]), 3)   # read-only by default
+        r_list_all = mcp_server.handle_request({"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}},
+                                               db_p, read_only=False)
+        self.assertEqual(len(r_list_all["result"]["tools"]), 5)
+        r_denied = mcp_server.handle_request(
+            {"jsonrpc": "2.0", "id": 4, "method": "tools/call",
+             "params": {"name": "wax_feedback", "arguments": {"verdict": "accepted", "actor": "agent:test"}}},
+            db_p,
+        )
+        self.assertTrue(r_denied["result"]["isError"])
         r_st = mcp_server.handle_request(
             {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "wax_status", "arguments": {}}},
             db_p,

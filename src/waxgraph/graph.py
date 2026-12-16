@@ -72,6 +72,17 @@ CREATE TABLE IF NOT EXISTS retrieval_log (
   feedback            TEXT
 );
 
+CREATE TABLE IF NOT EXISTS feedback_events (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  edge_id    INTEGER NOT NULL,
+  verdict    TEXT NOT NULL,                 -- 'accepted' | 'rejected'
+  actor      TEXT NOT NULL,                 -- caller-supplied identity (not authenticated)
+  evidence   TEXT DEFAULT '',
+  note       TEXT DEFAULT '',
+  idem_key   TEXT UNIQUE,
+  created_at TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS meta (
   key   TEXT PRIMARY KEY,
   value TEXT NOT NULL

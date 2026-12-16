@@ -98,7 +98,7 @@ Measured on the demo vault (72 notes: five disciplines, six project notes, eight
 | Infomap fine communities | 14 | 5.5306 | 9.3% | 4.2576 |
 | **Infomap macro realms** | **7** | **5.2994** | **13.1%** | **4.2697** |
 
-On a larger real corpus the gap widens: on a vault of roughly 1,600 notes, the folder tree compressed only 24.2% while Infomap reached **31.9%** — a full 7.7 percentage points. **Those 7.7 points are the distance between "you classified by intent" and "you search by path".**
+An early private corpus of roughly 1,600 notes showed a wider gap (folder tree 24.2% vs Infomap 31.9%). **That corpus is not included in this repository and the number cannot be independently reproduced — treat it as an unverified private observation, not a public benchmark.** The only public number here is the 72-note demo above; a reproducible public ground-truth benchmark is still pending.
 
 Note one detail in that table: the fine partition (14 groups) is **worse** than the macro one (7 groups), 5.5306 versus 5.2994. That is not a bug; it is the essence of the map equation. Over-fine partitions let the index layer eat the gains from smaller modules. **Finer is not better — that is a direct corollary of MDL.**
 
@@ -203,7 +203,7 @@ High U-Matrix values are **semantic watersheds** — the boundaries between regi
 
 Topographic error (Kiviluoto 1996) is defined per sample: if its first and second BMUs are **not adjacent on the grid**, that counts as one error. It measures whether the map tore apart things that should be neighbours.
 
-Measured on the demo vault: **0.000**. That number deserves caution: 72 samples on a 5×7 = 35-cell grid is about 2 notes per cell, so tearing is unlikely by construction. **On a 1,600-note corpus our topographic error is 0.0205** — that is the meaningful order of magnitude, and it tells you roughly 2% of notes land where their neighbours are wrong, which is the unavoidable price of a 2D projection.
+Measured on the demo vault: **0.000**. That number deserves caution: 72 samples on a 5×7 = 35-cell grid is about 2 notes per cell, so tearing is unlikely by construction. An early private corpus of roughly 1,600 notes gave a topographic error of 0.0205, but that corpus and run are not included here, so **treat it as an unverified private observation**; no public large-corpus estimate exists yet.
 
 ---
 
@@ -383,13 +383,13 @@ The easiest mistake in writing something paper-like is to list only strengths. H
 
 **2. Curvature is a semantic approximation.** Admitted earlier: semantic distance replaces hop count, so values are not comparable to published ORC. The Sinkhorn entropy regularization $\varepsilon$ also systematically **underestimates the magnitude** of curvature (regularization smooths the transport plan). Read $\kappa$ as a **relative ranking signal**, not a physical quantity.
 
-**3. SOM grid size is heuristic.** `choose_som_grid` uses a piecewise empirical formula by document count (≤35 → 4×5, ≤120 → 5×7, ≤350 → 8×10, …). It guarantees "2–6 notes per cell on average" but is not theoretically optimal. **Above 900 notes this heuristic is not well validated.**
+**3. SOM grid size is heuristic.** `choose_som_grid` uses a piecewise empirical formula by document count (≤35 → 4×5, ≤120 → 5×7, ≤350 → 8×10, ≤900 → 11×13, then grows with the corpus at roughly 6 notes per cell, with no fixed cap). It guarantees "2–6 notes per cell on average" but is not theoretically optimal. **The large-grid regime is not validated against a public benchmark yet.**
 
 **4. Facts are not superseded automatically.** WaxGraph does not track which conclusion replaced which, and does not filter out old statements before a correction. When old and new claims coexist, retrieval can return both. **Inferring temporal relations automatically is one of the least reliable LLM tasks today, so this stays with the note author.**
 
 **5. The vocabulary is corpus-local.** TF-IDF's dictionary covers only the current corpus; adding documents shifts every vector. So "cross-vault comparison" does not hold.
 
-**6. No large-scale stress test yet.** The largest validated corpus is 1,600 notes. Memory footprint, PPR convergence, and FTS5 index build time at ten thousand notes are unknown.
+**6. No large-scale stress test yet.** The largest corpus inspected during development was a private ~1,600-note vault (not included in this repository). Memory footprint, PPR convergence, and FTS5 index build time at ten thousand notes are unknown.
 
 ---
 
