@@ -14,7 +14,7 @@
 
 **English (secondary)** · [中文（主）](README.md)
 
-> **0.2.4 (beta) · Chinese-first, English-secondary.** `analyse` / `check` / `questions` default to Chinese output (add `--lang en` for English); the main README is Chinese, with English at [`README.en.md`](README.en.md). The knowledge map opens in Chinese with an `English` button at the top right; automatically found groups are named after their dominant subject or field. `check` only says whether the structure moved in a good direction — **it does not prove a note is useful**. In our paired test, the hardened check rejected all 10 fake edits and accepted all 10 real notes (see [`benchmarks/check_audit.py`](benchmarks/check_audit.py)). A public benchmark, random-seed tests and a real-writer trial are still pending.
+> **0.2.5 (beta) · Chinese-first, English-secondary.** `analyse` / `check` / `questions` default to Chinese output (add `--lang en` for English); the main README is Chinese, with English at [`README.en.md`](README.en.md). The knowledge map opens in Chinese with an `English` button at the top right; automatically found groups are named after their dominant subject or field. `check` only says whether the structure moved in a good direction — **it does not prove a note is useful**. In the paired test pre-registered on the 72-note snapshot, the hardened check rejected all 10 fake edits and accepted all 10 real notes (see [`benchmarks/check_audit.py`](benchmarks/check_audit.py)). A public benchmark, random-seed tests and a real-writer trial are still pending.
 
 [How it is designed](docs/architecture.md) · [MCP setup](docs/mcp-integration.md) · [The theory (long read)](docs/theory.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
@@ -22,7 +22,7 @@
 
 ---
 
-![WaxGraph's hexagonal knowledge map on the 72-note public demo vault](assets/demo_honeycomb_map.png)
+![WaxGraph's Chinese hexagonal knowledge map on the 120-note public demo vault (note-rings view)](assets/demo_honeycomb_map.png)
 
 ## Why WaxGraph?
 
@@ -103,25 +103,25 @@ waxgraph scan ./my-vault --embedder npz --npz ./vectors.npz
 
 ---
 
-## Results on the built-in demo (72 notes, zero LLM calls)
+## Results on the built-in demo (120 notes, zero LLM calls)
 
-Measured on `examples/demo-vault` (6 project notes + 55 foundation entries across five subjects + 8 weekly logs + 3 drafts with unresolved links):
+Measured on `examples/demo-vault` (10 project notes + 85 foundation entries across five subjects + 12 weekly logs + 13 idea notes):
 
-- **Scan time:** `0.42 s` (default text representation; 72 notes / 166 chunks; **0 LLM calls**)
-- **Grouping** (shorter is better — it means fewer words are needed to describe a walk through the notes): no grouping `6.0984` → existing 8 folders `5.6068 (-8.1%)` → **7 automatically found topics `5.2975 (-13.1%)`**. Layered clarity `H²` went from `4.4588` to `4.2690` bits
+- **Scan time:** `0.66 s` (default text representation; 120 notes / 231 chunks; **0 LLM calls**)
+- **Grouping** (shorter is better — it means fewer words are needed to describe a walk through the notes): no grouping `6.6732` → existing 8 folders `6.1392 (-8.0%)` → **9 automatically found topics `5.7472 (-13.9%)`**. Layered clarity `H²` went from `5.0081` to `4.7934` bits
 - **Hexagonal map:** `5×7` cells; probability of putting similar notes far apart: `0.000` (lower is better)
-- **Repeated-content check:** `29%` of lines in `journal/` are fixed template text. After stripping the template, the 8 weekly notes still have `7.9 / 8` independent information — the template repeats, not the content.
-- **Cross-subject links found automatically** (they start as “needs confirmation”, not as facts):
-  - `睡眠与记忆巩固` (biology) ⇄ `间隔重复与记忆巩固` (cognitive science), link tightness `-0.108`
-  - `亲缘选择与利他行为` (biology) ⇄ `演化博弈论` (economics), link tightness `-0.039`
+- **Repeated-content check:** `32%` of lines in `journal/` are fixed template text. After stripping the template, the 12 weekly notes still have `11.9 / 12` independent information — the template repeats, not the content.
+- **Hidden links found automatically** (they start as “needs confirmation”, not as facts):
+  - `睡眠与记忆巩固` (biology) ⇄ `间隔重复与记忆巩固` (cognitive science), link tightness `-0.159`
+  - `2026-W48 周报` (weekly logs) ⇄ `活体蜂巢代谢机制` (projects), link tightness `-0.157`
 - **Separated search** (built with `--foundation-categories reference`):
   - Search “索引策略 剥离模板” returns active project notes first, plus at most 3 foundational theory notes.
 
 ---
 
-## Connect Claude Code / Cursor / Windsurf / DeepSeek Harness (MCP)
+## Connect Claude Code / GitHub Copilot / Codex / Cursor / OpenCode (MCP)
 
-WaxGraph includes a small local MCP service that lets these AI assistants use your knowledge base. There are 5 tools. **`serve` is read-only by default**: it exposes only “search”, “look at neighbours” and “look at current state”. Add `--allow-write` to expose the two write tools (“record a rating” and “tidy up”). Ask a human to confirm before calling a write tool.
+According to the [JetBrains 2026 Developer Ecosystem Survey](https://blog.jetbrains.com/research/2026/08/ai-coding-agent-adoption-2026/) (May–July 2026, 15,000+ professional developers), the most widely used AI coding tools at work include Claude Code (39%), GitHub Copilot (21%), OpenAI Codex (16%), Cursor (12%) and OpenCode (7%). WaxGraph includes a small local MCP service that lets these assistants use your knowledge base. There are 5 tools. **`serve` is read-only by default**: it exposes only “search”, “look at neighbours” and “look at current state”. Add `--allow-write` to expose the two write tools (“record a rating” and “tidy up”). Ask a human to confirm before calling a write tool.
 
 A rating counts only once per person per link. Supply `actor` (who), `evidence` (why) and an optional `idem_key` (to avoid counting a retry twice). A verified link that gets rejected is withdrawn. “Tidy up” supports `dry_run` for a preview.
 
@@ -140,7 +140,7 @@ A rating counts only once per person per link. Supply `actor` (who), `evidence` 
 }
 ```
 
-See the [MCP setup guide](docs/mcp-integration.md) for full client configuration. For why it works this way, see [How it is designed](docs/architecture.md) and [The theory](docs/theory.md).
+The `mcpServers` block above works directly for Claude Code (`.mcp.json`) and Cursor (`.cursor/mcp.json` or user settings). For GitHub Copilot, Codex, OpenCode, DeepSeek Harness and Windsurf, see the [MCP setup guide](docs/mcp-integration.md). For why it works this way, see [How it is designed](docs/architecture.md) and [The theory](docs/theory.md).
 
 ---
 

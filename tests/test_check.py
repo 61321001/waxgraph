@@ -48,9 +48,9 @@ class TestAcceptanceLoop(unittest.TestCase):
         with open(path, encoding="utf-8") as f:
             b = json.load(f)
         self.assertEqual(b["version"], 1)
-        self.assertEqual(b["n_docs"], 72)
+        self.assertEqual(b["n_docs"], 120)
         self.assertIn("docs", b)
-        self.assertEqual(len(b["docs"]), 72)
+        self.assertEqual(len(b["docs"]), 120)
         self.assertIn("doc_hashes", b)
         self.assertIn("doc_links", b)
         self.assertIn("L_folder", b["metrics"])
@@ -86,17 +86,17 @@ class TestAcceptanceLoop(unittest.TestCase):
 
     def test_bridging_a_topic_pair_accepts(self):
         self._save()
-        with open(os.path.join(self.vault, "projects", "bayes-mutual-info.md"), "w", encoding="utf-8") as f:
-            f.write("---\ntitle: 贝叶斯更新与互信息\ncreated: 2026-12-15\n---\n\n"
-                    "# 贝叶斯更新与互信息\n\n"
-                    "贝叶斯更新描述信念如何随新证据变化：先验概率与似然相乘得到后验。互信息衡量两个随机变量共享的信息量，也等于观察一个变量后另一个变量不确定性的平均减少量。\n\n"
-                    "两者在信息论视角下相连：一次观察的贝叶斯更新所带来的平均信息增益与互信息相关，因此可以用预期信息增益判断下一条证据是否值得收集。这里把它连接到 [[贝叶斯更新]] 与 [[互信息]]。\n")
+        with open(os.path.join(self.vault, "projects", "optional-local-model-scanner.md"), "w", encoding="utf-8") as f:
+            f.write("---\ntitle: 可选本地模型与只读扫描边界\ncreated: 2026-12-15\n---\n\n"
+                    "# 可选本地模型与只读扫描边界\n\n"
+                    "只读扫描器只负责把笔记安全地读成索引，绝不需要联网，也不应该修改原文。若把本地语义模型做成可选步骤，应先保存模型名称、向量维度与运行时间，并让模型关闭时能够明确报错或退回默认文本表示。\n\n"
+                    "接入时，扫描器仍然只输出笔记文本与来源路径，额外的数字表示单独存放；删除模型缓存不会影响原笔记。这样既能用更懂同义改写的向量补充内容相近关系，又保留离线可复现与原始数据边界。这里把它连接到 [[想法：本地小模型只做可选的语义补充]] 与 [[只读笔记扫描器]]。\n")
         rc, res = self._check_json()
         self.assertEqual(rc, 0)
         self.assertTrue(res["accepted"])
         self.assertTrue(res["gates"]["bridge_formed"])
-        self.assertIn({"a": "贝叶斯更新", "b": "互信息"}, res["bridges"]["topics_addressed"])
-        self.assertIn("explore:贝叶斯更新::互信息", res["prescriptions"]["addressed"])
+        self.assertIn({"a": "想法：本地小模型只做可选的语义补充", "b": "只读笔记扫描器"}, res["bridges"]["topics_addressed"])
+        self.assertIn("explore:想法：本地小模型只做可选的语义补充::只读笔记扫描器", res["prescriptions"]["addressed"])
 
     def test_l_drop_and_rank_up_gates(self):
         path = self._save()

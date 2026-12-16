@@ -89,8 +89,8 @@ class TestQuestionsOnDemo(unittest.TestCase):
         self.assertEqual(len(questions.build_questions(self.docs, self.analysis, self.rep, self.pres, top=1)), 1)
 
     def test_render_both_languages(self):
-        en = questions.render_markdown(self.qs, "en", vault_name="demo-vault", n_docs=72, elapsed=0.4)
-        zh = questions.render_markdown(self.qs, "zh", vault_name="demo-vault", n_docs=72, elapsed=0.4)
+        en = questions.render_markdown(self.qs, "en", vault_name="demo-vault", n_docs=120, elapsed=0.4)
+        zh = questions.render_markdown(self.qs, "zh", vault_name="demo-vault", n_docs=120, elapsed=0.4)
         self.assertIn("One · Core question", en)
         self.assertIn("Three · Three sub-questions to answer", en)
         self.assertIn("Evidence:", en)
@@ -110,7 +110,7 @@ class TestQuestionsOnDemo(unittest.TestCase):
         rc, out = _run(["questions", DEMO, "--json"])
         self.assertEqual(rc, 0)
         payload = json.loads(out)
-        self.assertEqual(payload["n_docs"], 72)
+        self.assertEqual(payload["n_docs"], 120)
         self.assertEqual(len(payload["questions"]), 9)
         self.assertIn("skeleton", payload["questions"][0])
 

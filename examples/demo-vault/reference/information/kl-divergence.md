@@ -8,6 +8,8 @@ created: 2026-11-12
 
 # KL 散度（Kullback–Leibler Divergence）
 
+> 类型：概念 ｜ 学科：信息科学 ｜ 领域：信息论
+
 KL 散度（Kullback–Leibler Divergence，又称相对熵，Relative Entropy）由所罗门·库尔贝克（Solomon Kullback）与理查德·莱布勒（Richard Leibler）于 1951 年提出，用于衡量同一概率空间上近似分布 $Q$ 偏离真实参考分布 $P$ 的信息差异：
 
 $$D_{\mathrm{KL}}(P \| Q) = \sum_{x} P(x) \log_2 \frac{P(x)}{Q(x)}$$

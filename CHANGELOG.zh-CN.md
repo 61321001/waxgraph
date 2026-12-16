@@ -6,6 +6,15 @@
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)，版本号遵循
 [语义化版本](https://semver.org/spec/v2.0.0.html)。
 
+## [0.2.5] - 2026-12-16
+
+### 变更
+
+- **内置示例库从 72 篇增加到 120 篇。** 扩充后的 `examples/demo-vault` 新增五大学科基础条目 30 篇、项目笔记 4 篇、更早的周报 4 篇（`2026-W40`–`2026-W43`）和灵感想法 10 篇。全部 120 篇都带有通俗的 `类型 / 学科 / 领域` 元数据，因此生成的中文地图会按学科命名主题（例如 `生物学 · 复杂系统`、`认知科学`、`信息论`、`实践复盘 · 知识管理工程`）。
+- **README 截图改成中文。** `assets/demo_honeycomb_map.png` 已重新拍摄为 120 篇示例库的中文界面截图（1600×960，笔记圈层视图），右上角可见 `English` 切换按钮。
+- **MCP 快速入口换成目前使用人数前列的编程助手。** README 与 MCP 接入指南现在优先列出 JetBrains 2026 开发者生态调查中专业开发者使用率靠前的工具：Claude Code、GitHub Copilot、Codex、Cursor 与 OpenCode；并补充了 `.mcp.json` / `.cursor/mcp.json`、VS Code `.vscode/mcp.json`、Codex `config.toml` 和 OpenCode `opencode.json` 的配置示例。Windsurf 与 DeepSeek Harness 仍保留在指南的“其他客户端”中。
+- **示例库实测数据全部刷新。** README 与理论长文中的数字更新为 120 篇 / 231 个分段，分组 `6.6732 → 6.1392 → 5.7472`，`H² 5.0081 → 4.7934`，周报模板占比 32%、有效秩 `11.9 / 12`，以及新的隐藏关联示例；归档的 `check` 审计明确标注为 72 篇版本上的预登记结果。
+
 ## [0.2.4] - 2026-12-16
 
 ### 变更

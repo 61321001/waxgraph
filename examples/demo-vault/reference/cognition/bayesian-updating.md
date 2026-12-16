@@ -8,6 +8,8 @@ created: 2026-11-03
 
 # 贝叶斯更新（Bayesian Updating）
 
+> 类型：概念 ｜ 学科：心理学 ｜ 领域：认知科学
+
 贝叶斯更新（Bayesian Updating）是概率论与统计学中依据新观测证据系统修正假设可信度的数学法则，源于 18 世纪学者托马斯·贝叶斯（Thomas Bayes）提出、经皮埃尔-西蒙·拉普拉斯（Pierre-Simon Laplace）完善的贝叶斯定理：
 
 $$P(H \mid E) = \frac{P(E \mid H)\,P(H)}{P(E)}$$

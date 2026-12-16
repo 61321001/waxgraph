@@ -8,6 +8,8 @@ created: 2026-10-24
 
 # 复杂适应系统（Complex Adaptive Systems）
 
+> 类型：概念 ｜ 学科：系统科学 ｜ 领域：复杂系统
+
 复杂适应系统（Complex Adaptive Systems, CAS）是由圣塔菲研究所（Santa Fe Institute）的约翰·霍兰（John Holland）、默里·盖尔曼（Murray Gell-Mann）等学者系统凝练的跨学科研究框架。与被动遵循固定物理定律的气体分子不同，CAS 由大量具有内部规则与学习能力的适应性主体构成，主体在与环境及其他主体的持续博弈中不断调整自身策略，进而反向改变整个系统的宏观演化环境。
 
 霍兰将复杂适应系统的典型特性概括为七个基本要素：聚集（Aggregation）、非线性（Nonlinearity）、流（Flows）、多样性（Diversity）、标识（Tagging）、内部模型（Internal Models）以及积木（Building Blocks）。其中，“内部模型”使主体能够基于过往经验预判未来变化，而“积木”机制允许系统通过重组既有子模块快速探索新解，而非每次从零摸索。热带雨林生态系统、免疫系统、大脑神经网络与宏观市场经济，都是复杂适应系统的典范。

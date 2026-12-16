@@ -8,6 +8,8 @@ created: 2026-11-11
 
 # 互信息（Mutual Information）
 
+> 类型：概念 ｜ 学科：信息科学 ｜ 领域：信息论
+
 互信息（Mutual Information, MI）度量两个随机变量 $X$ 与 $Y$ 之间的统计相互依赖程度，即得知其中一个变量的取值后，能够为另一个变量消除多少比特的不确定性。对于联合分布 $P(X,Y)$ 与边缘分布 $P(X), P(Y)$，互信息定义为：
 
 $$I(X; Y) = H(X) - H(X \mid Y) = \sum_{x, y} p(x, y) \log_2 \frac{p(x, y)}{p(x)p(y)}$$

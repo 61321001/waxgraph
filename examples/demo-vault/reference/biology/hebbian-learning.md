@@ -8,6 +8,8 @@ created: 2026-12-02
 
 # 赫布学习（Hebbian Learning）
 
+> 类型：概念 ｜ 学科：生物学 ｜ 领域：生物学
+
 赫布学习（Hebbian Learning）由加拿大神经心理学家唐纳德·赫布（Donald Hebb）在 1949 年名著《行为的组织》中提出，常被凝练为一句广为流传的格言：“一起发放的神经元连接在一起”（Cells that fire together, wire together）。更准确地说，如果突触前神经元 A 持续且反复地参与激发突触后神经元 B 的动作电位，那么 A 与 B 之间的突触传递效能就会发生持久性增强。
 
 数十年后，神经生理学家在哺乳动物海马体中发现了长时程增强（Long-Term Potentiation, LTP）与脉冲时间依赖可塑性（Spike-Timing-Dependent Plasticity, STDP），为赫布假说提供了坚实的分子细胞证据：当突触前脉冲略早于突触后脉冲到达（满足因果时序）时，突触权重增强；反之若顺序颠倒，则触发长时程抑制（LTD）削弱连接。

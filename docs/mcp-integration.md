@@ -15,7 +15,9 @@ waxgraph build /path/to/your/vault
 
 ## 2. Add the service to an AI assistant that supports MCP
 
-### Claude Code / Cursor / Windsurf (`mcp.json`)
+According to the [JetBrains 2026 Developer Ecosystem Survey](https://blog.jetbrains.com/research/2026/08/ai-coding-agent-adoption-2026/), the most widely used AI coding tools at work include Claude Code (39%), GitHub Copilot (21%), OpenAI Codex (16%), Cursor (12%) and OpenCode (7%). Configuration examples for each are below. Replace `/path/to/your/vault` with your notes folder and run `build` from the previous section first.
+
+### Claude Code (`.mcp.json`) and Cursor (`.cursor/mcp.json`)
 
 ```json
 {
@@ -32,7 +34,57 @@ waxgraph build /path/to/your/vault
 }
 ```
 
-### DeepSeek Harness (`cordis.patch.yml`)
+### GitHub Copilot (VS Code `.vscode/mcp.json`)
+
+```json
+{
+  "servers": {
+    "waxgraph": {
+      "type": "stdio",
+      "command": "waxgraph",
+      "args": [
+        "serve",
+        "--db", "/path/to/your/vault/.waxgraph/waxgraph.db",
+        "--vault", "/path/to/your/vault"
+      ]
+    }
+  }
+}
+```
+
+### Codex (`~/.codex/config.toml`)
+
+```toml
+[mcp_servers.waxgraph]
+command = "waxgraph"
+args = [
+  "serve",
+  "--db", "/path/to/your/vault/.waxgraph/waxgraph.db",
+  "--vault", "/path/to/your/vault"
+]
+```
+
+### OpenCode (`opencode.json`)
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "waxgraph": {
+        "type": "local",
+        "command": ["waxgraph", "serve", "--db", "/path/to/your/vault/.waxgraph/waxgraph.db", "--vault", "/path/to/your/vault"]
+      }
+    }
+  }
+}
+```
+
+> OpenCode's configuration hierarchy changed across major versions; if you use an older release, adjust this section according to its MCP documentation.
+
+### Other clients
+
+**Windsurf** uses the same `mcpServers` structure as Claude Code / Cursor in `~/.codeium/windsurf/mcp_config.json`. **DeepSeek Harness** is configured in `cordis.patch.yml`:
 
 ```yaml
 - id: mcp-manager

@@ -15,7 +15,9 @@ waxgraph build /path/to/your/vault
 
 ## 2. 把服务加到支持 MCP 的 AI 助手里
 
-### Claude Code / Cursor / Windsurf（`mcp.json`）
+按 [JetBrains 2026 开发者生态调查](https://blog.jetbrains.com/research/2026/08/ai-coding-agent-adoption-2026/)，专业开发者工作中使用率靠前的 AI 编程工具包括 Claude Code（39%）、GitHub Copilot（21%）、OpenAI Codex（16%）、Cursor（12%）与 OpenCode（7%）。下面给出它们的配置示例；请把 `/path/to/your/vault` 换成你的笔记库路径，先执行上一节的 `build`。
+
+### Claude Code（`.mcp.json`）与 Cursor（`.cursor/mcp.json`）
 
 ```json
 {
@@ -32,7 +34,57 @@ waxgraph build /path/to/your/vault
 }
 ```
 
-### DeepSeek Harness（`cordis.patch.yml`）
+### GitHub Copilot（VS Code 的 `.vscode/mcp.json`）
+
+```json
+{
+  "servers": {
+    "waxgraph": {
+      "type": "stdio",
+      "command": "waxgraph",
+      "args": [
+        "serve",
+        "--db", "/path/to/your/vault/.waxgraph/waxgraph.db",
+        "--vault", "/path/to/your/vault"
+      ]
+    }
+  }
+}
+```
+
+### Codex（`~/.codex/config.toml`）
+
+```toml
+[mcp_servers.waxgraph]
+command = "waxgraph"
+args = [
+  "serve",
+  "--db", "/path/to/your/vault/.waxgraph/waxgraph.db",
+  "--vault", "/path/to/your/vault"
+]
+```
+
+### OpenCode（`opencode.json`）
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "waxgraph": {
+        "type": "local",
+        "command": ["waxgraph", "serve", "--db", "/path/to/your/vault/.waxgraph/waxgraph.db", "--vault", "/path/to/your/vault"]
+      }
+    }
+  }
+}
+```
+
+> OpenCode 的配置层级在不同大版本中有变化；如果使用的是旧版本，请按对应版本的 MCP 文档调整这一节。
+
+### 其他客户端
+
+**Windsurf** 在 `~/.codeium/windsurf/mcp_config.json` 中使用与 Claude Code / Cursor 相同的 `mcpServers` 结构。**DeepSeek Harness** 在 `cordis.patch.yml` 中配置：
 
 ```yaml
 - id: mcp-manager

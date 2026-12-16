@@ -14,7 +14,7 @@
 
 **简体中文（主）** · [English](https://github.com/61321001/waxgraph/blob/main/README.en.md)
 
-> **0.2.4（beta）· 中文为主，英文为辅。** 常用命令 `analyse` / `check` / `questions` 默认输出中文（加 `--lang en` 切换英文）；主 README 为中文，英文版在 [`README.en.md`](https://github.com/61321001/waxgraph/blob/main/README.en.md)。知识地图默认中文界面，右上角 `English` 按钮可切换；自动分组会按成员最多的**学科 / 领域**起名。`check` 只回答“结构有没有向好的方向变化”，**不代表笔记一定有用**。我们的配对测试里，加固后的检查没有接受 10 个“假改动”中的任何一个，10 篇真实笔记全部被接受（见 [`benchmarks/check_audit.py`](https://github.com/61321001/waxgraph/blob/main/benchmarks/check_audit.py)）。公开基准、随机种子测试和真实写作者的一周试用仍待完成。
+> **0.2.5（beta）· 中文为主，英文为辅。** 常用命令 `analyse` / `check` / `questions` 默认输出中文（加 `--lang en` 切换英文）；主 README 为中文，英文版在 [`README.en.md`](https://github.com/61321001/waxgraph/blob/main/README.en.md)。知识地图默认中文界面，右上角 `English` 按钮可切换；自动分组会按成员最多的**学科 / 领域**起名。`check` 只回答“结构有没有向好的方向变化”，**不代表笔记一定有用**。在 72 篇版本上预登记的配对测试里，加固后的检查没有接受 10 个“假改动”中的任何一个，10 篇真实笔记全部被接受（见 [`benchmarks/check_audit.py`](https://github.com/61321001/waxgraph/blob/main/benchmarks/check_audit.py)）。公开基准、随机种子测试和真实写作者的一周试用仍待完成。
 
 [它是怎么设计的](https://github.com/61321001/waxgraph/blob/main/docs/architecture.zh-CN.md) · [MCP 接入指南](https://github.com/61321001/waxgraph/blob/main/docs/mcp-integration.zh-CN.md) · [《背后的理论》长文](https://github.com/61321001/waxgraph/blob/main/docs/theory.zh-CN.md) · [参与贡献](https://github.com/61321001/waxgraph/blob/main/CONTRIBUTING.zh-CN.md) · [更新日志](https://github.com/61321001/waxgraph/blob/main/CHANGELOG.zh-CN.md)
 
@@ -22,7 +22,7 @@
 
 ---
 
-![WaxGraph 在 72 篇公开示例库上生成的六边形蜂巢知识地图](https://github.com/61321001/waxgraph/raw/main/assets/demo_honeycomb_map.png)
+![WaxGraph 在 120 篇公开示例库上生成的中文六边形蜂巢知识地图（笔记圈层视图）](https://github.com/61321001/waxgraph/raw/main/assets/demo_honeycomb_map.png)
 
 ## 为什么做 WaxGraph？
 
@@ -102,25 +102,25 @@ waxgraph scan ./my-vault --embedder npz --npz ./vectors.npz
 
 ---
 
-## 内置示例库实测（72 篇笔记，不调用大模型）
+## 内置示例库实测（120 篇笔记，不调用大模型）
 
-在仓库自带的 `examples/demo-vault`（6 篇项目笔记 + 55 篇五学科基础条目 + 8 篇周报 + 3 篇含悬空引用的草稿）上实测：
+在仓库自带的 `examples/demo-vault`（10 篇项目笔记 + 85 篇五学科基础条目 + 12 篇周报 + 13 篇灵感想法）上实测：
 
-- **扫描用时**：`0.42 秒`（默认文本表示，72 篇 / 166 个分段，**0 次大模型调用**）
-- **分组效果**（数值越小，表示能用越短的话把内容串起来）：不分组 `6.0984` → 按现有 8 个文件夹分组 `5.6068（-8.1%）` → **按内容自动分成 7 个主题 `5.2975（-13.1%）`**；分层清晰度 `H²` 从 `4.4588` 降到 `4.2690` 比特
+- **扫描用时**：`0.66 秒`（默认文本表示，120 篇 / 231 个分段，**0 次大模型调用**）
+- **分组效果**（数值越小，表示能用越短的话把内容串起来）：不分组 `6.6732` → 按现有 8 个文件夹分组 `6.1392（-8.0%）` → **按内容自动分成 9 个主题 `5.7472（-13.9%）`**；分层清晰度 `H²` 从 `5.0081` 降到 `4.7934` 比特
 - **六边形地图**：`5×7` 个格子，相似笔记被放错的概率为 `0.000`（越低越好）
-- **重复内容检查**：发现 `journal/` 中 `29%` 是固定模板；去掉模板后，8 篇周报依然有 `7.9 / 8` 的独立信息量——说明重复的是模板，不是内容。
-- **自动发现跨学科联系**（先放进“待确认区”，不会直接当成事实）：
-  - `睡眠与记忆巩固`（生物学）⇄ `间隔重复与记忆巩固`（认知科学），连接松紧值 `-0.108`
-  - `亲缘选择与利他行为`（生物学）⇄ `演化博弈论`（经济学），连接松紧值 `-0.039`
+- **重复内容检查**：发现 `journal/` 中 `32%` 是固定模板；去掉模板后，12 篇周报依然有 `11.9 / 12` 的独立信息量——说明重复的是模板，不是内容。
+- **自动发现的隐藏关联**（先放进“待确认区”，不会直接当成事实）：
+  - `睡眠与记忆巩固`（生物学）⇄ `间隔重复与记忆巩固`（认知科学），连接松紧值 `-0.159`
+  - `2026-W48 周报`（周报）⇄ `活体蜂巢代谢机制`（项目），连接松紧值 `-0.157`
 - **分区搜索**（构建时加 `--foundation-categories reference`）：
   - 搜索“索引策略 剥离模板”时，优先返回正在写的项目笔记，最多再补 3 条基础理论。
 
 ---
 
-## 接到 Claude Code / Cursor / Windsurf / DeepSeek Harness（MCP）
+## 接到 Claude Code / GitHub Copilot / Codex / Cursor / OpenCode（MCP）
 
-WaxGraph 自带一个小型本地 MCP 服务，可以让这些 AI 助手调用你的知识库，共 5 个工具。**`serve` 默认只读**：只开放“搜索”“看相邻笔记”“看当前状态”三个读工具；启动时加 `--allow-write` 才会开放“打分反馈”和“自动整理”两个写工具。调用写工具前，请先让真人确认。
+根据 [JetBrains 2026 开发者生态调查](https://blog.jetbrains.com/research/2026/08/ai-coding-agent-adoption-2026/)（2026 年 5–7 月、15,000+ 名专业开发者），工作中使用率靠前的 AI 编程工具依次包括 Claude Code（39%）、GitHub Copilot（21%）、OpenAI Codex（16%）、Cursor（12%）和 OpenCode（7%）。WaxGraph 自带一个小型本地 MCP 服务，这些助手都能调用你的知识库，共 5 个工具。**`serve` 默认只读**：只开放“搜索”“看相邻笔记”“看当前状态”三个读工具；启动时加 `--allow-write` 才会开放“打分反馈”和“自动整理”两个写工具。调用写工具前，请先让真人确认。
 
 “打分反馈”对同一篇笔记之间的每条关联，同一个人反复确认只算一次；需要提供 `actor`（谁）、`evidence`（依据）和可选的 `idem_key`（防止重复提交）。被否决且已经确认过的关联会被撤回。“自动整理”支持 `dry_run` 预览。
 
@@ -139,7 +139,7 @@ WaxGraph 自带一个小型本地 MCP 服务，可以让这些 AI 助手调用�
 }
 ```
 
-完整配置见 [MCP 接入指南](https://github.com/61321001/waxgraph/blob/main/docs/mcp-integration.zh-CN.md)；它为什么这样设计，见[它是怎么设计的](https://github.com/61321001/waxgraph/blob/main/docs/architecture.zh-CN.md)和[《背后的理论》长文](https://github.com/61321001/waxgraph/blob/main/docs/theory.zh-CN.md)。
+上面的 `mcpServers` 写法直接适用于 Claude Code（`.mcp.json`）和 Cursor（`.cursor/mcp.json` 或用户配置）；GitHub Copilot、Codex、OpenCode、DeepSeek Harness 与 Windsurf 各自的配置格式，见 [MCP 接入指南](https://github.com/61321001/waxgraph/blob/main/docs/mcp-integration.zh-CN.md)。它为什么这样设计，见[它是怎么设计的](https://github.com/61321001/waxgraph/blob/main/docs/architecture.zh-CN.md)和[《背后的理论》长文](https://github.com/61321001/waxgraph/blob/main/docs/theory.zh-CN.md)。
 
 ---
 

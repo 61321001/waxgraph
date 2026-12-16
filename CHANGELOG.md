@@ -6,6 +6,15 @@ All notable changes to WaxGraph are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.5] - 2026-12-16
+
+### Changed
+
+- **The built-in demo vault grew from 72 to 120 notes.** The expanded `examples/demo-vault` adds 30 reference entries across the five subjects, 4 project notes, 4 earlier weekly logs (`2026-W40`–`2026-W43`) and 10 idea notes. All 120 notes now carry plain-language `类型 / 学科 / 领域` metadata, so the generated Chinese map labels its realms by subject (for example `生物学 · 复杂系统`, `认知科学`, `信息论`, `实践复盘 · 知识管理工程`).
+- **README screenshot is in Chinese.** `assets/demo_honeycomb_map.png` is regenerated as a 1600×960 Chinese-UI screenshot of the 120-note demo (note-rings view) with a `English` switch visible in the top right.
+- **MCP quick-start names today's most-used coding assistants.** The README and MCP guide now lead with the top professional-developer tools in the JetBrains 2026 Developer Ecosystem Survey: Claude Code, GitHub Copilot, Codex, Cursor and OpenCode. Configuration examples cover `.mcp.json` / `.cursor/mcp.json`, VS Code `.vscode/mcp.json`, Codex `config.toml` and OpenCode `opencode.json`; Windsurf and DeepSeek Harness remain in the guide under other clients.
+- **Demo measurements refreshed.** README and theory now quote 120 notes / 231 chunks, grouping `6.6732 → 6.1392 → 5.7472`, `H² 5.0081 → 4.7934`, 32% journal boilerplate with effective rank `11.9 / 12`, and the new hidden-link examples. The archived `check` audit is labelled as the pre-registered 72-note snapshot.
+
 ## [0.2.4] - 2026-12-16
 
 ### Changed

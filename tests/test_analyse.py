@@ -26,7 +26,7 @@ class TestProbeAndPrescriptionsOnDemo(unittest.TestCase):
 
     def test_report_shape(self):
         rep = self.rep
-        self.assertEqual(rep["n_docs"], 72)
+        self.assertEqual(rep["n_docs"], 120)
         self.assertTrue(rep["s1"]["available"])
         self.assertIn("verdict_code", rep["s1"])
         self.assertIsInstance(rep["s2"], list)
@@ -124,7 +124,7 @@ class TestProbeAndPrescriptionsOnDemo(unittest.TestCase):
             rc = cli.main(["analyse", DEMO, "--json"])
         self.assertEqual(rc, 0)
         payload = json.loads(buf.getvalue())
-        self.assertEqual(payload["n_docs"], 72)
+        self.assertEqual(payload["n_docs"], 120)
         self.assertIn("prescriptions", payload)
         self.assertTrue(payload["s1"]["available"])
         self.assertLessEqual(len(payload["prescriptions"]), 5)

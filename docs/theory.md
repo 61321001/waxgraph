@@ -113,18 +113,18 @@ Here is the most important comparison in this document.
 
 Your folder tree **is also a partition**, so it also has an $L$. The difference is that folders are a partition of **author intent**, while Infomap optimizes a partition of **reader paths**.
 
-Measured on the demo vault (72 notes: five disciplines, six project notes, eight weekly logs):
+Measured on the demo vault (120 notes: 85 foundation entries across five subjects, 10 project notes, 12 weekly logs and 13 idea notes):
 
 | Partition | Groups | $L$ (bits/step) | Saving vs. flat | 2D structural entropy $H^2$ |
 |---|---:|---:|---:|---:|
-| Flat (one giant volume) | 1 | 6.0966 | — | 6.0966 (i.e. $H^1$) |
-| Existing folder tree | 8 | 5.6083 | 8.0% | 4.4588 |
-| Infomap fine communities | 14 | 5.5306 | 9.3% | 4.2576 |
-| **Infomap macro realms** | **7** | **5.2994** | **13.1%** | **4.2697** |
+| Flat (one giant volume) | 1 | 6.6732 | — | 6.6732 (i.e. $H^1$) |
+| Existing folder tree | 8 | 6.1392 | 8.0% | 5.0081 |
+| Infomap fine communities | 19 | 5.9282 | 11.2% | 4.6568 |
+| **Infomap macro realms** | **9** | **5.7472** | **13.9%** | **4.7934** |
 
-An early private corpus of roughly 1,600 notes showed a wider gap (folder tree 24.2% vs Infomap 31.9%). **That corpus is not included in this repository and the number cannot be independently reproduced — treat it as an unverified private observation, not a public benchmark.** The only public number here is the 72-note demo above; a reproducible public ground-truth benchmark is still pending.
+An early private corpus of roughly 1,600 notes showed a wider gap (folder tree 24.2% vs Infomap 31.9%). **That corpus is not included in this repository and the number cannot be independently reproduced — treat it as an unverified private observation, not a public benchmark.** The only public number here is the 120-note demo above; a reproducible public ground-truth benchmark is still pending.
 
-Note one detail in that table: the fine partition (14 groups) is **worse** than the macro one (7 groups), 5.5306 versus 5.2994. That is not a bug; it is the essence of the map equation. Over-fine partitions let the index layer eat the gains from smaller modules. **Finer is not better — that is a direct corollary of MDL.**
+Note one detail in that table: the fine partition (19 groups) is **worse** than the macro one (9 groups), 5.9282 versus 5.7472. That is not a bug; it is the essence of the map equation. Over-fine partitions let the index layer eat the gains from smaller modules. **Finer is not better — that is a direct corollary of MDL.**
 
 ### Two-dimensional structural entropy
 
@@ -227,7 +227,7 @@ High U-Matrix values are **semantic watersheds** — the boundaries between regi
 
 Topographic error (Kiviluoto 1996) is defined per sample: if its first and second BMUs are **not adjacent on the grid**, that counts as one error. It measures whether the map tore apart things that should be neighbours.
 
-Measured on the demo vault: **0.000**. That number deserves caution: 72 samples on a 5×7 = 35-cell grid is about 2 notes per cell, so tearing is unlikely by construction. An early private corpus of roughly 1,600 notes gave a topographic error of 0.0205, but that corpus and run are not included here, so **treat it as an unverified private observation**; no public large-corpus estimate exists yet.
+Measured on the demo vault: **0.000**. That number deserves caution: 120 samples on a 5×7 = 35-cell grid is about 3.4 notes per cell, so tearing is still relatively unlikely. An early private corpus of roughly 1,600 notes gave a topographic error of 0.0205, but that corpus and run are not included here, so **treat it as an unverified private observation**; no public large-corpus estimate exists yet.
 
 ---
 
@@ -258,9 +258,9 @@ $$
 \text{erank}(\mathbf{M}) = \exp\left(-\sum_i \hat{\lambda}_i \ln \hat{\lambda}_i\right), \quad \hat{\lambda}_i = \frac{\lambda_i}{\sum_j \lambda_j}
 $$
 
-It answers: **how many independent dimensions do these vectors actually occupy?** If eight weekly logs have effective rank 7.9, they are eight distinct pieces of content, not one copy repeated eight times.
+It answers: **how many independent dimensions do these vectors actually occupy?** If twelve weekly logs have effective rank 11.9, they are twelve distinct pieces of content, not one copy repeated twelve times.
 
-Demo vault measurement: the `journal/` folder is **29% boilerplate lines**, yet effective rank after stripping is **7.9 / 8**, content redundancy only 1%. **That single diagnosis proves both "there is a template" and "the content is not duplicated"** — either metric alone would mislead.
+Demo vault measurement: the `journal/` folder is **32% boilerplate lines**, yet effective rank after stripping is **11.9 / 12**, content redundancy about 1%. **That single diagnosis proves both "there is a template" and "the content is not duplicated"** — either metric alone would mislead.
 
 ### Reason two: graphs and vectors answer different questions
 

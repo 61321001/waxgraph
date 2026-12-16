@@ -5,7 +5,7 @@ It is the evidence behind the 0.2.0-beta wording **"structural signal, not proof
 
 ## What was pre-registered
 
-`check_audit.py` defines 10 pairs on the public 72-note demo vault. Each pair applies the
+`check_audit.py` defines 10 pairs on the public demo vault as it stood at audit time: the 72-note snapshot shipped with v0.2.4 (`be0f7c1`). The demo vault was later expanded to 120 notes; the archived results below remain those of the pre-registered 72-note snapshot. Each pair applies the
 same target (a dangling concept or a p90–p95 topic) with the same title and location,
 twice, to fresh copies of the vault:
 
@@ -81,7 +81,7 @@ into the vault. It prints a summary and exits 0 (it is a report, not a CI gate).
 - Thresholds are heuristics chosen to separate these edit types; the `check` output is
   deliberately named a structural signal. Do not use it as a grade, a reward, or an
   automatic publication gate.
-- The 72-note demo vault is all the public data used here. A public ground-truth benchmark
+- The 72-note demo snapshot used by this audit is all the public data in these archived results; the current demo vault has since grown to 120 notes. A public ground-truth benchmark
   (labelled structures, NMI/ARI, seed variance, retrieval Q/A) remains future work, and the
   numbers from the private ~1,600-note corpus elsewhere in the docs are not reproducible.
 - The next planned test is a 7-day, single-writer pilot with real notes and a blind human
