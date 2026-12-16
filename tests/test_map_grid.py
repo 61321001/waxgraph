@@ -78,6 +78,14 @@ class TestZoomableMapHtml(unittest.TestCase):
         self.assertIn("localStorage.setItem('wg_lang', lang)", self.html)
         self.assertIn("document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en'", self.html)
 
+    def test_click_and_keyboard_interactions_are_wired(self):
+        for needle in ("legendFocus", "data-realm=", "data-ring=", "close-cell", "resetInteraction",
+                       "centerCell", "neighborCell", "focusCellElement", "aria-expanded", "glide",
+                       "ev.key === 'Escape'", "ev.key === '/'", "t('clearSel')", "locateHint"):
+            self.assertIn(needle, self.html)
+        self.assertIn("legendClickHint: '点击图例可突出对应格子，再点一次取消'", self.html)
+        self.assertIn("clearSel: '取消选择'", self.html)
+
 
 if __name__ == "__main__":
     unittest.main()

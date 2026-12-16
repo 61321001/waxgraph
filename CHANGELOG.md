@@ -6,6 +6,16 @@ All notable changes to WaxGraph are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.6] - 2026-12-16
+
+### Changed
+
+- **Map clicking now behaves as expected.** Pointer capture is requested only after the pointer actually moves past the drag threshold. Previously a simple click could be captured by the map stage, so releasing a click on a hexagon did not reach the cell click handler; dragging still pans and suppresses the accidental click.
+- **Clearer selection flow.** Clicking a cell shows its notes and highlights it; clicking the selected cell again, clicking the close button, clicking empty map space, or pressing `Esc` clears the selection. Searching then clicking a cell now replaces the search list with the cell's notes (previously the search list stayed in front).
+- **Search results jump to the map.** Clicking a result (or pressing `Enter` in the search box) clears the search, selects its cell, opens that note's summary in the cell list and smoothly pans to the cell when zoomed in. Search results show a `查看格子 ↗` hint.
+- **Interactive legend.** Clicking a realm or note-ring legend item highlights only matching cells (press again to clear); `Esc` and switching layers also clear the highlight.
+- **Keyboard support.** Populated hexagons are focusable with labels and `aria-pressed`; `Enter`/`Space` selects, arrow keys move to the nearest cell, `/` focuses search, and `Esc` clears selection/search/filter. Cell and note buttons show keyboard focus styles.
+
 ## [0.2.5] - 2026-12-16
 
 ### Changed

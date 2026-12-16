@@ -14,7 +14,7 @@
 
 **简体中文（主）** · [English](README.en.md)
 
-> **0.2.5（beta）· 中文为主，英文为辅。** 常用命令 `analyse` / `check` / `questions` 默认输出中文（加 `--lang en` 切换英文）；主 README 为中文，英文版在 [`README.en.md`](README.en.md)。知识地图默认中文界面，右上角 `English` 按钮可切换；自动分组会按成员最多的**学科 / 领域**起名。`check` 只回答“结构有没有向好的方向变化”，**不代表笔记一定有用**。在 72 篇版本上预登记的配对测试里，加固后的检查没有接受 10 个“假改动”中的任何一个，10 篇真实笔记全部被接受（见 [`benchmarks/check_audit.py`](benchmarks/check_audit.py)）。公开基准、随机种子测试和真实写作者的一周试用仍待完成。
+> **0.2.6（beta）· 中文为主，英文为辅。** 常用命令 `analyse` / `check` / `questions` 默认输出中文（加 `--lang en` 切换英文）；主 README 为中文，英文版在 [`README.en.md`](README.en.md)。知识地图默认中文界面，右上角 `English` 按钮可切换；自动分组会按成员最多的**学科 / 领域**起名。`check` 只回答“结构有没有向好的方向变化”，**不代表笔记一定有用**。在 72 篇版本上预登记的配对测试里，加固后的检查没有接受 10 个“假改动”中的任何一个，10 篇真实笔记全部被接受（见 [`benchmarks/check_audit.py`](benchmarks/check_audit.py)）。公开基准、随机种子测试和真实写作者的一周试用仍待完成。
 
 [它是怎么设计的](docs/architecture.zh-CN.md) · [MCP 接入指南](docs/mcp-integration.zh-CN.md) · [《背后的理论》长文](docs/theory.zh-CN.md) · [参与贡献](CONTRIBUTING.zh-CN.md) · [更新日志](CHANGELOG.zh-CN.md)
 
