@@ -14,6 +14,7 @@ from . import __version__, graph, sleep
 TOOLS = [
     {
         "name": "wax_search",
+        "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": False, "openWorldHint": True},
         "description": "Knowledge graph search (FTS5 BM25 + Name RRF seeds -> Personalized PageRank). Returns a single ranked list, or — when the graph was built with foundation categories — a Main Zone plus up to 3 Foundation notes in the Bridge Zone.",
         "inputSchema": {
             "type": "object",
@@ -27,6 +28,7 @@ TOOLS = [
     },
     {
         "name": "wax_neighbors",
+        "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
         "description": "Inspect a note or entity's 5D stigmergic pheromone state (ring/energy/info_gain/tension/curvature) and incident graph edges.",
         "inputSchema": {
             "type": "object",
@@ -41,11 +43,13 @@ TOOLS = [
     },
     {
         "name": "wax_status",
+        "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
         "description": "Read-only hive health pulse: graph scale, Camazine three-ring distribution, hottest nodes, pending hypothesis bridges, and last NREM sleep timestamp.",
         "inputSchema": {"type": "object", "properties": {}},
     },
     {
         "name": "wax_feedback",
+        "annotations": {"readOnlyHint": False, "destructiveHint": True, "idempotentHint": True, "openWorldHint": False},
         "description": "Write tool (needs `serve --allow-write` and prior human confirmation). Validation-gated Hebbian feedback on a graph edge: one 'accepted' vote per actor per edge; a hypothesis is promoted to verified/endorsed only after distinct actors meet the threshold. 'rejected' expires, retracts or downweights. Supply actor, evidence and an optional idempotency key.",
         "inputSchema": {
             "type": "object",
@@ -64,6 +68,7 @@ TOOLS = [
     },
     {
         "name": "wax_sleep",
+        "annotations": {"readOnlyHint": False, "destructiveHint": True, "idempotentHint": False, "openWorldHint": False},
         "description": "Write tool (needs `serve --allow-write` and prior human confirmation). Run one NREM metabolic consolidation cycle (rolling backup, energy decay, three-ring hysteresis migration, hypothesis expiry, optional incremental ingest). Supports dry_run=true (the default).",
         "inputSchema": {
             "type": "object",

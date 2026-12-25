@@ -232,6 +232,15 @@ def _active_edges(conn: sqlite3.Connection, include_hypothesis: bool = False) ->
     return out
 
 
+def _name_seed_share(n_query_tokens: int) -> float:
+    """Dampen name-seed boost for multi-token queries.
+
+    A node whose *name* merely contains one token of a 5-token query must not
+    outscore notes matching the full content (BM25). Single-token queries keep
+    the historical weight (share == 1.0)."""
+    return 1.0 / max(1, int(n_query_tokens))
+
+
 def _name_seeds(nodes: dict[str, dict[str, Any]], query: str, limit: int = 10) -> list[tuple[float, str]]:
     qn, qt = norm_name(query), set(tokenize(query))
     scored: list[tuple[float, str]] = []
@@ -358,14 +367,20 @@ def search_md(
     rrf: dict[str, float] = defaultdict(float)
     seed_note: list[str] = []
     ns = _name_seeds(nodes, query, limit=10)
+    # name-seed budget spreads across query tokens: a node whose name merely
+    # contains one token of a multi-word query cannot outrank full-content matches.
+    share = _name_seed_share(len(set(tokenize(query))))
     for rank, (sc, nid) in enumerate(ns, 1):
-        boost = 2.2 if nodes[nid]["kind"] != "doc" else (1.4 if sc >= 2.0 else 0.7)
+        if nodes[nid]["kind"] != "doc":
+            boost = 2.2 * share if sc >= 2.0 else 0.7 * share
+        else:
+            boost = (1.4 if sc >= 2.0 else 0.7) * share
         rrf[nid] += boost / (20.0 + rank)
         if len(seed_note) < 4:
             seed_note.append(f"{'entity' if nodes[nid]['kind'] != 'doc' else 'name'}:{nodes[nid]['label']}")
     for rank, nid in enumerate(fts_hits, 1):
         if nid in nodes:
-            rrf[nid] += 1.2 / (20.0 + rank)
+            rrf[nid] += 1.8 / (20.0 + rank)
             if len(seed_note) < 5:
                 seed_note.append(f"bm25:{nodes[nid]['label']}")
 
