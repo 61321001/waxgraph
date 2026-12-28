@@ -241,6 +241,15 @@ def _name_seed_share(n_query_tokens: int) -> float:
     return 1.0 / max(1, int(n_query_tokens))
 
 
+SHORT_ALIAS_MIN_LEN = 3
+"""Names/aliases shorter than this only seed on an exact whole-query match.
+
+Substring containment is too loose for 2-char aliases: "gr" ⊂ "grok", "ai" ⊂
+"maintain", so a short alias would pull every note sharing that fragment in as
+a name seed and crowd out the real results. The same >= 3 guard already governs
+entity mentions in ``sleep.ingest_hook``."""
+
+
 def _name_seeds(nodes: dict[str, dict[str, Any]], query: str, limit: int = 10) -> list[tuple[float, str]]:
     qn, qt = norm_name(query), set(tokenize(query))
     scored: list[tuple[float, str]] = []
@@ -249,7 +258,12 @@ def _name_seeds(nodes: dict[str, dict[str, Any]], query: str, limit: int = 10) -
         for ln in [n["_norm"]] + n["_alias_norms"]:
             if len(ln) < 2:
                 continue
-            if ln in qn or (len(qn) >= 2 and qn in ln):
+            if len(ln) < SHORT_ALIAS_MIN_LEN:
+                # short-alias threshold: exact whole-query match only, no containment
+                contains = ln == qn
+            else:
+                contains = ln in qn or (len(qn) >= 2 and qn in ln)
+            if contains:
                 s = 2.0 + min(len(ln), len(qn)) / float(max(len(ln), len(qn)))
             else:
                 lt = set(tokenize(ln))
