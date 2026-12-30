@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sqlite3
 import time
 from collections import defaultdict, deque
@@ -80,6 +81,7 @@ CREATE TABLE IF NOT EXISTS feedback_events (
   evidence   TEXT DEFAULT '',
   note       TEXT DEFAULT '',
   idem_key   TEXT UNIQUE,
+  via        TEXT DEFAULT 'mcp',          -- 'mcp' (agent signal) | 'web' (human review)
   created_at TEXT NOT NULL
 );
 
@@ -113,10 +115,12 @@ def _now_iso() -> str:
 def connect(db_path: str, readonly: bool = True) -> sqlite3.Connection:
     if readonly:
         conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True, timeout=5)
+        conn.execute("PRAGMA busy_timeout=5000")
     else:
         os.makedirs(os.path.dirname(os.path.abspath(db_path)), exist_ok=True)
         conn = sqlite3.connect(db_path, timeout=30)
         conn.execute("PRAGMA journal_mode=WAL")
+        conn.execute("PRAGMA busy_timeout=30000")
     conn.row_factory = sqlite3.Row
     return conn
 
@@ -340,32 +344,100 @@ def _ppr(adj: dict[str, dict[str, float]], seeds: dict[str, float], damping: flo
     return {u: r[idx[u]] for u in keep}
 
 
-def _log_retrieval(db_path: str, tool: str, query: str, seeds: list[str], returned: list[str]) -> None:
+def _log_retrieval(db_path: str, tool: str, query: str, seeds: list[str], returned: list[str]) -> int | None:
+    """Append a retrieval_log row and return its id (used by the workbench to link feedback)."""
     try:
         w = connect(db_path, readonly=False)
-        w.execute(
-            "INSERT INTO retrieval_log (ts,tool,query,seed_nodes_json,returned_nodes_json) VALUES (?,?,?,?,?)",
-            (_now_iso(), tool, query, json.dumps(seeds, ensure_ascii=False), json.dumps(returned, ensure_ascii=False)),
-        )
-        w.commit()
-        w.close()
+        try:
+            cur = w.execute(
+                "INSERT INTO retrieval_log (ts,tool,query,seed_nodes_json,returned_nodes_json) VALUES (?,?,?,?,?)",
+                (_now_iso(), tool, query, json.dumps(seeds, ensure_ascii=False), json.dumps(returned, ensure_ascii=False)),
+            )
+            w.commit()
+            return int(cur.lastrowid) if cur.lastrowid is not None else None
+        finally:
+            w.close()
     except sqlite3.OperationalError:
-        pass
+        return None
 
 
-def search_md(
+_FRONTMATTER_RE = re.compile(r"\A---\r?\n.*?\r?\n---\r?\n?", re.S)
+
+
+def _read_note_text(vault_dir: str | None, doc_path: str | None) -> str:
+    if not vault_dir or not doc_path:
+        return ""
+    try:
+        root = os.path.realpath(vault_dir)
+        path = os.path.realpath(os.path.join(root, doc_path))
+        if os.path.commonpath([root, path]) != root:
+            return ""
+        with open(path, encoding="utf-8", errors="replace") as f:
+            return f.read()
+    except (OSError, ValueError):
+        return ""
+
+
+def note_snippet(vault_dir: str | None, doc_path: str | None, query: str, max_len: int = 240) -> str:
+    """A short, readable, query-centred excerpt from the ORIGINAL note (never from FTS tokens)."""
+    text = _read_note_text(vault_dir, doc_path)
+    if not text:
+        return ""
+    text = _FRONTMATTER_RE.sub("", text)
+    text = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", text)
+    text = text.replace("[[", "").replace("]]", "")
+    text = re.sub(r"^\s{0,3}#{1,6}\s*", "", text, flags=re.M)
+    text = re.sub(r"\s+", " ", text).strip()
+    if not text:
+        return ""
+    low = text.lower()
+    idx = -1
+    for tok in sorted(set(tokenize(query)), key=len, reverse=True):
+        if len(tok) < 2:
+            continue
+        i = low.find(tok.lower())
+        if i >= 0:
+            idx = i
+            break
+    if idx < 0:
+        return text[:max_len] + ("…" if len(text) > max_len else "")
+    start = max(0, idx - 70)
+    end = min(len(text), start + max_len)
+    return ("…" if start > 0 else "") + text[start:end] + ("…" if end < len(text) else "")
+
+
+def _relation_view(e: dict[str, Any], nodes: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    s, d = nodes.get(e["src"]), nodes.get(e["dst"])
+    return {
+        "edge_id": e["id"],
+        "src_id": e["src"], "src_title": s["label"] if s else e["src"],
+        "dst_id": e["dst"], "dst_title": d["label"] if d else e["dst"],
+        "rel": e["rel"], "status": e["status"], "weight": float(e["weight"]),
+        "fact_text": e.get("fact_text", ""), "provenance_path": e.get("provenance_path", ""),
+        "source_kind": e.get("source_kind", ""), "recorded_at": e.get("recorded_at", ""),
+    }
+
+
+def search_graph(
     db_path: str,
     query: str,
     k: int = 8,
     hops: int = 2,
     log: bool = True,
-) -> str:
-    """Hybrid FTS5 BM25 + Name/Entity RRF seed selection -> Partitioned Personalized PageRank."""
+    vault_dir: str | None = None,
+) -> dict[str, Any]:
+    """Structured hybrid search: FTS5 BM25 + name RRF seeds -> PPR, with provenance.
+
+    The PPR walk still uses verified edges only.  Hypothesis edges touching the
+    returned notes are surfaced separately with their ``status`` so a human or
+    agent can review them without confusing them with established links.
+    """
     t0 = time.time()
     conn = connect(db_path, readonly=True)
     try:
         nodes = _load_nodes(conn)
-        edges = _active_edges(conn, include_hypothesis=False)
+        all_active = _active_edges(conn, include_hypothesis=True)
+        edges = [e for e in all_active if e["status"] != "hypothesis"]
         fc_row = conn.execute("SELECT value FROM meta WHERE key='foundation_categories'").fetchone()
         foundation_cats = set(json.loads(fc_row[0])) if fc_row else set()
         fts_hits = _fts_seeds(conn, query, limit=10)
@@ -398,8 +470,17 @@ def search_md(
             if len(seed_note) < 5:
                 seed_note.append(f"bm25:{nodes[nid]['label']}")
 
+    base = {
+        "query": query, "nodes": len(nodes), "active_edges": len(edges),
+        "seeds": [], "seed_note": seed_note, "main": [], "bridge": [],
+        "results": [], "pending_relations": [], "retrieval_id": None,
+        "partitioned": bool(foundation_cats),
+    }
     if not rrf:
-        return f"Query: {query} | No matching seed nodes found.\n"
+        base["found"] = False
+        base["elapsed_ms"] = round((time.time() - t0) * 1000, 1)
+        return base
+
     top_seeds = dict(sorted(rrf.items(), key=lambda x: -x[1])[:10])
     scores = _ppr(adj, top_seeds, max_hops=hops)
     ranked = sorted(((s, nid) for nid, s in scores.items() if nid in nodes), key=lambda x: (-x[0], x[1]))
@@ -418,31 +499,105 @@ def search_md(
         elif len(main_docs) < k:
             main_docs.append((s, n, nid in seed_set))
 
-    partitioned = bool(found_lc)
+    result_ids = {n["id"] for _, n, _ in main_docs + bridge_docs}
+    pending = []
+    for e in all_active:
+        if e["status"] == "hypothesis" and (e["src"] in result_ids or e["dst"] in result_ids):
+            pending.append(_relation_view(e, nodes))
+    pending.sort(key=lambda r: (-r["weight"], r["edge_id"]))
+    by_node: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for rel in pending:
+        if rel["src_id"] in result_ids:
+            by_node[rel["src_id"]].append(rel)
+        if rel["dst_id"] in result_ids:
+            by_node[rel["dst_id"]].append(rel)
+
+    def _rows(docs: list[tuple[float, dict[str, Any], bool]], zone: str) -> list[dict[str, Any]]:
+        out = []
+        for rank, (s, n, is_seed) in enumerate(docs, 1):
+            rels = by_node.get(n["id"], [])
+            out.append({
+                "rank": rank, "zone": zone, "node_id": n["id"], "title": n["label"],
+                "category": n["category"], "ring": n["ring"], "path": n["doc_path"] or "",
+                "score": round(float(s), 6), "is_seed": is_seed,
+                "snippet": note_snippet(vault_dir, n["doc_path"], query),
+                "pending_count": len(rels), "pending": rels[:8],
+            })
+        return out
+
+    main_rows, bridge_rows = _rows(main_docs, "main"), _rows(bridge_docs, "bridge")
+    retrieval_id = None
+    if log:
+        retrieval_id = _log_retrieval(
+            db_path, "wax_search", query, list(top_seeds),
+            [n["id"] for _, n, _ in main_docs + bridge_docs],
+        )
+    base.update({
+        "found": True,
+        "elapsed_ms": round((time.time() - t0) * 1000, 1),
+        "seeds": [{"id": nid, "label": nodes[nid]["label"], "kind": nodes[nid]["kind"],
+                   "score": round(float(sc), 6)} for nid, sc in top_seeds.items()],
+        "main": main_rows, "bridge": bridge_rows, "results": main_rows + bridge_rows,
+        "pending_relations": pending[:200],
+        "retrieval_id": retrieval_id,
+    })
+    return base
+
+
+def format_search_md(res: dict[str, Any]) -> str:
+    """Human/MCP-readable rendering of ``search_graph()`` (kept backwards compatible)."""
+    query = res.get("query", "")
+    if not res.get("found"):
+        return f"Query: {query} | No matching seed nodes found.\n"
+    seed_note = res.get("seed_note", [])
+    partitioned = bool(res.get("partitioned"))
     L = [
-        f"Query: {query} | seeds={len(top_seeds)} ({'; '.join(seed_note[:4])}) | "
-        f"{len(nodes)} nodes / {len(edges)} active edges | {(time.time() - t0) * 1000:.0f} ms",
+        f"Query: {query} | seeds={len(res.get('seeds', []))} ({'; '.join(seed_note[:4])}) | "
+        f"{res.get('nodes', 0)} nodes / {res.get('active_edges', 0)} active edges | {res.get('elapsed_ms', 0):.0f} ms",
         ("Partition: Main Zone = ranked notes | Bridge Zone = foundation notes (max 3)." if partitioned
          else "Partition: off (no foundation categories configured) — single ranked list."),
         "",
     ]
     L.append("===== Main Zone (Ranked Notes) =====" if partitioned else "===== Ranked Notes =====")
-    for i, (s, n, is_s) in enumerate(main_docs, 1):
-        L.append(f"[{i}] score={s:.4f} | {n['label']} | [{n['category']}] | ring={n['ring']}{' | seed' if is_s else ''}")
-        L.append(f"    {n['doc_path']}")
-    if not main_docs:
+    main_rows = res.get("main") or res.get("results") or []
+    for i, r in enumerate(main_rows, 1):
+        pend = f" | pending={r['pending_count']}" if r.get("pending_count") else ""
+        L.append(f"[{i}] score={r['score']:.4f} | {r['title']} | [{r['category']}] | ring={r['ring']}"
+                 f"{' | seed' if r.get('is_seed') else ''}{pend}")
+        L.append(f"    {r['path']}")
+    if not main_rows:
         L.append("(none)")
     if partitioned:
         L += ["", "===== Bridge Zone (Foundation Notes) ====="]
-        for i, (s, n, is_s) in enumerate(bridge_docs, 1):
-            L.append(f"[{i}] score={s:.4f} | {n['label']} | [{n['category']}] | ring={n['ring']}")
-            L.append(f"    {n['doc_path']}")
-        if not bridge_docs:
+        for i, r in enumerate(res.get("bridge", []), 1):
+            pend = f" | pending={r['pending_count']}" if r.get("pending_count") else ""
+            L.append(f"[{i}] score={r['score']:.4f} | {r['title']} | [{r['category']}] | ring={r['ring']}{pend}")
+            L.append(f"    {r['path']}")
+        if not res.get("bridge"):
             L.append("(none)")
 
-    if log:
-        _log_retrieval(db_path, "wax_search", query, list(top_seeds), [n["id"] for _, n, _ in main_docs + bridge_docs])
+    pending = res.get("pending_relations") or []
+    if pending:
+        L += ["", "===== Pending hypothesis links (unverified; use wax_feedback with edge_id) ====="]
+        for rel in pending[:20]:
+            ft = f" | {rel['fact_text'][:70]}" if rel.get("fact_text") else ""
+            L.append(f"- #{rel['edge_id']} [hypothesis] {rel['src_title']} <-> {rel['dst_title']} | "
+                     f"{rel['rel']} | w={rel['weight']:.2f}{ft}")
+    rid = res.get("retrieval_id")
+    L += ["", f"retrieval_id: {rid if rid is not None else '-'}"]
     return "\n".join(L) + "\n"
+
+
+def search_md(
+    db_path: str,
+    query: str,
+    k: int = 8,
+    hops: int = 2,
+    log: bool = True,
+    vault_dir: str | None = None,
+) -> str:
+    """Hybrid FTS5 BM25 + Name/Entity RRF seed selection -> Partitioned Personalized PageRank."""
+    return format_search_md(search_graph(db_path, query, k=k, hops=hops, log=log, vault_dir=vault_dir))
 
 
 def neighbors_md(db_path: str, target: str, depth: int = 1, min_weight: float = 0.1, include_hypothesis: bool = True) -> str:
