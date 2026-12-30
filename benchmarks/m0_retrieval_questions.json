@@ -1,0 +1,17 @@
+{
+  "description": "M0 retrieval regression baseline (public demo vault; zero-LLM structured search). A hit means the expected note is among the top-3 ranked results.",
+  "vault": "examples/demo-vault",
+  "threshold": {"top3_hits_min": 7, "chinese_questions_min": 5},
+  "questions": [
+    {"id": "zh-01", "lang": "zh", "query": "睡眠如何巩固记忆", "expected_path": "reference/biology/sleep-memory-consolidation.md"},
+    {"id": "zh-02", "lang": "zh", "query": "间隔重复为什么有效", "expected_path": "reference/cognition/spaced-repetition.md"},
+    {"id": "zh-03", "lang": "zh", "query": "蜂巢的同心三环结构怎么形成", "expected_path": "reference/biology/camazine-honeycomb-pattern.md"},
+    {"id": "zh-04", "lang": "zh", "query": "只读扫描器如何解析双链和 frontmatter", "expected_path": "projects/read-only-scanner.md"},
+    {"id": "zh-05", "lang": "zh", "query": "活体蜂巢的代谢机制", "expected_path": "projects/living-hive-metabolism.md"},
+    {"id": "zh-06", "lang": "zh", "query": "六边形交互地图", "expected_path": "projects/hexagonal-interactive-map.md"},
+    {"id": "en-01", "lang": "en", "query": "Shannon entropy and lossless compression", "expected_path": "reference/information/shannon-entropy.md"},
+    {"id": "en-02", "lang": "en", "query": "structural holes and network brokers", "expected_path": "reference/complexity/structural-holes.md"},
+    {"id": "en-03", "lang": "en", "query": "stigmergy in ant colonies", "expected_path": "reference/biology/stigmergy.md"},
+    {"id": "en-04", "lang": "en", "query": "confirmation bias", "expected_path": "reference/cognition/confirmation-bias.md"}
+  ]
+}
