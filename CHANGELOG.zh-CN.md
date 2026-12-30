@@ -6,6 +6,33 @@
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)，版本号遵循
 [语义化版本](https://semver.org/spec/v2.0.0.html)。
 
+## [0.3.0] - 2026-12-30（M0：入口与地基 + 问）
+
+### 新增
+
+- **本地 workbench**（`waxgraph init --vault <文件夹>`）：stdlib `http.server` + 单文件 HTML，仅 127.0.0.1，带本地 token；首版「问 / 审 / 看」——零 LLM 检索 + 带原文出处的答案卡 + hypothesis 队列 + 内嵌六边形地图。
+- **一条命令 `waxgraph init`**：扫描/build（已存在图谱则复用并保留反馈/信息素状态；`--rebuild` 才重建）、本地工作台 URL、审阅名（`human_actors`）、三份 MCP 配置片段；支持 `--non-interactive` 供 CI 冒烟。
+- **`serve --ui`**：MCP stdio 与 HTTP workbench 同进程（HTTP 在后台线程，stdout 仍只走 MCP 协议）。
+- **search 暴露 `retrieval_id` 与待确认 hypothesis 关联**：结构化 `graph.search_graph()` 返回原文片段、hypothesis 关联（`status=hypothesis`，不参与排序）；文本输出保留旧格式并在 footer 给出 `retrieval_id`。
+- **actor 认证（安全件）**：`waxgraph.json` 新增 `human_actors` 与 `web_token_hex`（`ensure_config` 生成）；`record_feedback(via="mcp"|"web")` 与 `feedback_events.via`（幂等迁移）。
+  - Web 人票必须属于 `human_actors`，可计入 `verified_count` 并晋升/过期/撤回。
+  - **MCP 任何 actor 一律视为 Agent 票**：accepted 只 +0.05 权重，rejected 只降权，永不晋升/撤回。
+- **`docs/ROADMAP.md` v1.1**、**`docs/data-model.md`**、**`benchmarks/m0_retrieval_questions.json`**（10 题公开检索回归基线：6 中文 4 英文，top-3 ≥7）。
+
+### 变更
+
+- 抽出 `waxgraph.core` 共享操作层：CLI / MCP / workbench 共用同一组操作，写入只有一条路径；`mcp_server.handle_request` 保留 re-export 兼容。
+- SQLite 显式 `busy_timeout`（读 5s / 写 30s）；`record_feedback` 遇乐观锁或锁冲突单次重试；并发冒烟测试。
+- `waxgraph search` 新增可选 `--vault`（附带原文片段）；`waxgraph feedback` 新增 `--via` / `--config`；`status` 用 `<->` 避免 GBK 控制台编码失败。
+- CLI 启动时为 stdout/stderr 设置 `errors="replace"`，防范 Windows GBK 控制台崩溃。
+- `README`：本地工作台入口、截图/GIF 占位、AI 提建议不改事实定位；MCP 反馈说明同步更新（中/英）。
+- CI：新增 pytest 全量步骤与 `waxgraph init --non-interactive` 冒烟。
+
+### 边界
+
+- M0 不含：捕获 inbox / `wax_propose`（M2）、蒸馏周卡 / BYOK 合成答（M1）、复习/变更日志（M3）。
+- 原始笔记永远只读；workbench 仅能记人工反馈，不提供改笔记接口。
+
 ## [0.2.7] - 2026-12-16
 
 ### 修复

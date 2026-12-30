@@ -14,13 +14,30 @@
 
 **English (secondary)** · [中文（主）](README.md)
 
-> **0.2.7 (beta) · Chinese-first, English-secondary.** `analyse` / `check` / `questions` default to Chinese output (add `--lang en` for English); the main README is Chinese, with English at [`README.en.md`](README.en.md). The knowledge map opens in Chinese with an `English` button at the top right; automatically found groups are named after their dominant subject or field. `check` only says whether the structure moved in a good direction — **it does not prove a note is useful**. In the paired test pre-registered on the 72-note snapshot, the hardened check rejected all 10 fake edits and accepted all 10 real notes (see [`benchmarks/check_audit.py`](benchmarks/check_audit.py)). A public benchmark, random-seed tests and a real-writer trial are still pending.
+> **0.3.0 (beta) · Chinese-first, English-secondary.** 0.3 adds a local workbench entry (`waxgraph init`: ask / review / view). `analyse` / `check` / `questions` default to Chinese output (add `--lang en` for English); the main README is Chinese, with English at [`README.en.md`](README.en.md). The knowledge map opens in Chinese with an `English` button at the top right; automatically found groups are named after their dominant subject or field. `check` only says whether the structure moved in a good direction — **it does not prove a note is useful**. In the paired test pre-registered on the 72-note snapshot, the hardened check rejected all 10 fake edits and accepted all 10 real notes (see [`benchmarks/check_audit.py`](benchmarks/check_audit.py)). A public benchmark, random-seed tests and a real-writer trial are still pending.
 
-[How it is designed](docs/architecture.md) · [MCP setup](docs/mcp-integration.md) · [The theory (long read)](docs/theory.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
+[How it is designed](docs/architecture.md) · [MCP setup](docs/mcp-integration.md) · [Roadmap](docs/ROADMAP.md) · [Data model](docs/data-model.md) · [The theory (long read)](docs/theory.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
 </div>
 
 ---
+
+## Local workbench (0.3 · M0): ask, review, view
+
+> **AI can suggest, but it cannot change facts.** Your original notes stay read-only; agents only propose, and you confirm locally.
+
+```bash
+pip install waxgraph
+waxgraph init --vault ./my-notes --allow-write
+# open the printed http://127.0.0.1:8765/?token=... (the token is local-only)
+```
+
+- **Ask**: zero-LLM graph search; answer cards show source snippets and pending `hypothesis` links. No API key needed.
+- **Review**: accept or reject pending links. **Only human votes in this workbench** can change `verified` status; votes arriving over MCP are agent signals — they add weight, never promote or retract.
+- **View**: hive pulse and the embedded hexagonal map.
+- Writes are off by default; `--allow-write` enables local human review. The server listens on `127.0.0.1` only, checks token and Host/Origin, and collects no telemetry.
+
+> *15-second GIF placeholder (`init` → ask → review one hypothesis → map); recording pending.*
 
 ![WaxGraph's Chinese hexagonal knowledge map on the 120-note public demo vault (note-rings view)](assets/demo_honeycomb_map.png)
 
@@ -67,6 +84,9 @@ cd waxgraph && pip install -e .
 ## Quick start
 
 ```bash
+# 0. One command opens the local workbench: ask / review / view (M0; --allow-write enables review; blocks until Ctrl+C)
+waxgraph init --vault examples/demo-vault --allow-write
+
 # 1. Scan the demo notes: build an interactive map, a health report and readable pages (no LLM needed)
 waxgraph scan examples/demo-vault --out .demo-out
 # → open .demo-out/honeycomb_map.html in a browser
@@ -123,7 +143,7 @@ Measured on `examples/demo-vault` (10 project notes + 85 foundation entries acro
 
 According to the [JetBrains 2026 Developer Ecosystem Survey](https://blog.jetbrains.com/research/2026/08/ai-coding-agent-adoption-2026/) (May–July 2026, 15,000+ professional developers), the most widely used AI coding tools at work include Claude Code (39%), GitHub Copilot (21%), OpenAI Codex (16%), Cursor (12%) and OpenCode (7%). WaxGraph includes a small local MCP service that lets these assistants use your knowledge base. There are 5 tools. **`serve` is read-only by default**: it exposes only “search”, “look at neighbours” and “look at current state”. Add `--allow-write` to expose the two write tools (“record a rating” and “tidy up”). Ask a human to confirm before calling a write tool.
 
-A rating counts only once per person per link. Supply `actor` (who), `evidence` (why) and an optional `idem_key` (to avoid counting a retry twice). A verified link that gets rejected is withdrawn. “Tidy up” supports `dry_run` for a preview.
+A rating counts only once per person per link. Supply `actor` (who), `evidence` (why) and an optional `idem_key` (to avoid counting a retry twice). **Ratings recorded over MCP are agent signals only**: they add or reduce weight, can never promote a `hypothesis` to `verified`, and cannot retract a verified link. Human verdicts happen in the local workbench (see [`docs/data-model.md`](docs/data-model.md)). “Tidy up” supports `dry_run` for a preview.
 
 ```json
 {

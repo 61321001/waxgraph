@@ -21,11 +21,16 @@ jobs:
         run: pip install -e .
       - name: Privacy scan (must find zero private data)
         run: python tools/privacy_scan.py
+      - name: Full test suite (pytest)
+        run: |
+          python -m pip install pytest
+          python -m pytest tests -q -p no:cacheprovider
       - name: End-to-end tests (zero API keys)
         run: python -m unittest discover -s tests -v
       - name: CLI smoke on public demo vault
         run: |
           waxgraph --version
+          waxgraph init --vault examples/demo-vault --db .ci-out/init/waxgraph.db --non-interactive
           waxgraph scan examples/demo-vault --out .ci-out
           waxgraph build examples/demo-vault --db .ci-out/waxgraph.db
           waxgraph analyse examples/demo-vault --out .ci-out/analyse.md
