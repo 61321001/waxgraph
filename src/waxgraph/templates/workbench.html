@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WaxGraph · 本地工作台</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --ink: #26231d; --muted: #7d7567; --line: #e6e0d2;
+    --card: #ffffff; --amber: #b7791f; --amber-soft: #fbf1dc; --honey: #fff7e6;
+    --ok: #2f6f4e; --danger: #a5412f; --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+  a { color: var(--amber); }
+  header.top { position: sticky; top: 0; z-index: 5; background: rgba(251,250,247,.94);
+    backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+  .topline { display: flex; align-items: baseline; gap: 12px; padding: 14px 0 0; flex-wrap: wrap; }
+  .brand { font-size: 21px; font-weight: 750; letter-spacing: .2px; }
+  .brand small { color: var(--muted); font-weight: 500; margin-left: 8px; font-size: 13px; }
+  .pulse { color: var(--muted); font-size: 13px; margin-left: auto; }
+  .status-pill { font-size: 12px; padding: 1px 9px; border-radius: 999px; border: 1px solid var(--line); background: #fff; }
+  .status-pill.ro { color: var(--muted); }
+  .status-pill.rw { color: var(--ok); border-color: #cfe3d6; background: #f2f8f4; }
+  nav.tabs { display: flex; gap: 2px; margin-top: 10px; }
+  nav.tabs button { appearance: none; border: 0; background: transparent; padding: 10px 16px 11px; font: inherit;
+    font-weight: 650; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; }
+  nav.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--amber); }
+  main { padding: 26px 0 80px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .banner { padding: 10px 14px; border-radius: 10px; margin: 0 0 16px; font-size: 13.5px; border: 1px solid var(--line); background: #fff; }
+  .banner.warn { border-color: #edd7a8; background: var(--amber-soft); }
+  .banner.err { border-color: #e6b8b0; background: #fbefed; color: var(--danger); }
+  .banner.ok { border-color: #cfe3d6; background: #f2f8f4; color: var(--ok); }
+  h1 { font-size: 26px; margin: 4px 0 6px; letter-spacing: -.2px; }
+  .lede { color: var(--muted); margin: 0 0 18px; }
+  .searchbar { display: flex; gap: 10px; }
+  .searchbar input { flex: 1; padding: 13px 16px; font-size: 16px; border: 1px solid #d8cfbb; border-radius: 10px;
+    background: #fff; color: var(--ink); outline: none; }
+  .searchbar input:focus { border-color: var(--amber); box-shadow: 0 0 0 3px rgba(183,121,31,.12); }
+  button.btn { appearance: none; border: 1px solid #d8cfbb; background: #fff; color: var(--ink); border-radius: 9px;
+    padding: 8px 13px; font: inherit; font-size: 13.5px; cursor: pointer; white-space: nowrap; }
+  button.btn:hover { border-color: var(--amber); }
+  button.btn.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+  button.btn.primary:hover { background: #3a352b; }
+  button.btn.accept { color: var(--ok); border-color: #b9d6c7; }
+  button.btn.reject { color: var(--danger); border-color: #e3c1ba; }
+  button.btn:disabled { opacity: .45; cursor: not-allowed; }
+  .meta { color: var(--muted); font-size: 12.5px; margin-top: 8px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; margin: 14px 0; }
+  .card h3 { margin: 0; font-size: 16.5px; }
+  .card-head { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+  .rank { color: var(--amber); font-weight: 750; font-size: 13px; min-width: 20px; }
+  .badge { font-size: 12px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); background: #faf7f0; color: var(--muted); }
+  .badge.seed { color: var(--amber); border-color: #ead7ae; background: var(--honey); }
+  .badge.hyp { color: #8a4b16; border-color: #ecd0a8; background: #fdf3e3; }
+  .path { color: var(--muted); font-size: 12.5px; margin: 3px 0 9px; word-break: break-all; }
+  .snippet { margin: 0 0 10px; color: #403b31; }
+  .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .pending { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); }
+  .pending-title { font-size: 12.5px; color: var(--muted); margin-bottom: 6px; }
+  .rel { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 0; font-size: 13.5px; }
+  .rel .relname { flex: 1; min-width: 220px; }
+  .rel .why { color: var(--muted); font-size: 12px; }
+  .review-card .relname { font-weight: 600; }
+  .review-card .actions { margin-top: 10px; }
+  .empty { padding: 26px 18px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: var(--radius); margin-top: 16px; background: rgba(255,255,255,.5); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 16px 0 18px; }
+  .stat { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 13px 15px; }
+  .stat b { display: block; font-size: 23px; line-height: 1.2; }
+  .stat span { color: var(--muted); font-size: 12.5px; }
+  .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 10px 0 16px; }
+  select { font: inherit; padding: 6px 9px; border: 1px solid #d8cfbb; border-radius: 8px; background: #fff; color: var(--ink); }
+  .map-frame { width: 100%; height: 74vh; min-height: 520px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+  dialog { border: 1px solid var(--line); border-radius: var(--radius); max-width: 860px; width: 92vw; max-height: 86vh; padding: 0; }
+  dialog::backdrop { background: rgba(38,35,29,.35); }
+  .dialog-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  .dialog-head strong { font-size: 14px; word-break: break-all; }
+  dialog pre { margin: 0; padding: 16px; overflow: auto; max-height: 68vh; white-space: pre-wrap; word-break: break-word;
+    font: 13px/1.65 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #38342c; }
+  #toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(20px); opacity: 0;
+    transition: all .2s ease; background: var(--ink); color: #fff; padding: 9px 15px; border-radius: 999px; font-size: 13.5px; z-index: 20; pointer-events: none; max-width: 86vw; }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #toast.err { background: var(--danger); }
+  .footnote { color: var(--muted); font-size: 12.5px; margin-top: 22px; border-top: 1px solid var(--line); padding-top: 12px; }
+  @media (max-width: 640px) { .pulse { margin-left: 0; width: 100%; } h1 { font-size: 22px; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="topline">
+      <div class="brand">WaxGraph <small>本地工作台 · AI 可以提建议，但不能改事实</small></div>
+      <div class="pulse" id="pulse">正在读取脉搏…</div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="ask" aria-selected="true">问</button>
+      <button role="tab" data-tab="review" aria-selected="false">审 <span id="reviewCount"></span></button>
+      <button role="tab" data-tab="view" aria-selected="false">看</button>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <div id="globalBanner"></div>
+  <section class="panel active" id="panel-ask">
+    <h1>问你的知识库</h1>
+    <p class="lede">输入一个问题，WaxGraph 用关键词与图谱关联找出相关笔记——每条结果都有出处，当前不需要任何大模型或 API Key。</p>
+    <form class="searchbar" id="searchForm" autocomplete="off">
+      <input id="q" type="search" placeholder="例如：睡眠与记忆巩固 / API 限流策略 / 我写过哪些关于复杂系统的笔记" aria-label="搜索你的知识库">
+      <button class="btn primary" type="submit">提问</button>
+    </form>
+    <div class="meta" id="searchMeta"></div>
+    <div id="searchResults"></div>
+  </section>
+
+  <section class="panel" id="panel-review">
+    <h1>审阅待确认关联</h1>
+    <p class="lede">这些关联是算法先提出的「可能有关」，还不是事实。你的接受或拒绝是人的裁决；通过 MCP 来的 Agent 投票只会轻微调权重，永远不能把一条待确认关联变成已验证。</p>
+    <div class="toolbar">
+      <label for="actor">审阅身份：</label>
+      <select id="actor" aria-label="审阅身份"></select>
+      <button class="btn" id="refreshReview" type="button">刷新</button>
+      <span class="meta" id="reviewMeta"></span>
+    </div>
+    <div id="reviewList"></div>
+  </section>
+
+  <section class="panel" id="panel-view">
+    <h1>看：脉搏与地图</h1>
+    <p class="lede">图谱现在的样子：它有多大、哪些圈层在变、上次代谢发生在什么时候。地图是构建时生成的离线静态视图。</p>
+    <div class="grid" id="statGrid"></div>
+    <div class="toolbar">
+      <a class="btn" id="openMap" href="#" target="_blank" rel="noopener">打开完整地图 ↗</a>
+      <span class="meta" id="viewMeta"></span>
+    </div>
+    <iframe class="map-frame" id="mapFrame" title="WaxGraph 蜂巢地图" loading="lazy"></iframe>
+  </section>
+
+  <div class="footnote">
+    WaxGraph 不会改写你的原始笔记；这里的一切读写都发生在 127.0.0.1 本地。<br>
+    「有用 / 没用」只对带 <span class="badge hyp">待审 hypothesis</span> 标记的关联开放，并记录为一次人工反馈。
+  </div>
+</main>
+
+<dialog id="noteDialog">
+  <div class="dialog-head">
+    <strong id="noteTitle">原文</strong>
+    <button class="btn" id="closeDialog" type="button">关闭</button>
+  </div>
+  <pre id="noteBody"></pre>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  const state = { token: "", data: null, lastQuery: "" };
+  const $ = (sel) => document.querySelector(sel);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+
+  function readToken() {
+    const u = new URL(location.href);
+    let t = u.searchParams.get("token") || "";
+    if (t) {
+      try { sessionStorage.setItem("wax_token", t); } catch (e) {}
+      u.searchParams.delete("token");
+      history.replaceState(null, "", u.pathname + (u.search ? "?" + u.searchParams.toString() : "") + u.hash);
+    } else {
+      try { t = sessionStorage.getItem("wax_token") || ""; } catch (e) {}
+    }
+    state.token = t;
+  }
+
+  let toastTimer = null;
+  function toast(msg, err) {
+    const t = $("#toast");
+    t.textContent = msg;
+    t.className = "show" + (err ? " err" : "");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.className = ""; }, 3200);
+  }
+
+  async function api(path, opts) {
+    opts = opts || {};
+    const headers = Object.assign({}, opts.headers || {});
+    if (state.token) headers["X-Wax-Token"] = state.token;
+    if (opts.body) headers["Content-Type"] = "application/json";
+    const res = await fetch(path, { method: opts.method || "GET", headers, body: opts.body });
+    let data = null;
+    try { data = await res.json(); } catch (e) { }
+    if (!res.ok || (data && data.ok === false)) {
+      const msg = (data && data.error) || ("HTTP " + res.status);
+      const err = new Error(msg); err.status = res.status; throw err;
+    }
+    return data;
+  }
+
+  function banner(html, cls) {
+    const el = $("#globalBanner");
+    el.innerHTML = html ? '<div class="banner ' + (cls || "") + '">' + html + "</div>" : "";
+  }
+
+  function showTokenBanner() {
+    banner("请使用 <code>waxgraph init</code> 在终端打印的带 <code>token</code> 的链接打开本页；token 只保存在当前标签页会话里。", "warn");
+  }
+
+  async function loadState() {
+    const d = await api("/api/state");
+    state.data = d;
+    const s = d.stats;
+    $("#pulse").textContent = s.nodes + " 篇笔记 · " + d.pending_hypotheses + " 条待审关联 · 上次整理 " + (d.last_nrem_at || "从未");
+    $("#reviewCount").textContent = d.pending_hypotheses ? "(" + d.pending_hypotheses + ")" : "";
+    renderState(d);
+  }
+
+  function renderState(d) {
+    const s = d.stats;
+    const rings = s.by_ring || {};
+    const stats = [
+      ["笔记 / 节点", s.nodes], ["关联 / 边", s.edges], ["待审关联", d.pending_hypotheses],
+      ["已验证", (s.by_status || {}).verified || 0], ["检索记录", s.retrievals_logged],
+    ];
+    $("#statGrid").innerHTML = stats.map(([k, v]) => '<div class="stat"><b>' + esc(v) + "</b><span>" + esc(k) + "</span></div>").join("")
+      + '<div class="stat"><b>' + esc(rings.brood || 0) + " / " + esc(rings.pollen || 0) + " / " + esc(rings.honey || 0) + "</b><span>brood / pollen / honey 圈层</span></div>";
+    $("#viewMeta").textContent = "上次整理：" + (d.last_nrem_at || "从未") + " · 图谱版本 " + (s.graph_version || "-");
+    const actors = d.human_actors || [];
+    const sel = $("#actor");
+    sel.innerHTML = actors.length
+      ? actors.map((a) => "<option>" + esc(a) + "</option>").join("")
+      : '<option value="">（未配置 human_actors）</option>';
+    sel.disabled = !actors.length;
+    const canWrite = d.write_enabled && actors.length > 0;
+    if (d.write_enabled) {
+      banner("本地工作台写入已开启：只有你在这里的审核/反馈会记为「人票」。原始笔记只读，不会被修改。", "ok");
+    } else {
+      banner("只读模式：可以问与看；如需审阅反馈，请用 <code>--allow-write</code> 启动（或在 <code>waxgraph init</code> 时同意写入）。", "warn");
+    }
+    if (d.write_enabled && !actors.length) {
+      banner('已允许写入，但 <code>waxgraph.json</code> 的 <code>human_actors</code> 为空：请把你的名字加入后重启（init 会提示）。', "warn");
+    }
+    document.querySelectorAll("[data-feedback]").forEach((b) => { b.disabled = !canWrite; });
+    const link = $("#openMap");
+    link.href = "/map?token=" + encodeURIComponent(state.token);
+  }
+
+  function bindNoteButtons(root) {
+    root.querySelectorAll("[data-note]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        try {
+          const d = await api("/api/note?path=" + encodeURIComponent(btn.getAttribute("data-note")));
+          $("#noteTitle").textContent = d.path;
+          $("#noteBody").textContent = d.text;
+          $("#noteDialog").showModal();
+        } catch (e) { toast(e.message, true); }
+      });
+    });
+  }
+
+  function renderSearch(res) {
+    const root = $("#searchResults");
+    if (!res.found || !res.results || !res.results.length) {
+      root.innerHTML = '<div class="empty">没有找到匹配的种子节点。换个关键词，或先往库里加几篇笔记。</div>';
+      $("#searchMeta").textContent = "";
+      return;
+    }
+    $("#searchMeta").textContent = res.results.length + " 条结果 · " + res.elapsed_ms + " ms · 0 次大模型调用" + (res.retrieval_id ? " · retrieval_id=" + res.retrieval_id : "");
+    const pendingCount = (res.pending_relations || []).length;
+    let html = "";
+    for (const r of res.results) {
+      const badge = r.zone === "bridge" ? '<span class="badge">理论补充</span>' : "";
+      const seed = r.is_seed ? '<span class="badge seed">种子</span>' : "";
+      html += '<article class="card"><div class="card-head"><span class="rank">#' + esc(r.rank) + "</span><h3>" + esc(r.title) + "</h3>"
+        + seed + badge + '<span class="badge">' + esc(r.category || "未分类") + '</span><span class="badge">' + esc(r.ring || "-") + "</span></div>"
+        + '<div class="path">' + esc(r.path || "(无路径)") + "</div>"
+        + (r.snippet ? '<p class="snippet">' + esc(r.snippet) + "</p>" : "")
+        + '<div class="actions"><button class="btn" type="button" data-note="' + esc(r.path) + '"' + (r.path ? "" : " disabled") + ">查看原文</button></div>";
+      if (r.pending && r.pending.length) {
+        html += '<div class="pending"><div class="pending-title">有 ' + esc(r.pending_count) + " 条待确认关联（hypothesis）触及这篇笔记：</div>";
+        for (const rel of r.pending) {
+          const other = rel.src_id === r.node_id ? rel.dst_title : rel.src_title;
+          html += '<div class="rel"><span class="badge hyp">待审 hypothesis</span><span class="relname">' + esc(r.title) + " ⇄ " + esc(other) + "</span>"
+            + '<button class="btn accept" type="button" data-feedback="1" data-edge-id="' + esc(rel.edge_id) + '" data-verdict="accepted">有用 / 接受</button>'
+            + '<button class="btn reject" type="button" data-feedback="1" data-edge-id="' + esc(rel.edge_id) + '" data-verdict="rejected">没用 / 拒绝</button></div>';
+        }
+        html += "</div>";
+      }
+      html += "</article>";
+    }
+    if (pendingCount) html += '<div class="meta">本次检索触及 ' + pendingCount + " 条待确认关联；它们不会参与当前排序。</div>";
+    root.innerHTML = html;
+    bindNoteButtons(root);
+    if (state.data) renderState(state.data);
+  }
+
+  async function doSearch(q) {
+    q = (q || "").trim();
+    if (!q) { toast("先输入一个问题"); return; }
+    state.lastQuery = q;
+    $("#searchMeta").textContent = "检索中…";
+    try {
+      const d = await api("/api/search?q=" + encodeURIComponent(q));
+      renderSearch(d.search);
+    } catch (e) {
+      $("#searchMeta").textContent = "";
+      toast(e.message, true);
+      if (e.status === 403) showTokenBanner();
+    }
+  }
+
+  function renderReview(items) {
+    const root = $("#reviewList");
+    const actors = (state.data && state.data.human_actors) || [];
+    const canWrite = state.data && state.data.write_enabled && actors.length > 0;
+    $("#reviewMeta").textContent = items.length + " 条待审";
+    if (!items.length) {
+      root.innerHTML = '<div class="empty">当前没有待确认的关联。随着语料增多或执行体检/构建，新的 hypothesis 关联会出现。</div>';
+      return;
+    }
+    let html = "";
+    for (const e of items) {
+      html += '<article class="card review-card"><div class="card-head"><span class="rank">#' + esc(e.id) + "</span>"
+        + '<span class="badge hyp">hypothesis</span><span class="badge">' + esc(e.rel || "related_to") + "</span>"
+        + '<span class="badge">权重 ' + Number(e.weight || 0).toFixed(2) + "</span><span class=\"badge\">已有人票 " + esc(e.verified_count || 0) + "</span></div>"
+        + '<div class="relname" style="margin-top:8px">' + esc(e.src_label || e.src) + " ⇄ " + esc(e.dst_label || e.dst) + "</div>"
+        + '<div class="path">' + esc(e.src_path || "") + (e.dst_path ? "  ↔  " + esc(e.dst_path) : "") + "</div>"
+        + (e.fact_text ? '<p class="snippet">' + esc(e.fact_text) + "</p>" : "")
+        + '<div class="actions"><button class="btn accept" type="button" data-feedback="1" data-edge-id="' + esc(e.id) + '" data-verdict="accepted"' + (canWrite ? "" : " disabled") + ">接受这条关联</button>"
+        + '<button class="btn reject" type="button" data-feedback="1" data-edge-id="' + esc(e.id) + '" data-verdict="rejected"' + (canWrite ? "" : " disabled") + ">拒绝这条关联</button></div></article>";
+    }
+    root.innerHTML = html;
+  }
+
+  async function loadReview() {
+    try {
+      const d = await api("/api/review");
+      renderReview(d.items || []);
+    } catch (e) {
+      toast(e.message, true);
+      if (e.status === 403) showTokenBanner();
+      else $("#reviewList").innerHTML = '<div class="empty">读取审核队列失败：' + esc(e.message) + "</div>";
+    }
+  }
+
+  async function sendFeedback(edgeId, verdict) {
+    const actor = $("#actor").value;
+    if (!actor) { toast("还没有审阅身份：请先在 waxgraph.json 的 human_actors 里加入你的名字。", true); return; }
+    const label = verdict === "accepted" ? "有用 / 接受" : "没用 / 拒绝";
+    try {
+      const res = await api("/api/feedback", { method: "POST", body: JSON.stringify({ edge_id: Number(edgeId), verdict, actor }) });
+      toast("已记录：" + label + "（" + res.action + "，verified_count=" + res.verified_count + "）");
+      await loadState();
+      await loadReview();
+      if (state.lastQuery) await doSearch(state.lastQuery);
+    } catch (e) {
+      toast(e.message, true);
+      if (e.status === 403) showTokenBanner();
+    }
+  }
+
+  function switchTab(name) {
+    document.querySelectorAll("nav.tabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === name ? "true" : "false"));
+    document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === "panel-" + name));
+    if (name === "review") loadReview();
+    if (name === "view") {
+      const f = $("#mapFrame");
+      const src = "/map?token=" + encodeURIComponent(state.token);
+      if (f.getAttribute("src") !== src) f.setAttribute("src", src);
+      if (state.data) renderState(state.data);
+    }
+  }
+
+  async function init() {
+    readToken();
+    document.querySelectorAll("nav.tabs button").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+    $("#searchForm").addEventListener("submit", (ev) => { ev.preventDefault(); doSearch($("#q").value); });
+    $("#refreshReview").addEventListener("click", loadReview);
+    $("#closeDialog").addEventListener("click", () => $("#noteDialog").close());
+    document.addEventListener("click", (ev) => {
+      const btn = ev.target.closest("[data-feedback]");
+      if (btn && !btn.disabled) sendFeedback(btn.getAttribute("data-edge-id"), btn.getAttribute("data-verdict"));
+    });
+    if (!state.token) {
+      showTokenBanner();
+      $("#pulse").textContent = "未授权：缺少本地 token";
+      return;
+    }
+    try { await loadState(); } catch (e) { toast(e.message, true); if (e.status === 403) showTokenBanner(); }
+    $("#q").focus();
+  }
+  init();
+})();
+</script>
+</body>
+</html>
