@@ -14,13 +14,32 @@
 
 **简体中文（主）** · [English](README.en.md)
 
-> **0.2.7（beta）· 中文为主，英文为辅。** 常用命令 `analyse` / `check` / `questions` 默认输出中文（加 `--lang en` 切换英文）；主 README 为中文，英文版在 [`README.en.md`](README.en.md)。知识地图默认中文界面，右上角 `English` 按钮可切换；自动分组会按成员最多的**学科 / 领域**起名。`check` 只回答“结构有没有向好的方向变化”，**不代表笔记一定有用**。在 72 篇版本上预登记的配对测试里，加固后的检查没有接受 10 个“假改动”中的任何一个，10 篇真实笔记全部被接受（见 [`benchmarks/check_audit.py`](benchmarks/check_audit.py)）。公开基准、随机种子测试和真实写作者的一周试用仍待完成。
+> **0.3.0（beta）· 中文为主，英文为辅。** 0.3 起带一个本地工作台入口（`waxgraph init`：问 / 审 / 看）。常用命令 `analyse` / `check` / `questions` 默认输出中文（加 `--lang en` 切换英文）；主 README 为中文，英文版在 [`README.en.md`](README.en.md)。知识地图默认中文界面，右上角 `English` 按钮可切换；自动分组会按成员最多的**学科 / 领域**起名。`check` 只回答“结构有没有向好的方向变化”，**不代表笔记一定有用**。在 72 篇版本上预登记的配对测试里，加固后的检查没有接受 10 个“假改动”中的任何一个，10 篇真实笔记全部被接受（见 [`benchmarks/check_audit.py`](benchmarks/check_audit.py)）。公开基准、随机种子测试和真实写作者的一周试用仍待完成。
 
-[它是怎么设计的](docs/architecture.zh-CN.md) · [MCP 接入指南](docs/mcp-integration.zh-CN.md) · [《背后的理论》长文](docs/theory.zh-CN.md) · [参与贡献](CONTRIBUTING.zh-CN.md) · [更新日志](CHANGELOG.zh-CN.md)
+[它是怎么设计的](docs/architecture.zh-CN.md) · [MCP 接入指南](docs/mcp-integration.zh-CN.md) · [路线图](docs/ROADMAP.md) · [数据模型](docs/data-model.md) · [《背后的理论》长文](docs/theory.zh-CN.md) · [参与贡献](CONTRIBUTING.zh-CN.md) · [更新日志](CHANGELOG.zh-CN.md)
 
 </div>
 
 ---
+
+## 本地工作台（0.3 · M0）：问、审、看
+
+> **AI 可以提建议，但不能改事实。** 原始笔记永远只读；Agent 只提案，由你在本地确认。
+
+```bash
+pip install waxgraph
+waxgraph init --vault ./my-notes --allow-write
+# 打开终端打印的 http://127.0.0.1:8765/?token=... （token 仅在本机有效）
+```
+
+- **问**：零 LLM 的图谱检索，答案卡带原文出处与「待确认 hypothesis」标记——不需要 API Key。
+- **审**：接受/拒绝待确认关联。**只有 workbench 里的人票**能改变 verified 状态；通过 MCP 来的 Agent 投票只轻微加权，不能晋升或撤回。
+- **看**：笔记规模、脉搏与内嵌的六边形地图。
+- 写入默认只读；`--allow-write` 显式打开本机审核写入。只监听 `127.0.0.1`，校验 token 与 Host/Origin，不收集遥测。
+
+**三个入口别混**：`waxgraph init` 是本地工作台（问/审/看）；`waxgraph serve` 是给 AI 助手的 MCP stdio（默认只读）；`waxgraph serve --ui` 在同一进程里同时提供两者（HTTP 在后台线程，stdout 只走 MCP 协议）。`init` 打印的 MCP 配置片段始终指向 `serve`。
+
+> *15 秒 GIF 占位（`init` → 提问 → 审一条假说 → 图谱）；正式录屏待补。*
 
 ![WaxGraph 在 120 篇公开示例库上生成的中文六边形蜂巢知识地图（笔记圈层视图）](assets/demo_honeycomb_map.png)
 
@@ -67,6 +86,9 @@ cd waxgraph && pip install -e .
 ## 60 秒上手
 
 ```bash
+# 0. 一条命令打开本地工作台：问 / 审 / 看（M0 起；--allow-write 可审核；常驻，Ctrl+C 停止）
+waxgraph init --vault examples/demo-vault --allow-write
+
 # 1. 扫描示例库：生成可交互的知识地图、体检报告和可读导航页（不需要大模型）
 waxgraph scan examples/demo-vault --out .demo-out
 # → 用浏览器打开 .demo-out/honeycomb_map.html，看六边形知识地图
@@ -122,7 +144,7 @@ waxgraph scan ./my-vault --embedder npz --npz ./vectors.npz
 
 根据 [JetBrains 2026 开发者生态调查](https://blog.jetbrains.com/research/2026/08/ai-coding-agent-adoption-2026/)（2026 年 5–7 月、15,000+ 名专业开发者），工作中使用率靠前的 AI 编程工具依次包括 Claude Code（39%）、GitHub Copilot（21%）、OpenAI Codex（16%）、Cursor（12%）和 OpenCode（7%）。WaxGraph 自带一个小型本地 MCP 服务，这些助手都能调用你的知识库，共 5 个工具。**`serve` 默认只读**：只开放“搜索”“看相邻笔记”“看当前状态”三个读工具；启动时加 `--allow-write` 才会开放“打分反馈”和“自动整理”两个写工具。调用写工具前，请先让真人确认。
 
-“打分反馈”对同一篇笔记之间的每条关联，同一个人反复确认只算一次；需要提供 `actor`（谁）、`evidence`（依据）和可选的 `idem_key`（防止重复提交）。被否决且已经确认过的关联会被撤回。“自动整理”支持 `dry_run` 预览。
+“打分反馈”对同一篇笔记之间的每条关联，同一个人反复确认只算一次；需要提供 `actor`（谁）、`evidence`（依据）和可选的 `idem_key`（防止重复提交）。**通过 MCP 记录的反馈一律视为 Agent 信号**：只轻微加权/降权，不能把 `hypothesis` 晋升为 `verified`，也不能撤回已验证关联；“自动整理”支持 `dry_run` 预览。人的裁决在本地 workbench 里完成（见 [`docs/data-model.md`](docs/data-model.md)）。
 
 ```json
 {

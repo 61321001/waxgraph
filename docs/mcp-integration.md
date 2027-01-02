@@ -103,14 +103,14 @@ args = [
 
 ## 3. The 5 tools available to the AI assistant
 
-`waxgraph serve` is **read-only by default**: it only exposes “search”, “inspect neighbours” and “look at overall state”; it does not change any data. Add `--allow-write` to the arguments above to expose the two write tools. Get explicit human confirmation before calling a write tool; the server cannot check whether a human agreed, and `actor` is a self-reported name, not a login.
+`waxgraph serve` is **read-only by default**: it only exposes “search”, “inspect neighbours” and “look at overall state”; it does not change any data. Add `--allow-write` to the arguments above to expose the two write tools. Get explicit human confirmation before calling a write tool; the server cannot check whether a human agreed, and `actor` is a self-reported name, not a login. **Feedback recorded over MCP is an agent signal**: it only adjusts weight, can never promote a `hypothesis` to `verified`, and cannot retract a verified link. Human verdicts happen in the local workbench (`waxgraph init`); see [`data-model.md`](data-model.md).
 
 | Tool | Read / Write | Plain-language purpose |
 |---|---|---|
 | `wax_search` | Read (+ one log entry) | Finds notes by keyword and content, then follows links outward. One ranked list by default; with foundation categories set, returns working notes first and up to 3 reference notes |
 | `wax_neighbors` | Read | Shows the links around a note or concept, how strong they are, and whether the note is active, central, foundational or an automatic log |
 | `wax_status` | Read | Shows the overall state: note and link counts, the four note rings, the most active notes, and links still waiting for confirmation |
-| `wax_feedback` | Write (needs `--allow-write`) | Rates a link as useful or wrong. Repeated “useful” votes from the same person count once. Supply who (`actor`), the reason (`evidence`) and an optional retry key (`idem_key`). A confirmed link that gets rejected is withdrawn |
+| `wax_feedback` | Write (needs `--allow-write`) | Rates a link as useful or wrong. Repeated “useful” votes from the same person count once. Supply who (`actor`), the reason (`evidence`) and an optional retry key (`idem_key`). Over MCP it is an agent signal only: adjust weight, never promote or retract. Human verdicts happen in the workbench |
 | `wax_sleep` | Write (needs `--allow-write`) / preview | Runs one tidy-up: backs up first, lets unused links fade, expires stale guessed links and reconnects related notes. Defaults to `dry_run: true` (preview only) |
 
 ## 4. Related Documents
