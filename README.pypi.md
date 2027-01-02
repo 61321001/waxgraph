@@ -37,6 +37,8 @@ waxgraph init --vault ./my-notes --allow-write
 - **看**：笔记规模、脉搏与内嵌的六边形地图。
 - 写入默认只读；`--allow-write` 显式打开本机审核写入。只监听 `127.0.0.1`，校验 token 与 Host/Origin，不收集遥测。
 
+**三个入口别混**：`waxgraph init` 是本地工作台（问/审/看）；`waxgraph serve` 是给 AI 助手的 MCP stdio（默认只读）；`waxgraph serve --ui` 在同一进程里同时提供两者（HTTP 在后台线程，stdout 只走 MCP 协议）。`init` 打印的 MCP 配置片段始终指向 `serve`。
+
 > *15 秒 GIF 占位（`init` → 提问 → 审一条假说 → 图谱）；正式录屏待补。*
 
 ![WaxGraph 在 120 篇公开示例库上生成的中文六边形蜂巢知识地图（笔记圈层视图）](https://github.com/61321001/waxgraph/raw/main/assets/demo_honeycomb_map.png)

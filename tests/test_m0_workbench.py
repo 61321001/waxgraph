@@ -435,6 +435,7 @@ class TestInitCli(unittest.TestCase):
             proc2 = subprocess.run(cmd, cwd=ROOT, env=env, capture_output=True, timeout=240)
             self.assertEqual(proc2.returncode, 0, proc2.stderr.decode("utf-8", "replace"))
             self.assertIn("跳过重新 build", proc2.stdout.decode("utf-8", "replace"))
+            self.assertIn("人工票", proc2.stdout.decode("utf-8", "replace"))
             with open(cfg, encoding="utf-8") as f:
                 raw2 = json.load(f)
             self.assertEqual(raw2["web_token_hex"], raw["web_token_hex"])

@@ -37,6 +37,8 @@ waxgraph init --vault ./my-notes --allow-write
 - **View**: hive pulse and the embedded hexagonal map.
 - Writes are off by default; `--allow-write` enables local human review. The server listens on `127.0.0.1` only, checks token and Host/Origin, and collects no telemetry.
 
+**Three entry points, don't mix them**: `waxgraph init` is the local workbench (ask / review / view); `waxgraph serve` is the MCP stdio server for AI assistants (read-only by default); `waxgraph serve --ui` serves both in one process (HTTP in a background thread, stdout stays MCP-only). The MCP snippets printed by `init` always point to `serve`.
+
 > *15-second GIF placeholder (`init` → ask → review one hypothesis → map); recording pending.*
 
 ![WaxGraph's Chinese hexagonal knowledge map on the 120-note public demo vault (note-rings view)](assets/demo_honeycomb_map.png)

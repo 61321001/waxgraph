@@ -169,7 +169,18 @@ def cmd_init(a: argparse.Namespace) -> int:
         else:
             print("")
     else:
-        print(f"  已存在图谱，跳过重新 build（保持反馈/信息素状态；需要重建加 --rebuild）：{db_path}")
+        try:
+            conn = graph.connect(db_path, readonly=True)
+            try:
+                human_votes = conn.execute(
+                    "SELECT COUNT(*) FROM feedback_events WHERE via='web'"
+                ).fetchone()[0]
+            finally:
+                conn.close()
+        except Exception:
+            human_votes = 0
+        print(f"  已存在图谱，跳过重新 build（保留 {human_votes} 条人工票 + 反馈/信息素状态；"
+              f"需要重建加 --rebuild）：{db_path}")
     print(f"  本地工作台：{url}")
     print(f"  模式：{'可审核（--allow-write）' if allow_write else '只读'}；仅监听 127.0.0.1，不收集遥测。")
     if a.human_actor or interactive:

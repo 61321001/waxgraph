@@ -1,8 +1,8 @@
 # WaxGraph 路线图与里程碑
 
-版本：v1.1（2026-12-30，已批准）  
+版本：v1.2（2027-01-02；基于 v1.1 的维护修订）  
 制定：WaxGraph 维护者与评审对账合稿（三轮讨论收敛）  
-当前基线：main=ac1a799，pyproject 0.2.7，81 passed；M0 在开发分支进行，发布由维护者确认
+当前进度：M0 开发完成（v0.3.0，分支 m0-workbench，98 passed，评审通过）；main=ac1a799；发布由维护者确认
 
 ## 定位（北极星）
 
@@ -87,7 +87,7 @@
 - workbench：地图按需渲染 + 周蒸馏卡（含「已人工看过」标记 → `distill_reviewed_by_human`，挂 `retrieval_id`）。
 - NREM 显式触发：`wax sleep` + Web「Sleep now」；蒸馏卡物化到 vault（默认关，需显式开启）。
 - BYOK 合成答：单一 OpenAI-compatible 适配（OpenAI/DeepSeek/Ollama/LM Studio/vLLM）；每条引用可点击回链；无 key 时零 LLM 路径不降级。
-- curvature 处置二选一（重算或诚实降级为 4D）须在 M1 开工前定案。
+- **curvature 已定案：诚实降级为 4D**（2027-01-02；`ring` / `energy` / `info_gain` / `tension` 为默认信号；`curvature` 不再作为默认信号，未来重算仅作独立分支实验，不进 v1.0 承诺）。
 
 **硬门槛**：每张蒸馏卡 `related_to` 指回 ≥2 个源节点；周报 4 数字可读；BYOK 引用可回链且零 LLM 路径不降级。
 
@@ -122,7 +122,7 @@
 
 **主题**：面向公众的 1.0。
 
-- 文档完备（quickstart、data-model、架构、教程、隐私）；curvature 落地；PyPI 稳定版；CHANGELOG/版本策略。
+- 文档完备（quickstart、data-model、架构、教程、隐私）；4D 信号文档化（curvature 已于 v1.2 定案降级）；PyPI 稳定版；CHANGELOG/版本策略。
 - 外部 beta cohort 自 M1 起招募，M4 只验收存量 cohort。
 
 **硬门槛**：**5 名外部用户完成首启、≥2 人一周内回访、首启成功率 ≥80%**；公开 fixture 全绿；双验收线（有用线已改写为「安装 → 问 → propose → 审 → 蒸馏 → 人工确认沉淀」；可信线：无人类审批的 Agent 无法让任何边 hypothesis→verified，也不能代为撤回）。
@@ -146,5 +146,6 @@
 
 ## 变更记录
 
+- **v1.2（2027-01-02）**：M0 经评审通过（98 passed；检索基线 9/10；1,000 文件 init 10.73s / 首答 0.069s；隐私扫描 0）；curvature 二选一定案为诚实降级 4D；M4「curvature 落地」改为「4D 信号文档化」。
 - **v1.1（2026-12-30）**：对账定稿（已批准）。以五阶段人日版为底；「问」并入 M0；actor 认证提前到 M0；`review_due` 移出 1.0；合并检索回归/性能/安全/外部用户门槛；1.0 有用线改写为 问→propose→审→蒸馏→人工确认沉淀。
 - **v1.0（2026-12-30）**：评审侧五阶段人日初稿（M0–M4，20/41 人日）。
