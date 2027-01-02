@@ -46,6 +46,8 @@ def cmd_build(a: argparse.Namespace) -> int:
     state_dir = os.path.dirname(os.path.abspath(a.db)) if a.db else _default_state(a.vault)
     db_path = a.db or os.path.join(state_dir, "waxgraph.db")
     os.makedirs(state_dir, exist_ok=True)
+    with open(os.path.join(state_dir, "analysis.json"), "w", encoding="utf-8") as f:
+        json.dump(analysis, f, ensure_ascii=False)
     cfg_path = sleep.ensure_config(os.path.join(state_dir, "waxgraph.json"))
     found_cats = {x.strip() for x in (a.foundation_categories or "").split(",") if x.strip()}
     st = graph.build_graph_db(docs, analysis, db_path, foundation_categories=found_cats or None)
@@ -141,16 +143,21 @@ def cmd_init(a: argparse.Namespace) -> int:
         analysis = topology.analyze_vault(docs, V, emeta)
         found_cats = {x.strip() for x in (a.foundation_categories or "").split(",") if x.strip()}
         graph.build_graph_db(docs, analysis, db_path, foundation_categories=found_cats or None)
+        with open(os.path.join(state_dir, "analysis.json"), "w", encoding="utf-8") as f:
+            json.dump(analysis, f, ensure_ascii=False)
         cartography.write_honeycomb_html(analysis, os.path.join(state_dir, "honeycomb_map.html"))
         cartography.write_diagnosis_md(analysis, os.path.join(state_dir, "diagnosis.md"))
         embedder_label = str(emeta.get("backend", embedder))
     else:
         embedder_label = embedder
-        if not os.path.exists(os.path.join(state_dir, "honeycomb_map.html")):
+        if (not os.path.exists(os.path.join(state_dir, "honeycomb_map.html"))
+                or not os.path.exists(os.path.join(state_dir, "analysis.json"))):
             docs = scanner.scan_vault(vault)
             V, emeta = embeddings.compute_embeddings(docs, backend=embedder, model=a.model,
                                                      base_url=a.base_url, npz_path=a.npz)
             analysis = topology.analyze_vault(docs, V, emeta)
+            with open(os.path.join(state_dir, "analysis.json"), "w", encoding="utf-8") as f:
+                json.dump(analysis, f, ensure_ascii=False)
             cartography.write_honeycomb_html(analysis, os.path.join(state_dir, "honeycomb_map.html"))
             cartography.write_diagnosis_md(analysis, os.path.join(state_dir, "diagnosis.md"))
             embedder_label = str(emeta.get("backend", embedder))
@@ -470,11 +477,12 @@ def main(argv: list[str] | None = None) -> int:
     p_sl.add_argument("--dry-run", action="store_true")
     p_sl.add_argument("--trustee", action="store_true")
     def _do_sleep(a: argparse.Namespace) -> int:
-        res = {"nrem": sleep.nrem(a.db, vault_dir=a.vault, cfg_path=a.config, dry_run=a.dry_run)}
+        nrem_res = sleep.nrem(a.db, vault_dir=a.vault, cfg_path=a.config, dry_run=a.dry_run)
+        res = {"nrem": nrem_res}
         if a.trustee and a.vault:
             res["trustee"] = sleep.trustee_review(a.db, a.vault, dry_run=a.dry_run)
         print(json.dumps(res, ensure_ascii=False, indent=2))
-        return 0
+        return 0 if nrem_res.get("status") == "ok" else 1
     p_sl.set_defaults(func=_do_sleep)
 
     p_st = sub.add_parser("status", help="Show hive pulse status")
