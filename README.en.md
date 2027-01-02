@@ -14,7 +14,7 @@
 
 **English (secondary)** · [中文（主）](README.md)
 
-> **0.3.0 (beta) · Chinese-first, English-secondary.** 0.3 adds a local workbench entry (`waxgraph init`: ask / review / view). `analyse` / `check` / `questions` default to Chinese output (add `--lang en` for English); the main README is Chinese, with English at [`README.en.md`](README.en.md). The knowledge map opens in Chinese with an `English` button at the top right; automatically found groups are named after their dominant subject or field. `check` only says whether the structure moved in a good direction — **it does not prove a note is useful**. In the paired test pre-registered on the 72-note snapshot, the hardened check rejected all 10 fake edits and accepted all 10 real notes (see [`benchmarks/check_audit.py`](benchmarks/check_audit.py)). A public benchmark, random-seed tests and a real-writer trial are still pending.
+> **0.4.0 (beta) · Chinese-first, English-secondary.** 0.3 added a local workbench entry (`waxgraph init`: ask / review / view); 0.4 adds weekly distill cards, human "reviewed" marks, the four weekly numbers, optional BYOK cited answers, a two-step Sleep now flow and on-demand map rendering. `analyse` / `check` / `questions` default to Chinese output (add `--lang en` for English); the main README is Chinese, with English at [`README.en.md`](README.en.md). The knowledge map opens in Chinese with an `English` button at the top right; automatically found groups are named after their dominant subject or field. `check` only says whether the structure moved in a good direction — **it does not prove a note is useful**. In the paired test pre-registered on the 72-note snapshot, the hardened check rejected all 10 fake edits and accepted all 10 real notes (see [`benchmarks/check_audit.py`](benchmarks/check_audit.py)). A public benchmark, random-seed tests and a real-writer trial are still pending.
 
 [How it is designed](docs/architecture.md) · [MCP setup](docs/mcp-integration.md) · [Roadmap](docs/ROADMAP.md) · [Data model](docs/data-model.md) · [The theory (long read)](docs/theory.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
@@ -22,7 +22,7 @@
 
 ---
 
-## Local workbench (0.3 · M0): ask, review, view
+## Local workbench (0.4 · M0/M1): ask, review, distill, view
 
 > **AI can suggest, but it cannot change facts.** Your original notes stay read-only; agents only propose, and you confirm locally.
 
@@ -34,10 +34,12 @@ waxgraph init --vault ./my-notes --allow-write
 
 - **Ask**: zero-LLM graph search; answer cards show source snippets and pending `hypothesis` links. No API key needed.
 - **Review**: accept or reject pending links. **Only human votes in this workbench** can change `verified` status; votes arriving over MCP are agent signals — they add weight, never promote or retract.
-- **View**: hive pulse and the embedded hexagonal map.
+- **Distill**: weekly theme cards are extracted (zero-LLM by default) from notes retrieved in the last 7 days, grouped by category with at least two sources per card. Clicking "reviewed by human" writes a `retrieval_log` event. `waxgraph sleep` / the web "Sleep now" flow runs NREM + distill; materialising cards to `<vault>/.waxgraph/distill/` is off by default (`distill_materialize`).
+- **View**: hive pulse, the **four weekly numbers** (searches / human feedback / whether NREM ran / distill output) and an on-demand rendered hexagonal map.
+- **Optional BYOK answers**: set `llm_base_url` and `llm_model` in `waxgraph.json` (the key is read only from the environment variable named by `llm_api_key_env`). Answers carry `[n]` citations that are validated server-side and link back to sources; without LLM configuration the zero-LLM path is unchanged. See [`docs/data-model.md`](docs/data-model.md) for the five backend examples.
 - Writes are off by default; `--allow-write` enables local human review. The server listens on `127.0.0.1` only, checks token and Host/Origin, and collects no telemetry.
 
-**Three entry points, don't mix them**: `waxgraph init` is the local workbench (ask / review / view); `waxgraph serve` is the MCP stdio server for AI assistants (read-only by default); `waxgraph serve --ui` serves both in one process (HTTP in a background thread, stdout stays MCP-only). The MCP snippets printed by `init` always point to `serve`.
+**Three entry points, don't mix them**: `waxgraph init` is the local workbench (ask / review / distill / view); `waxgraph serve` is the MCP stdio server for AI assistants (read-only by default); `waxgraph serve --ui` serves both in one process (HTTP in a background thread, stdout stays MCP-only). The MCP snippets printed by `init` always point to `serve`.
 
 > *15-second GIF placeholder (`init` → ask → review one hypothesis → map); recording pending.*
 

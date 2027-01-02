@@ -8,7 +8,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from . import __version__, graph, sleep
+from . import __version__, distill as distill_mod, graph, llm, sleep, synthesis
 
 TOOLS = [
     {
@@ -86,6 +86,22 @@ def op_search(db_path: str, query: str, k: int = 8, hops: int = 2, log: bool = T
     return graph.search_graph(db_path, query, k=k, hops=hops, log=log, vault_dir=vault_dir)
 
 
+def op_search_with_synthesis(db_path: str, query: str, k: int = 8, hops: int = 2, log: bool = True,
+                             vault_dir: str | None = None, cfg_path: str | None = None) -> dict[str, Any]:
+    """Web search: M0 structured results plus optional BYOK synthesis (citation-validated)."""
+    res = op_search(db_path, query, k=k, hops=hops, log=log, vault_dir=vault_dir)
+    cfg = sleep.load_config(cfg_path)
+    res["synthesis"] = None
+    res["synthesis_error"] = None
+    if llm.llm_configured(cfg) and res.get("found") and res.get("results"):
+        try:
+            res["synthesis"] = synthesis.synthesize(cfg, query, res["results"])
+        except Exception as e:
+            res["synthesis"] = None
+            res["synthesis_error"] = str(e)[:300]
+    return res
+
+
 def search_text(db_path: str, query: str, k: int = 8, hops: int = 2, log: bool = True,
                 vault_dir: str | None = None) -> str:
     return graph.format_search_md(op_search(db_path, query, k=k, hops=hops, log=log, vault_dir=vault_dir))
@@ -113,6 +129,50 @@ def op_feedback(db_path: str, verdict: str = "accepted", edge_id: int | None = N
 def op_sleep(db_path: str, vault_dir: str | None = None, cfg_path: str | None = None,
              dry_run: bool = True) -> dict[str, Any]:
     return sleep.nrem(db_path, vault_dir=vault_dir, cfg_path=cfg_path, dry_run=dry_run)
+
+
+def mark_distill_reviewed(db_path: str, card_id: str, actor: str = "",
+                          cfg_path: str | None = None, via: str = "mcp") -> dict[str, Any]:
+    return sleep.mark_distill_reviewed(db_path, card_id, actor=actor, cfg_path=cfg_path, via=via)
+
+
+def distill_cards(db_path: str, week: str | None = None, limit: int = 50) -> dict[str, Any]:
+    """Workbench weekly cards view (nodes+edges; no separate card table)."""
+    conn = graph.connect(db_path, readonly=True)
+    try:
+        id_rows = conn.execute(
+            "SELECT id FROM nodes WHERE kind='doc' AND ring='honey_distill' AND id LIKE 'distill:%'"
+        ).fetchall()
+        weeks = sorted({r[0].split(":")[1] for r in id_rows if len(r[0].split(":")) >= 3}, reverse=True)
+        target = week or distill_mod.iso_week()
+        if not week and target not in weeks and weeks:
+            target = weeks[0]
+        rows = conn.execute(
+            "SELECT id, label, category, updated_at FROM nodes WHERE kind='doc' AND ring='honey_distill' "
+            "AND id LIKE ? ORDER BY id LIMIT ?", (f"distill:{target}:%", int(limit)),
+        ).fetchall()
+        cards = []
+        for r in rows:
+            edges = conn.execute(
+                "SELECT e.dst, e.fact_text, n.label, n.doc_path FROM edges e LEFT JOIN nodes n ON n.id=e.dst "
+                "WHERE e.src=? AND e.source_kind='distill' ORDER BY e.id", (r["id"],),
+            ).fetchall()
+            reviewed = conn.execute(
+                "SELECT id FROM retrieval_log WHERE tool='distill_review' AND feedback='reviewed' "
+                "AND query=? ORDER BY id LIMIT 1", (r["id"],),
+            ).fetchone()
+            cards.append({
+                "card_id": r["id"], "title": r["label"], "category": r["category"],
+                "week": target, "updated_at": r["updated_at"],
+                "reviewed": reviewed is not None,
+                "reviewed_retrieval_id": int(reviewed[0]) if reviewed is not None else None,
+                "sources": [{"node_id": e["dst"], "title": e["label"] or e["dst"],
+                             "path": e["doc_path"] or "", "fact_text": e["fact_text"] or ""}
+                            for e in edges],
+            })
+        return {"week": target, "cards": cards, "weeks": weeks}
+    finally:
+        conn.close()
 
 
 def review_queue(db_path: str, limit: int = 200) -> list[dict[str, Any]]:
@@ -150,6 +210,8 @@ def state(db_path: str, cfg_path: str | None = None) -> dict[str, Any]:
         "pending_hypotheses": int(pending),
         "last_nrem_at": last_nrem,
         "metabolism_enabled": bool(cfg.get("enabled", True)),
+        "weekly": sleep.weekly_numbers(db_path),
+        "distill_week": distill_mod.iso_week(),
     }
 
 

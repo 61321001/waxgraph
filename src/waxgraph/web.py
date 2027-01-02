@@ -25,7 +25,7 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from . import __version__, core, sleep
+from . import __version__, cartography, core, llm, sleep
 
 TEMPLATE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "templates", "workbench.html")
 MAX_BODY = 64 * 1024
@@ -45,6 +45,8 @@ class _Ctx:
         self.token = token
         self.allow_write = allow_write
         self.state_dir = os.path.dirname(os.path.abspath(db_path))
+        self.map_lock = threading.Lock()
+        self.map_cache: dict = {"key": None, "html": None}
 
 
 def _load_html() -> str:
@@ -142,6 +144,24 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
             return
 
         if path == "/map":
+            analysis_path = os.path.join(self.ctx.state_dir, "analysis.json")
+            if os.path.exists(analysis_path):
+                try:
+                    st = os.stat(analysis_path)
+                    key = (st.st_mtime_ns, st.st_size)
+                    with self.ctx.map_lock:
+                        cached = self.ctx.map_cache.get("html") if self.ctx.map_cache.get("key") == key else None
+                    if cached is None:
+                        with open(analysis_path, encoding="utf-8") as f:
+                            analysis = json.load(f)
+                        cached = cartography.render_honeycomb_html(analysis)
+                        with self.ctx.map_lock:
+                            self.ctx.map_cache = {"key": key, "html": cached}
+                    self._send(200, cached.encode("utf-8"), "text/html; charset=utf-8")
+                    return
+                except Exception as e:
+                    self._json(500, {"ok": False, "error": f"map render failed: {e}"})
+                    return
             map_path = os.path.join(self.ctx.state_dir, "honeycomb_map.html")
             if not os.path.exists(map_path):
                 self._json(404, {"ok": False, "error": "honeycomb_map.html not found — run `waxgraph build` or `waxgraph init` first"})
@@ -158,6 +178,7 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
                 self._json(503, {"ok": False, "error": str(e)})
                 return
             humans = cfg.get("human_actors") or []
+            llm_on = llm.llm_configured(cfg)
             self._json(200, {
                 "ok": True,
                 "version": __version__,
@@ -168,6 +189,11 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
                 "metabolism_enabled": st["metabolism_enabled"],
                 "write_enabled": bool(self.ctx.allow_write),
                 "human_actors": humans if isinstance(humans, list) else [],
+                "weekly": st.get("weekly"),
+                "distill_week": st.get("distill_week"),
+                "llm_enabled": llm_on,
+                "llm_model": (cfg.get("llm_model") if llm_on else ""),
+                "distill_backend": cfg.get("distill_backend", "extractive"),
             })
             return
 
@@ -179,7 +205,10 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
             try:
                 k = max(1, min(30, int((qs.get("k") or ["8"])[0])))
                 hops = max(0, min(4, int((qs.get("hops") or ["2"])[0])))
-                res = core.op_search(self.ctx.db_path, q, k=k, hops=hops, log=True, vault_dir=self.ctx.vault_dir)
+                res = core.op_search_with_synthesis(
+                    self.ctx.db_path, q, k=k, hops=hops, log=True, vault_dir=self.ctx.vault_dir,
+                    cfg_path=self.ctx.cfg_path,
+                )
             except ValueError:
                 self._json(400, {"ok": False, "error": "k/hops must be integers"})
                 return
@@ -196,6 +225,17 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
                 self._json(500, {"ok": False, "error": str(e)})
                 return
             self._json(200, {"ok": True, "items": items})
+            return
+
+        if path in ("/api/distill", "/api/weekly"):
+            week = (qs.get("week") or [None])[0]
+            try:
+                data = core.distill_cards(self.ctx.db_path, week=week)
+                st = core.state(self.ctx.db_path, cfg_path=self.ctx.cfg_path)
+            except Exception as e:
+                self._json(500, {"ok": False, "error": str(e)})
+                return
+            self._json(200, {"ok": True, **data, "weekly": st.get("weekly")})
             return
 
         if path == "/api/note":
@@ -228,7 +268,7 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
         if self._deny_if_bad_host():
             return
         parsed = urlparse(self.path)
-        if parsed.path != "/api/feedback":
+        if parsed.path not in ("/api/feedback", "/api/distill/review", "/api/sleep"):
             self._json(404, {"ok": False, "error": "not found"})
             return
         if not self._origin_ok():
@@ -254,26 +294,59 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
         except Exception as e:
             self._json(400, {"ok": False, "error": f"invalid JSON body: {e}"})
             return
-        verdict = str(data.get("verdict") or "").strip().lower()
-        if verdict not in ("accepted", "rejected"):
-            self._json(400, {"ok": False, "error": "verdict must be accepted or rejected"})
+        if parsed.path == "/api/feedback":
+            verdict = str(data.get("verdict") or "").strip().lower()
+            if verdict not in ("accepted", "rejected"):
+                self._json(400, {"ok": False, "error": "verdict must be accepted or rejected"})
+                return
+            try:
+                edge_id = int(data.get("edge_id"))
+            except (TypeError, ValueError):
+                self._json(400, {"ok": False, "error": "edge_id (integer) is required"})
+                return
+            actor = str(data.get("actor") or "").strip()
+            if not actor:
+                self._json(400, {"ok": False, "error": "actor is required (must be listed in human_actors)"})
+                return
+            res = core.op_feedback(
+                self.ctx.db_path, verdict=verdict, edge_id=edge_id, note=str(data.get("note") or ""),
+                cfg_path=self.ctx.cfg_path, actor=actor, evidence=str(data.get("evidence") or ""),
+                via="web",
+            )
+            status = 200 if res.get("ok") else 403
+            self._json(status, res)
+            return
+
+        if parsed.path == "/api/distill/review":
+            card_id = str(data.get("card_id") or "").strip()
+            actor = str(data.get("actor") or "").strip()
+            if not card_id:
+                self._json(400, {"ok": False, "error": "card_id is required"})
+                return
+            if not actor:
+                self._json(400, {"ok": False, "error": "actor is required (must be listed in human_actors)"})
+                return
+            res = core.mark_distill_reviewed(self.ctx.db_path, card_id, actor=actor,
+                                             cfg_path=self.ctx.cfg_path, via="web")
+            self._json(200 if res.get("ok") else 403, res)
+            return
+
+        # /api/sleep
+        dry_run = data.get("dry_run", True)
+        if not isinstance(dry_run, bool):
+            self._json(400, {"ok": False, "error": "dry_run must be a boolean"})
+            return
+        if (not dry_run) and (data.get("confirm") is not True):
+            self._json(400, {"ok": False, "error": "apply requires confirm=true (preview first with dry_run=true)"})
             return
         try:
-            edge_id = int(data.get("edge_id"))
-        except (TypeError, ValueError):
-            self._json(400, {"ok": False, "error": "edge_id (integer) is required"})
+            res = core.op_sleep(self.ctx.db_path, vault_dir=self.ctx.vault_dir,
+                                cfg_path=self.ctx.cfg_path, dry_run=dry_run)
+        except Exception as e:
+            self._json(500, {"ok": False, "error": str(e)})
             return
-        actor = str(data.get("actor") or "").strip()
-        if not actor:
-            self._json(400, {"ok": False, "error": "actor is required (must be listed in human_actors)"})
-            return
-        res = core.op_feedback(
-            self.ctx.db_path, verdict=verdict, edge_id=edge_id, note=str(data.get("note") or ""),
-            cfg_path=self.ctx.cfg_path, actor=actor, evidence=str(data.get("evidence") or ""),
-            via="web",
-        )
-        status = 200 if res.get("ok") else 403
-        self._json(status, res)
+        ok = res.get("status") in ("ok", "paused")
+        self._json(200 if ok else 500, {"ok": ok, "report": res, "backup": res.get("backup")})
 
 
 def create_server(

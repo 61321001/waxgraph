@@ -86,6 +86,14 @@
   #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   #toast.err { background: var(--danger); }
   .footnote { color: var(--muted); font-size: 12.5px; margin-top: 22px; border-top: 1px solid var(--line); padding-top: 12px; }
+  .synthesis { border-color: #ead7ae; background: #fffdf8; }
+  .synthesis-text { margin-top: 8px; line-height: 1.8; }
+  a.cite { color: var(--amber); text-decoration: none; font-weight: 650; }
+  .source-block { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--line); }
+  .source-block .snippet { margin-bottom: 4px; }
+  .report { background: #f7f4ec; border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-top: 12px;
+    white-space: pre-wrap; word-break: break-word; max-height: 320px; overflow: auto; font: 12.5px/1.55 ui-monospace, monospace; }
+  .badge.ok { color: var(--ok); border-color: #cfe3d6; background: #f2f8f4; }
   @media (max-width: 640px) { .pulse { margin-left: 0; width: 100%; } h1 { font-size: 22px; } }
 </style>
 </head>
@@ -99,6 +107,7 @@
     <nav class="tabs" role="tablist">
       <button role="tab" data-tab="ask" aria-selected="true">问</button>
       <button role="tab" data-tab="review" aria-selected="false">审 <span id="reviewCount"></span></button>
+      <button role="tab" data-tab="brew" aria-selected="false">酿</button>
       <button role="tab" data-tab="view" aria-selected="false">看</button>
     </nav>
   </div>
@@ -128,10 +137,38 @@
     <div id="reviewList"></div>
   </section>
 
+  <section class="panel" id="panel-brew">
+    <h1>酿：本周蒸馏卡</h1>
+    <p class="lede">WaxGraph 从最近 7 天被检索过的笔记里抽取主题卡（按分类聚合，每张卡至少 2 个源笔记）。零 LLM 也能生成；只有你点「已人工看过」才会留下人审标记。</p>
+    <div class="toolbar">
+      <label for="brewActor">审阅身份：</label>
+      <select id="brewActor" aria-label="审阅身份"></select>
+      <button class="btn" id="refreshBrew" type="button">刷新</button>
+      <span class="meta" id="brewMeta"></span>
+    </div>
+    <div id="distillCards"></div>
+    <div class="card" style="margin-top:22px">
+      <h3>Sleep now（NREM 整理）</h3>
+      <p class="meta">先预览（dry-run）→ 核对将发生的计数 → 再显式确认执行。apply 前自动滚动备份；原始笔记只读。</p>
+      <div class="actions">
+        <button class="btn" id="sleepPreview" type="button">整理预览（dry-run）</button>
+        <button class="btn primary" id="sleepApply" type="button" disabled>确认执行 NREM</button>
+      </div>
+      <pre id="sleepReport" class="report" hidden></pre>
+    </div>
+  </section>
+
   <section class="panel" id="panel-view">
     <h1>看：脉搏与地图</h1>
-    <p class="lede">图谱现在的样子：它有多大、哪些圈层在变、上次代谢发生在什么时候。地图是构建时生成的离线静态视图。</p>
+    <p class="lede">图谱现在的样子：它有多大、哪些圈层在变、上次代谢发生在什么时候。地图按需由当前 analysis 数据渲染。</p>
     <div class="grid" id="statGrid"></div>
+    <h2 style="font-size:18px;margin:22px 0 4px">本周脉搏（滚动 7 天）</h2>
+    <div class="grid" id="weeklyGrid">
+      <div class="stat"><b id="w-searches">-</b><span>检索次数</span></div>
+      <div class="stat"><b id="w-feedback">-</b><span>人工反馈</span></div>
+      <div class="stat"><b id="w-nrem">-</b><span>NREM 是否跑</span></div>
+      <div class="stat"><b id="w-distill">-</b><span>distill 产出（已产出 / 已人工看过）</span></div>
+    </div>
     <div class="toolbar">
       <a class="btn" id="openMap" href="#" target="_blank" rel="noopener">打开完整地图 ↗</a>
       <span class="meta" id="viewMeta"></span>
@@ -156,7 +193,7 @@
 
 <script>
 (() => {
-  const state = { token: "", data: null, lastQuery: "" };
+  const state = { token: "", data: null, lastQuery: "", sleepPreviewed: false };
   const $ = (sel) => document.querySelector(sel);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 
@@ -226,11 +263,18 @@
       + '<div class="stat"><b>' + esc(rings.brood || 0) + " / " + esc(rings.pollen || 0) + " / " + esc(rings.honey || 0) + "</b><span>brood / pollen / honey 圈层</span></div>";
     $("#viewMeta").textContent = "上次整理：" + (d.last_nrem_at || "从未") + " · 图谱版本 " + (s.graph_version || "-");
     const actors = d.human_actors || [];
-    const sel = $("#actor");
-    sel.innerHTML = actors.length
-      ? actors.map((a) => "<option>" + esc(a) + "</option>").join("")
-      : '<option value="">（未配置 human_actors）</option>';
-    sel.disabled = !actors.length;
+    for (const sel of [$("#actor"), $("#brewActor")]) {
+      if (!sel) continue;
+      sel.innerHTML = actors.length
+        ? actors.map((a) => "<option>" + esc(a) + "</option>").join("")
+        : '<option value="">（未配置 human_actors）</option>';
+      sel.disabled = !actors.length;
+    }
+    const wk = d.weekly || {};
+    $("#w-searches").textContent = (wk.searches_7d != null) ? wk.searches_7d : "-";
+    $("#w-feedback").textContent = (wk.human_feedback_7d != null) ? wk.human_feedback_7d : "-";
+    $("#w-nrem").textContent = wk.nrem_ran_7d ? "已跑" : "未跑";
+    $("#w-distill").textContent = (wk.distill_cards_total || 0) + " / " + (wk.distill_reviewed_by_human || 0);
     const canWrite = d.write_enabled && actors.length > 0;
     if (d.write_enabled) {
       banner("本地工作台写入已开启：只有你在这里的审核/反馈会记为「人票」。原始笔记只读，不会被修改。", "ok");
@@ -241,6 +285,10 @@
       banner('已允许写入，但 <code>waxgraph.json</code> 的 <code>human_actors</code> 为空：请把你的名字加入后重启（init 会提示）。', "warn");
     }
     document.querySelectorAll("[data-feedback]").forEach((b) => { b.disabled = !canWrite; });
+    const sp = $("#sleepPreview");
+    const sa = $("#sleepApply");
+    if (sp) sp.disabled = !d.write_enabled;
+    if (sa) sa.disabled = !(d.write_enabled && state.sleepPreviewed);
     const link = $("#openMap");
     link.href = "/map?token=" + encodeURIComponent(state.token);
   }
@@ -265,13 +313,27 @@
       $("#searchMeta").textContent = "";
       return;
     }
-    $("#searchMeta").textContent = res.results.length + " 条结果 · " + res.elapsed_ms + " ms · 0 次大模型调用" + (res.retrieval_id ? " · retrieval_id=" + res.retrieval_id : "");
+    let llmNote = " · 零 LLM 模式";
+    if (res.synthesis) llmNote = " · BYOK 合成答（" + (res.synthesis.model || "LLM") + "）";
+    else if (res.synthesis_error) llmNote = " · 合成答不可用：" + res.synthesis_error;
+    $("#searchMeta").textContent = res.results.length + " 条结果 · " + res.elapsed_ms + " ms" + llmNote + (res.retrieval_id ? " · retrieval_id=" + res.retrieval_id : "");
     const pendingCount = (res.pending_relations || []).length;
     let html = "";
+    if (res.synthesis && res.synthesis.text) {
+      const syn = res.synthesis;
+      const nSources = (syn.sources || []).length;
+      const rendered = esc(syn.text).replace(/\[(\d+)\]/g, (m, n) => {
+        const k = Number(n);
+        return (k >= 1 && k <= nSources) ? '<a class="cite" href="#source-' + k + '">[' + k + ']</a>' : m;
+      }).replace(/\n/g, "<br>");
+      html += '<div class="card synthesis"><div class="card-head"><span class="badge seed">BYOK 合成答</span><span class="badge">' + esc(syn.model || "") + '</span></div><div class="synthesis-text">' + rendered + "</div></div>";
+    }
+    let idx = 0;
     for (const r of res.results) {
+      idx += 1;
       const badge = r.zone === "bridge" ? '<span class="badge">理论补充</span>' : "";
       const seed = r.is_seed ? '<span class="badge seed">种子</span>' : "";
-      html += '<article class="card"><div class="card-head"><span class="rank">#' + esc(r.rank) + "</span><h3>" + esc(r.title) + "</h3>"
+      html += '<article class="card" id="source-' + idx + '"><div class="card-head"><span class="rank">#' + idx + "</span><h3>" + esc(r.title) + "</h3>"
         + seed + badge + '<span class="badge">' + esc(r.category || "未分类") + '</span><span class="badge">' + esc(r.ring || "-") + "</span></div>"
         + '<div class="path">' + esc(r.path || "(无路径)") + "</div>"
         + (r.snippet ? '<p class="snippet">' + esc(r.snippet) + "</p>" : "")
@@ -359,10 +421,97 @@
     }
   }
 
+  function renderBrew(d) {
+    const root = $("#distillCards");
+    const actors = (state.data && state.data.human_actors) || [];
+    const canWrite = state.data && state.data.write_enabled && actors.length > 0;
+    const cards = d.cards || [];
+    $("#brewMeta").textContent = (d.week || "") + " · " + cards.length + " 张卡"
+      + (state.data && state.data.distill_backend ? " · distill 后端 " + state.data.distill_backend : "");
+    if (!cards.length) {
+      root.innerHTML = '<div class="empty">本周暂无蒸馏卡。蒸馏卡来自最近 7 天被搜索命中的笔记（按分类聚合，每组至少 2 篇）。</div>';
+      return;
+    }
+    let html = "";
+    for (const c of cards) {
+      const reviewed = c.reviewed ? '<span class="badge ok">已人工看过</span>' : '<span class="badge hyp">未人工确认</span>';
+      html += '<article class="card"><div class="card-head"><h3>' + esc(c.title) + "</h3>" + reviewed
+        + '<span class="badge">' + esc(c.category || "未分类") + '</span></div>'
+        + '<div class="path">' + esc(c.card_id) + "</div>";
+      for (const s of (c.sources || [])) {
+        html += '<div class="source-block"><div class="card-head"><strong>' + esc(s.title || s.node_id) + "</strong>"
+          + (s.path ? '<button class="btn" type="button" data-note="' + esc(s.path) + '">查看原文</button>' : "")
+          + "</div>" + (s.path ? '<div class="path">' + esc(s.path) + "</div>" : "")
+          + '<div class="snippet" style="white-space:pre-wrap">' + esc(s.fact_text || "") + "</div></div>";
+      }
+      html += '<div class="actions" style="margin-top:10px"><button class="btn accept" type="button" data-review-card="'
+        + esc(c.card_id) + '"' + ((canWrite && !c.reviewed) ? "" : " disabled") + ">"
+        + (c.reviewed ? "已人工看过" : "标记为「已人工看过」") + "</button>"
+        + (c.reviewed_retrieval_id ? '<span class="meta">retrieval_id=' + esc(c.reviewed_retrieval_id) + "</span>" : "")
+        + "</div></article>";
+    }
+    root.innerHTML = html;
+    bindNoteButtons(root);
+  }
+
+  async function loadBrew() {
+    try {
+      const d = await api("/api/distill");
+      renderBrew(d);
+    } catch (e) {
+      toast(e.message, true);
+      if (e.status === 403) showTokenBanner();
+      else $("#distillCards").innerHTML = '<div class="empty">读取蒸馏卡失败：' + esc(e.message) + "</div>";
+    }
+  }
+
+  async function markReviewed(cardId) {
+    const actor = $("#brewActor").value;
+    if (!actor) { toast("还没有审阅身份：请先在 waxgraph.json 的 human_actors 里加入你的名字。", true); return; }
+    try {
+      const res = await api("/api/distill/review", { method: "POST", body: JSON.stringify({ card_id: cardId, actor }) });
+      toast("已标记为「已人工看过」（retrieval_id=" + res.retrieval_id + "）");
+      await loadState();
+      await loadBrew();
+    } catch (e) {
+      toast(e.message, true);
+      if (e.status === 403) showTokenBanner();
+    }
+  }
+
+  async function callSleep(dryRun) {
+    const sp = $("#sleepPreview");
+    const sa = $("#sleepApply");
+    try {
+      sp.disabled = true; sa.disabled = true;
+      const body = dryRun ? { dry_run: true } : { dry_run: false, confirm: true };
+      const d = await api("/api/sleep", { method: "POST", body: JSON.stringify(body) });
+      const el = $("#sleepReport");
+      el.hidden = false;
+      el.textContent = JSON.stringify(d.report || d, null, 2);
+      if (dryRun) {
+        state.sleepPreviewed = true;
+        toast("预览完成。核对下方报告后，再点「确认执行 NREM」。");
+      } else {
+        state.sleepPreviewed = false;
+        toast("NREM 已执行" + (d.backup ? "，备份：" + d.backup : ""));
+      }
+      await loadState();
+      await loadBrew();
+    } catch (e) {
+      toast(e.message, true);
+      if (e.status === 403) showTokenBanner();
+    } finally {
+      sp.disabled = !(state.data && state.data.write_enabled);
+      sa.disabled = !(state.data && state.data.write_enabled && state.sleepPreviewed);
+    }
+  }
+
   function switchTab(name) {
     document.querySelectorAll("nav.tabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === name ? "true" : "false"));
     document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === "panel-" + name));
     if (name === "review") loadReview();
+    if (name === "brew") loadBrew();
     if (name === "view") {
       const f = $("#mapFrame");
       const src = "/map?token=" + encodeURIComponent(state.token);
@@ -376,10 +525,15 @@
     document.querySelectorAll("nav.tabs button").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
     $("#searchForm").addEventListener("submit", (ev) => { ev.preventDefault(); doSearch($("#q").value); });
     $("#refreshReview").addEventListener("click", loadReview);
+    $("#refreshBrew").addEventListener("click", loadBrew);
+    $("#sleepPreview").addEventListener("click", () => callSleep(true));
+    $("#sleepApply").addEventListener("click", () => callSleep(false));
     $("#closeDialog").addEventListener("click", () => $("#noteDialog").close());
     document.addEventListener("click", (ev) => {
       const btn = ev.target.closest("[data-feedback]");
       if (btn && !btn.disabled) sendFeedback(btn.getAttribute("data-edge-id"), btn.getAttribute("data-verdict"));
+      const rb = ev.target.closest("[data-review-card]");
+      if (rb && !rb.disabled) markReviewed(rb.getAttribute("data-review-card"));
     });
     if (!state.token) {
       showTokenBanner();

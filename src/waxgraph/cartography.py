@@ -17,13 +17,18 @@ def _safe_inline_json(obj: Any) -> str:
     return json.dumps(obj, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
 
-def write_honeycomb_html(analysis: dict[str, Any], out_path: str) -> str:
+def render_honeycomb_html(analysis: dict[str, Any]) -> str:
+    """Render the single-file map HTML from an analysis payload (no filesystem write)."""
     tpl_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "templates", "honeycomb_map.html")
     with open(tpl_path, encoding="utf-8") as f:
         tpl = f.read()
     # Strip raw edge pair array from HTML payload to keep single-file HTML fast & compact
     slim = {k: v for k, v in analysis.items() if k != "explicit_edge_pairs"}
-    html = tpl.replace("__ANALYSIS__", _safe_inline_json(slim))
+    return tpl.replace("__ANALYSIS__", _safe_inline_json(slim))
+
+
+def write_honeycomb_html(analysis: dict[str, Any], out_path: str) -> str:
+    html = render_honeycomb_html(analysis)
     os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
     with open(out_path, "w", encoding="utf-8") as f:
         f.write(html)

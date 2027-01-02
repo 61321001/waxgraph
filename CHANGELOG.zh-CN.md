@@ -6,6 +6,30 @@
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)，版本号遵循
 [语义化版本](https://semver.org/spec/v2.0.0.html)。
 
+## [0.4.0] - 2027-01-02（M1：代谢可见）
+
+### 新增
+
+- **周蒸馏卡 `distill_step`**（`sleep.nrem` 的组成步骤；apply 写入、dry-run 只预览）：从最近 7 天 `wax_search` 命中笔记中按 `category` 分组，每组 ≥2 个源笔记生成一张卡。卡 = `nodes`（`id=distill:<ISO周>:<category-hash>`、`ring='honey_distill'`、`doc_path=NULL`）+ `edges`（`rel='related_to'`、`source_kind='distill'`、`status='verified'`、`fact_text` 存该源抽取块）+ `docs_fts` 行；不新增独立卡表、不改 `nodes/edges` 结构。
+- **workbench「酿」页**：按周展示蒸馏卡与各源抽取块；「已人工看过」写入 `retrieval_log` 事件行（`tool='distill_review'`、`feedback='reviewed'`、自增 id 即 `retrieval_id`），仅 Web `human_actors` 可写且幂等；MCP 无此能力。
+- **周报 4 数字**：`searches_7d` / `human_feedback_7d` / `nrem_last_at`+`nrem_ran_7d` / `distill_cards_total`+`distill_reviewed_by_human`（滚动 7 天；M3 前不伪造「命中率」）。展示于 `core.state().weekly`、`/api/state.weekly`、`sleep.status_md`「本周脉搏」段与 workbench「看」页。
+- **可选 BYOK 带引用合成答**：新增 `llm.py`（纯 stdlib `urllib` 的单一 OpenAI-compatible 适配器）与 `synthesis.py`；`GET /api/search` 在结果上增加 `synthesis`（仅发送本次检索 top N 结果；`[n]` 必须可解析、在 source 范围内、至少 1 条；否则不展示合成段）。无配置/无 key 时零外呼、M0 结果不变；key 不写日志/异常/响应。
+- **Web「Sleep now」两步确认**：`POST /api/sleep` 默认 `dry_run=true` 预览；`{dry_run:false, confirm:true}` 才 apply（缺 confirm 400、无写权限 403）；响应含 NREM report（含 `distill` 字段）+ backup 路径。
+- **蒸馏卡物化到 vault（默认关）**：`distill_materialize=true` 时写 `<vault>/.waxgraph/distill/<YYYY-Www>.md`（每周 1 个 md，含当周全部卡；冻结输入下重跑字节一致；`.waxgraph` 在 scanner 忽略目录内）。
+- **地图按需渲染**：`init`/`build` 在 state 目录持久化 `analysis.json`；`GET /map` 由当前 `analysis.json` 渲染（mtime/size 缓存），缺失时回退静态 `honeycomb_map.html`；feedback 不触发 SOM/Infomap 重算。
+- **配置键**：`distill_backend`、`distill_top_k`、`distill_materialize`、`llm_base_url`、`llm_model`、`llm_api_key_env`、`llm_timeout_sec`（`ensure_config` 幂等补齐，不改已有值）。
+- 新增 `tools/check_imports.py`（AST import 白名单：stdlib + numpy + `waxgraph.*`）并接入 CI；新增 M1 测试与 `docs/data-model.md` M1 章节。
+
+### 变更
+
+- 版本 0.4.0；`waxgraph sleep` CLI 默认语义不变（无旗标 = apply，`--dry-run` 显式预览）；M1 起 apply 报告新增 `distill` 字段，非抽取后端失败时 report `status=error`、CLI 退出码 1。
+- `GET /api/distill`（别名 `/api/weekly`）与 `POST /api/distill/review` 新路由；全部新 POST 复用 M0 的 token + Host/Origin + `--allow-write` 校验；MCP 不新增写工具。
+
+### 边界
+
+- 不做 `wax_propose`/capture（M2）、`wax_mark`/claim/复习（M3）；不重算 curvature/SOM（4D 已定案）。
+- 蒸馏卡正文由源边 `fact_text` 拼装；`distill_cards_total` 仅计生成的 `distill:` 卡（手工 `ring: honey_distill` 的普通笔记不计入）。
+
 ## [0.3.0] - 2026-12-30（M0：入口与地基 + 问）
 
 ### 新增

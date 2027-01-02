@@ -421,10 +421,13 @@ class TestInitCli(unittest.TestCase):
             cfg = os.path.join(state, "waxgraph.json")
             self.assertTrue(os.path.exists(db))
             self.assertTrue(os.path.exists(os.path.join(state, "honeycomb_map.html")))
+            self.assertTrue(os.path.exists(os.path.join(state, "analysis.json")))
             with open(cfg, encoding="utf-8") as f:
                 raw = json.load(f)
             self.assertIn("alice", raw["human_actors"])
             self.assertEqual(len(raw["web_token_hex"]), 64)
+            self.assertIn("distill_backend", raw)
+            self.assertIn("llm_base_url", raw)
             self.assertGreaterEqual(graph.stats(db)["by_status"].get("hypothesis", 0), 3)
 
             eid = _hyp_ids(db)[0]
