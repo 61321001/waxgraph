@@ -14,7 +14,7 @@
 
 **简体中文（主）** · [English](README.en.md)
 
-> **0.3.0（beta）· 中文为主，英文为辅。** 0.3 起带一个本地工作台入口（`waxgraph init`：问 / 审 / 看）。常用命令 `analyse` / `check` / `questions` 默认输出中文（加 `--lang en` 切换英文）；主 README 为中文，英文版在 [`README.en.md`](README.en.md)。知识地图默认中文界面，右上角 `English` 按钮可切换；自动分组会按成员最多的**学科 / 领域**起名。`check` 只回答“结构有没有向好的方向变化”，**不代表笔记一定有用**。在 72 篇版本上预登记的配对测试里，加固后的检查没有接受 10 个“假改动”中的任何一个，10 篇真实笔记全部被接受（见 [`benchmarks/check_audit.py`](benchmarks/check_audit.py)）。公开基准、随机种子测试和真实写作者的一周试用仍待完成。
+> **0.4.0（beta）· 中文为主，英文为辅。** 0.3 起带本地工作台入口（`waxgraph init`：问 / 审 / 酿 / 看）；0.4 加入周蒸馏卡、人工「已人工看过」标记、周报 4 数字、可选 BYOK 带引用合成答、两步确认的 Sleep now 与按需渲染地图。常用命令 `analyse` / `check` / `questions` 默认输出中文（加 `--lang en` 切换英文）；主 README 为中文，英文版在 [`README.en.md`](README.en.md)。知识地图默认中文界面，右上角 `English` 按钮可切换；自动分组会按成员最多的**学科 / 领域**起名。`check` 只回答“结构有没有向好的方向变化”，**不代表笔记一定有用**。在 72 篇版本上预登记的配对测试里，加固后的检查没有接受 10 个“假改动”中的任何一个，10 篇真实笔记全部被接受（见 [`benchmarks/check_audit.py`](benchmarks/check_audit.py)）。公开基准、随机种子测试和真实写作者的一周试用仍待完成。
 
 [它是怎么设计的](docs/architecture.zh-CN.md) · [MCP 接入指南](docs/mcp-integration.zh-CN.md) · [路线图](docs/ROADMAP.md) · [数据模型](docs/data-model.md) · [《背后的理论》长文](docs/theory.zh-CN.md) · [参与贡献](CONTRIBUTING.zh-CN.md) · [更新日志](CHANGELOG.zh-CN.md)
 
@@ -22,7 +22,7 @@
 
 ---
 
-## 本地工作台（0.3 · M0）：问、审、看
+## 本地工作台（0.4 · M0/M1）：问、审、酿、看
 
 > **AI 可以提建议，但不能改事实。** 原始笔记永远只读；Agent 只提案，由你在本地确认。
 
@@ -34,10 +34,12 @@ waxgraph init --vault ./my-notes --allow-write
 
 - **问**：零 LLM 的图谱检索，答案卡带原文出处与「待确认 hypothesis」标记——不需要 API Key。
 - **审**：接受/拒绝待确认关联。**只有 workbench 里的人票**能改变 verified 状态；通过 MCP 来的 Agent 投票只轻微加权，不能晋升或撤回。
-- **看**：笔记规模、脉搏与内嵌的六边形地图。
+- **酿**：从最近 7 天被检索过的笔记里按分类抽取周蒸馏卡（每张卡至少 2 个源笔记）；点「已人工看过」才留下人审标记（`retrieval_log` 事件）。`waxgraph sleep` / Web「Sleep now」触发 NREM 与蒸馏；物化到 `<vault>/.waxgraph/distill/` 默认关闭（`distill_materialize`）。
+- **看**：笔记规模、脉搏、**本周 4 个数字**（检索次数 / 人工反馈 / NREM 是否跑 / distill 产出）与按需渲染的六边形地图。
+- **可选 BYOK 合成答**：在 `waxgraph.json` 配 `llm_base_url` 与 `llm_model` 即启用（key 只从 `llm_api_key_env` 指定的环境变量读取）。合成答带 `[n]` 引用并由服务端强制校验可回链；不配置时零 LLM 路径不降级。五后端样例见 [`docs/data-model.md`](docs/data-model.md)。
 - 写入默认只读；`--allow-write` 显式打开本机审核写入。只监听 `127.0.0.1`，校验 token 与 Host/Origin，不收集遥测。
 
-**三个入口别混**：`waxgraph init` 是本地工作台（问/审/看）；`waxgraph serve` 是给 AI 助手的 MCP stdio（默认只读）；`waxgraph serve --ui` 在同一进程里同时提供两者（HTTP 在后台线程，stdout 只走 MCP 协议）。`init` 打印的 MCP 配置片段始终指向 `serve`。
+**三个入口别混**：`waxgraph init` 是本地工作台（问/审/酿/看）；`waxgraph serve` 是给 AI 助手的 MCP stdio（默认只读）；`waxgraph serve --ui` 在同一进程里同时提供两者（HTTP 在后台线程，stdout 只走 MCP 协议）。`init` 打印的 MCP 配置片段始终指向 `serve`。
 
 > *15 秒 GIF 占位（`init` → 提问 → 审一条假说 → 图谱）；正式录屏待补。*
 

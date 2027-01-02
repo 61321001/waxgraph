@@ -6,6 +6,30 @@ All notable changes to WaxGraph are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - 2027-01-02 (M1: metabolism visible)
+
+### Added
+
+- **Weekly distill cards (`distill_step`, a step of `sleep.nrem`; apply writes, dry-run previews)**: notes returned by `wax_search` in the last 7 days are grouped by `category`; each group with ≥2 readable sources yields one card. A card is a `nodes` row (`id=distill:<ISO week>:<category hash>`, `ring='honey_distill'`, `doc_path=NULL`) plus `edges` (`rel='related_to'`, `source_kind='distill'`, `status='verified'`, `fact_text` holds that source's extract) and a `docs_fts` row. No separate card table, no `nodes/edges` schema change.
+- **Workbench "Distill" page**: weekly cards with per-source extracts; "reviewed by human" writes a `retrieval_log` event (`tool='distill_review'`, `feedback='reviewed'`; its autoincrement id is the `retrieval_id`). Web `human_actors` only, idempotent; not exposed over MCP.
+- **Four weekly numbers**: `searches_7d`, `human_feedback_7d`, `nrem_last_at` + `nrem_ran_7d`, `distill_cards_total` + `distill_reviewed_by_human` (rolling 7 days; no fake "hit rate" before M3). Exposed in `core.state().weekly`, `/api/state.weekly`, the `sleep.status_md` "本周脉搏" section and the workbench View page.
+- **Optional BYOK cited answers**: new `llm.py` (single OpenAI-compatible adapter, stdlib `urllib` only) and `synthesis.py`; `GET /api/search` adds `synthesis` (sends only the top N retrieved sources; every `[n]` must resolve inside the source list and at least one citation is required, otherwise no synthesis is shown). With no config/key there are zero external calls and M0 results are unchanged; keys are never logged or echoed.
+- **Two-step Web "Sleep now"**: `POST /api/sleep` defaults to `dry_run=true` preview; `{dry_run:false, confirm:true}` applies (missing confirm 400, no write permission 403); the response carries the NREM report (including `distill`) and the backup path.
+- **Distill materialisation to the vault (default off)**: `distill_materialize=true` writes `<vault>/.waxgraph/distill/<YYYY-Www>.md` (one md per week with all cards; byte-identical on rerun with frozen input; `.waxgraph` is in the scanner ignore list).
+- **On-demand map rendering**: `init`/`build` persist `analysis.json` in the state directory; `GET /map` renders from the current `analysis.json` (mtime/size cache) and falls back to the static `honeycomb_map.html` when missing; feedback never triggers SOM/Infomap recomputation.
+- **Config keys**: `distill_backend`, `distill_top_k`, `distill_materialize`, `llm_base_url`, `llm_model`, `llm_api_key_env`, `llm_timeout_sec` (`ensure_config` fills missing keys without touching existing values).
+- New `tools/check_imports.py` (AST import whitelist: stdlib + numpy + `waxgraph.*`) wired into CI; M1 tests and M1 sections of `docs/data-model.md`.
+
+### Changed
+
+- Version 0.4.0. CLI `waxgraph sleep` default semantics are unchanged (no flag = apply, `--dry-run` previews). Apply reports now include `distill`; a non-extractive backend failure yields report `status=error` and CLI exit code 1.
+- New routes `GET /api/distill` (alias `/api/weekly`) and `POST /api/distill/review`; every new POST reuses the M0 token + Host/Origin + `--allow-write` checks; no new MCP write tools.
+
+### Out of scope
+
+- `wax_propose`/capture (M2), `wax_mark`/claims/review scheduling (M3), curvature/SOM recomputation (4D decision stands).
+- Card body is assembled from source-edge `fact_text`; `distill_cards_total` counts only generated `distill:` cards (ordinary notes manually labelled `ring: honey_distill` are excluded).
+
 ## [0.3.0] - 2026-12-30 (M0: entry & foundation + ask)
 
 ### Added
